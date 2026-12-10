@@ -44,7 +44,9 @@ pub extern "C" fn init(seed: u32, traffic: u32) {
 
 #[no_mangle]
 pub extern "C" fn spawn(x: f32, z: f32, heading_deg: f32) {
-    w().spawn(x, z, heading_deg.to_radians());
+    let w = w();
+    w.spawn(x, z, heading_deg.to_radians());
+    w.write_out(); // the state buffer is valid before the first step
 }
 
 #[no_mangle]
@@ -54,17 +56,24 @@ pub extern "C" fn set_traffic(n: u32) {
 
 #[no_mangle]
 pub extern "C" fn set_dest(x: f32, z: f32) {
-    w().set_dest(Some((x, z)));
+    let w = w();
+    w.set_dest(Some((x, z)));
+    w.write_out();
 }
 
 #[no_mangle]
 pub extern "C" fn clear_dest() {
-    w().set_dest(None);
+    let w = w();
+    w.set_dest(None);
+    w.write_out();
 }
 
 #[no_mangle]
 pub extern "C" fn command(code: u32, arg: f32) -> u32 {
-    w().command(code, arg)
+    let w = w();
+    let r = w.command(code, arg);
+    w.write_out(); // reflect lights / signal / mode changes even while paused
+    r
 }
 
 /// steer: −1..1 (left negative … right positive), NaN = hands off. brake 0..1.
@@ -72,7 +81,7 @@ pub extern "C" fn command(code: u32, arg: f32) -> u32 {
 pub extern "C" fn set_override(steer: f32, brake: f32) {
     let w = w();
     w.ov_steer = if steer.is_nan() { None } else { Some(steer.clamp(-1.0, 1.0)) };
-    w.ov_brake = brake.clamp(0.0, 1.0);
+    w.ov_brake = if brake > 0.0 { brake.min(1.0) } else { 0.0 }; // NaN → released
 }
 
 #[no_mangle]

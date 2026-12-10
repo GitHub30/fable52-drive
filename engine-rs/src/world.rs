@@ -190,6 +190,8 @@ pub struct World {
     dest_edge: u32,
     dest_sl: f32,
     nav: Vec<f32>,
+    /// odometer reading when the destination was set (arrival needs some driving first)
+    dest_odo: f32,
     navigating: bool,
     arrived: bool,
     // info for the HUD
@@ -310,6 +312,7 @@ impl World {
             dest_edge: 0,
             dest_sl: 0.0,
             nav: vec![],
+            dest_odo: 0.0,
             navigating: false,
             arrived: false,
             light_col: 0,
@@ -940,6 +943,7 @@ impl World {
 
     pub fn set_dest(&mut self, d: Option<(f32, f32)>) {
         self.dest = d;
+        self.dest_odo = self.odo;
         self.arrived = false;
         self.navigating = false;
         if let Some((x, z)) = d {
@@ -1090,6 +1094,7 @@ impl World {
             13 => {
                 let a = arg as i32;
                 self.signal_manual = if a <= 0 { Some(0) } else { Some(a.min(3) as u8) };
+                self.signal = self.signal_manual.unwrap_or(0);
             }
             14 => self.horn = 0.7,
             15 => self.lights = arg > 0.5,
@@ -1141,7 +1146,7 @@ impl World {
 
     // ---------------------------------------------------------------- simulation step
     pub fn step(&mut self, dt: f32) {
-        if dt <= 0.0 {
+        if !(dt > 0.0) {
             return;
         }
         self.time += dt;
@@ -1456,7 +1461,11 @@ impl World {
                     self.arrived = true;
                     self.navigating = false;
                     self.ev(EV_ARRIVED, 0.0, 0.0, 0.0);
-                    self.add_score(500.0, 1.0);
+                    // the bonus needs some driving since the destination was set: re-selecting the POI the car is
+                    // already parked at would otherwise pay it again and again
+                    if self.odo - self.dest_odo > 25.0 {
+                        self.add_score(500.0, 1.0);
+                    }
                     self.stress = (self.stress - 0.3).max(0.0);
                 }
             }
@@ -1500,6 +1509,11 @@ impl World {
         }
         if self.mode == Mode::Reverse {
             a = ((target - self.v) * 1.5).clamp(-1.5, 3.0);
+            if self.ov_brake > 0.05 {
+                // handbrake while reversing: decelerate towards standstill whichever way the car is rolling
+                let b = 7.5 * self.ov_brake;
+                a = (-self.v / dt).clamp(-b, b);
+            }
         }
         let v0 = self.v;
         self.v += a * dt;
@@ -1977,7 +1991,8 @@ impl World {
     }
 
     // ---------------------------------------------------------------- outputs
-    fn write_out(&mut self) {
+    /// Publishes the state / NPC / signal buffers read by JS (also called after spawn and commands).
+    pub fn write_out(&mut self) {
         for i in 0..self.sig_props.len() {
             let (n, tx, tz) = self.sig_props[i];
             self.signal_states[i] = if self.nodes.is_empty() { 0 } else { self.light(n, tx, tz) };

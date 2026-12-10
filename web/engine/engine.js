@@ -19,9 +19,11 @@ const I_CAR = 1, I_STEER = 2, I_WHEEL = 3, I_FERRIS = 7, I_NPC = 8, MAX_NPC = 96
 const url = (rel) => new URL(rel, import.meta.url).href;
 
 async function fetchBuf(u, optional) {
-  const r = await fetch(u);
-  if (!r.ok) { if (optional) return null; throw new Error(`${u}: HTTP ${r.status}`); }
-  return r.arrayBuffer();
+  try {
+    const r = await fetch(u);
+    if (!r.ok) throw new Error(`${u}: HTTP ${r.status}`);
+    return await r.arrayBuffer();
+  } catch (e) { if (optional) return null; throw e; }
 }
 async function fetchJson(u, optional) {
   try {
@@ -32,6 +34,16 @@ async function fetchJson(u, optional) {
 }
 
 export async function createEngine(canvas, opts = {}) {
+  const gpu = { R: null };
+  try {
+    return await build(canvas, opts, gpu);
+  } catch (e) {
+    try { gpu.R && gpu.R.device.destroy(); } catch { /* ignore */ } // do not leak the GPU device when loading fails
+    throw e;
+  }
+}
+
+async function build(canvas, opts, gpu) {
   const base = new URL(opts.assetsBase || 'assets/', document.baseURI).href;
   const progress = (f, label) => { try { opts.onProgress && opts.onProgress(clamp(f, 0, 1), label); } catch { /* ignore */ } };
   const emit = (ev) => { try { opts.onEvent && opts.onEvent(ev); } catch (e) { console.error(e); } };
@@ -39,8 +51,8 @@ export async function createEngine(canvas, opts = {}) {
 
   const mobile = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
   let quality = opts.quality && opts.quality !== 'auto' ? opts.quality : (mobile ? 'low' : (navigator.hardwareConcurrency || 4) >= 8 ? 'high' : 'medium');
-  const autoQuality = !opts.quality || opts.quality === 'auto';
-  const R = await Renderer.create(canvas, quality);
+  let autoQuality = !opts.quality || opts.quality === 'auto';
+  const R = gpu.R = await Renderer.create(canvas, quality);
 
   // ---------------------------------------------------------------- simulation (Rust → WASM)
   progress(0.03, 'wasm');
@@ -65,8 +77,9 @@ export async function createEngine(canvas, opts = {}) {
   const mapInfo = mapInfo0 || { meshes: ['ground', 'city'], streetNames: [''], spawn: { x: 0, z: 60, headingDeg: 90 } };
   const pois = pois0 || [];
   const props = props0 || {};
-  if (!wasm.load_roads(put(roads), roads.byteLength)) throw new Error('roads.bin rejected');
-  if (colliders) wasm.load_colliders(put(colliders), colliders.byteLength);
+  const load = (fn, buf) => { const p = put(buf); const ok = fn(p, buf.byteLength); wasm.dealloc(p, buf.byteLength); return ok; };
+  if (!load(wasm.load_roads, roads)) throw new Error('roads.bin rejected');
+  if (colliders) load(wasm.load_colliders, colliders);
   const trafficByQ = { low: 22, medium: 40, high: 60 };
   wasm.init((Math.random() * 0xffffffff) >>> 0, trafficByQ[quality] ?? 40);
   const sp = mapInfo.spawn || { x: 0, z: 0, headingDeg: 0 };
@@ -80,11 +93,14 @@ export async function createEngine(canvas, opts = {}) {
   const meshes = {};
   await Promise.all(all.map(async ([path, name]) => {
     const [buf, json] = await Promise.all([fetchBuf(`${base}${path}.umsh`, true), fetchJson(`${base}${path}.json`, true)]);
-    if (buf && json) { try { meshes[name] = { buf, json }; } catch (e) { console.warn(e); } }
+    if (buf && json) meshes[name] = { buf, json };
     progress(0.08 + 0.5 * (++loaded / all.length), 'meshes');
   }));
   // upload in a stable order so material ids are deterministic
-  for (const [, name] of all) if (meshes[name]) meshes[name] = R.addMesh(name, meshes[name].buf, meshes[name].json);
+  for (const [, name] of all) {
+    if (!meshes[name]) continue;
+    try { meshes[name] = R.addMesh(name, meshes[name].buf, meshes[name].json); } catch (e) { console.warn('[engine] bad mesh', name, e); delete meshes[name]; }
+  }
 
   // procedural street furniture
   const P = buildProps();
@@ -166,7 +182,7 @@ export async function createEngine(canvas, opts = {}) {
 
   // ---------------------------------------------------------------- runtime state
   const S = () => new Float32Array(wasm.memory.buffer, wasm.state_ptr(), 40);
-  let running = false, raf = 0, last = 0, acc = 0, simTime = 0, disposed = false;
+  let running = false, raf = 0, last = 0, simTime = 0, disposed = false;
   let camMode = 'passenger', lookYaw = -0.16, lookPitch = -0.04, lookIdle = 0;
   let timeOfDay = opts.timeOfDay ?? 15.5, voice = 0, voiceSm = 0;
   let chase = null, fps = 60, slowT = 0, orbitA = 0.6;
@@ -193,7 +209,8 @@ export async function createEngine(canvas, opts = {}) {
   function pumpEvents() {
     const n = wasm.drain_events();
     if (!n) return;
-    const e = new Float32Array(wasm.memory.buffer, wasm.events_ptr(), n * 4);
+    // copy: an onEvent handler may call eng.command(), which can grow wasm memory and detach a view
+    const e = new Float32Array(wasm.memory.buffer, wasm.events_ptr(), n * 4).slice();
     for (let i = 0; i < n; i++) {
       const [t, a, b, c] = [e[i * 4], e[i * 4 + 1], e[i * 4 + 2], e[i * 4 + 3]];
       switch (t) {
@@ -247,15 +264,16 @@ export async function createEngine(canvas, opts = {}) {
   function frame(now) {
     if (disposed) return;
     raf = requestAnimationFrame(frame);
-    const dt = Math.min(0.1, (now - last) / 1000 || 0.016);
+    const dt = Math.min(0.1, Math.max(0, (now - last) / 1000) || 0.016); // rAF time can precede a performance.now() set in start()
     last = now;
     fps = lerp(fps, 1 / Math.max(dt, 1e-3), 0.05);
     if (running) {
       wasm.set_override(override.steer, override.brake);
-      acc += dt;
-      let n = 0;
-      while (acc >= 1 / 60 && n < 5) { wasm.step(1 / 60); acc -= 1 / 60; simTime += 1 / 60; n++; }
-      if (n === 5) acc = 0;
+      // advance by the real frame time in ≤ 1/60 s sub-steps: a fixed 60 Hz step without interpolation judders on
+      // 90/120/144 Hz displays (the world moves on some frames and not on others)
+      const n = Math.ceil(dt * 60 - 1e-6);
+      for (let i = 0; i < n; i++) wasm.step(dt / n);
+      simTime += dt;
       pumpEvents();
       // adaptive quality (auto mode only)
       if (autoQuality && simTime > 4) {
@@ -606,24 +624,27 @@ export async function createEngine(canvas, opts = {}) {
   }
 
   function setQuality(q, auto) {
+    if (q === 'auto') { autoQuality = true; slowT = 0; return; }
     if (!['low', 'medium', 'high'].includes(q)) return;
+    if (!auto) autoQuality = false; // an explicit choice is not overridden by the fps watchdog
     R.setQuality(q);
     wasm.set_traffic(trafficByQ[q]);
     if (auto) emit({ type: 'quality', quality: q });
   }
 
-  const onVis = () => { last = performance.now(); acc = 0; };
+  const onVis = () => { last = performance.now(); };
   document.addEventListener('visibilitychange', onVis);
   const ro = 'ResizeObserver' in window ? new ResizeObserver(() => { R.size = null; }) : null;
   ro && ro.observe(canvas);
-  R.onLost = () => emit({ type: 'gpu_lost' });
+  R.onLost = () => { if (!disposed) emit({ type: 'gpu_lost' }); };
+  if (R.lost) queueMicrotask(R.onLost); // lost while loading: device.lost resolved before the handler existed
 
   progress(1, 'ready');
   last = performance.now();
   raf = requestAnimationFrame(frame);
   queueMicrotask(() => emit({ type: 'ready' }));
 
-  return {
+  const api = {
     pois, mapInfo,
     start() { running = true; last = performance.now(); audioInit(); audio.ctx && audio.ctx.resume().catch(() => {}); },
     pause() { running = false; audio.ctx && audio.ctx.suspend().catch(() => {}); },
@@ -632,18 +653,20 @@ export async function createEngine(canvas, opts = {}) {
     dispose() { disposed = true; running = false; cancelAnimationFrame(raf); document.removeEventListener('visibilitychange', onVis); ro && ro.disconnect(); try { audio.ctx && audio.ctx.close(); } catch { /* ignore */ } try { R.device.destroy(); } catch { /* ignore */ } },
     resize() { R.size = null; },
     command(name, arg) {
-      const code = CMD[name];
+      const code = Object.hasOwn(CMD, name) ? CMD[name] : 0;
       if (!code) return { ok: false, message: `unknown command: ${name}` };
+      const pick = (list) => list.indexOf(String(arg).trim().toLowerCase());
       let a = 0;
-      if (name === 'signal') a = Math.max(0, SIGNALS.indexOf(String(arg)));
-      else if (name === 'lights') a = arg === false || arg === 'off' || arg === 0 ? 0 : 1;
+      if (name === 'signal' || name === 'emote') {
+        a = pick(name === 'signal' ? SIGNALS : EMOTES);
+        if (a < 0) return { ok: false, message: `bad ${name}: ${arg}` };
+      } else if (name === 'lights') a = arg === false || arg === 'off' || arg === 'false' || arg === 0 ? 0 : 1;
       else if (name === 'look_at') a = arg === 'player' ? 1 : 0;
-      else if (name === 'emote') a = Math.max(0, EMOTES.indexOf(String(arg)));
       else if (name === 'navigate_to') {
         if (arg === null || arg === false || arg === 'off') a = 0;
-        else { if (arg && arg !== true && !this.setDestination(arg)) return { ok: false, message: `unknown destination: ${arg}` }; a = 1; }
+        else { if (arg && arg !== true && !api.setDestination(arg)) return { ok: false, message: `unknown destination: ${arg}` }; a = 1; }
       } else if (typeof arg === 'number' && Number.isFinite(arg)) a = arg;
-      else if (name === 'reverse') a = 5;
+      else if (name === 'reverse') a = Number(arg) > 0 ? Number(arg) : 5;
       else if (name === 'set_speed') a = Number(arg) || 30;
       const r = wasm.command(code, a);
       return { ok: r === 0, message: CMD_FAIL[r] || 'failed' };
@@ -660,11 +683,11 @@ export async function createEngine(canvas, opts = {}) {
     },
     setCamera(m) { if (['passenger', 'chase', 'hood', 'orbit'].includes(m)) { camMode = m; chase = null; } },
     setTimeOfDay(h) { if (Number.isFinite(h)) timeOfDay = ((h % 24) + 24) % 24; },
-    setQuality(q) { if (q === 'auto') return; setQuality(q, false); },
+    setQuality(q) { setQuality(q, false); },
     setDestination(id) {
       if (id === null || id === undefined) { destId = null; wasm.clear_dest(); return true; }
       const p = pois.find((x) => x.id === id);
-      if (!p) return false;
+      if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.z)) return false;
       destId = id; wasm.set_dest(p.x, p.z);
       return true;
     },
@@ -673,4 +696,5 @@ export async function createEngine(canvas, opts = {}) {
     /** Debug / testing hooks (not part of the public contract). */
     _debug: { R, wasm, step: (n = 1) => { for (let i = 0; i < n; i++) wasm.step(1 / 60); pumpEvents(); }, freeCam: (pos, target, fov) => { freeCam = { pos, target, fov }; camMode = 'free'; }, freeze: (v = true) => { frozen = v; }, snapshot: async () => { draw(0.016, performance.now() / 1000); return (await R.capture(lastScene)).toDataURL('image/jpeg', 0.92); } },
   };
+  return api;
 }

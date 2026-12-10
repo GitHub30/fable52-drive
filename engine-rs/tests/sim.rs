@@ -107,3 +107,40 @@ fn stops_for_red_and_needs_direction_at_t_junction() {
     run(&mut w, 6.0);
     assert!(w.mode == Mode::Hold);
 }
+
+#[test]
+fn arrival_needs_driving_and_handbrake_stops_reverse() {
+    let mut w = World::new();
+    assert!(w.load_roads(&grid(4, 120.0, false)));
+    w.init(5, 0);
+    w.spawn(60.0, 120.0, 90f32.to_radians());
+    run(&mut w, 1.0);
+    // re-selecting a destination right next to the parked car must not pay the arrival bonus again and again
+    for _ in 0..3 {
+        w.set_dest(Some((w.x + 15.0, w.z)));
+        run(&mut w, 1.0);
+    }
+    assert_eq!(w.score, 0.0);
+    // ... but driving there and stopping still counts
+    w.set_dest(Some((w.x + 150.0, w.z)));
+    assert_eq!(w.command(16, 1.0), 0);
+    let mut arrived = false;
+    for _ in 0..60 {
+        if run(&mut w, 1.0).iter().any(|e| e[0] == EV_ARRIVED) { arrived = true; break; }
+    }
+    assert!(arrived, "arrival after driving; {}", w.dbg());
+    assert!(w.score >= 500.0, "arrival bonus after driving: {}", w.score);
+    // handbrake while reversing brings the car to a stop
+    w.command(3, 0.0);
+    run(&mut w, 3.0);
+    assert_eq!(w.command(12, 20.0), 0);
+    run(&mut w, 1.5);
+    assert!(w.v < -0.5, "reversing: v={}", w.v);
+    w.ov_brake = 1.0;
+    run(&mut w, 1.0);
+    assert!(w.v.abs() < 0.05, "handbrake ignored while reversing: v={}", w.v);
+    w.ov_brake = 0.0;
+    // a non-finite time step must not poison the state
+    w.step(f32::NAN);
+    assert!(w.x.is_finite() && w.time.is_finite());
+}

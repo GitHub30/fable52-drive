@@ -133,7 +133,7 @@ export class Renderer {
     const flags = dv.getUint32(8, true), vc = dv.getUint32(12, true), ic = dv.getUint32(16, true), sc = dv.getUint32(20, true);
     let o = 24;
     const matBase = this.materials.length;
-    for (const m of (json.materials || [{ name: 'default' }])) this.addMaterial(m);
+    for (const m of (json.materials?.length ? json.materials : [{ name: 'default' }])) this.addMaterial(m);
     const subs = [];
     for (let i = 0; i < sc; i++) {
       const mi = dv.getUint32(o + 8, true);
