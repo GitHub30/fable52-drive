@@ -1,0 +1,426 @@
+{
+ "materials": [
+  {
+   "name": "paint",
+   "kind": "paint",
+   "color": [
+    0.807,
+    0.807,
+    0.7605,
+    1.0
+   ],
+   "texture": null,
+   "roughness": 0.28,
+   "metallic": 0.0,
+   "emissive": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "glass",
+   "kind": "glass",
+   "color": [
+    0.05,
+    0.065,
+    0.07,
+    0.3
+   ],
+   "texture": null,
+   "roughness": 0.04,
+   "metallic": 0.0,
+   "emissive": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "trim_black",
+   "kind": "opaque",
+   "color": [
+    0.007,
+    0.007,
+    0.0075,
+    1.0
+   ],
+   "texture": null,
+   "roughness": 0.5,
+   "metallic": 0.0,
+   "emissive": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "gap",
+   "kind": "opaque",
+   "color": [
+    0.004,
+    0.004,
+    0.004,
+    1.0
+   ],
+   "texture": null,
+   "roughness": 0.9,
+   "metallic": 0.0,
+   "emissive": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "grille",
+   "kind": "opaque",
+   "color": [
+    0.0044,
+    0.0044,
+    0.0052,
+    1.0
+   ],
+   "texture": null,
+   "roughness": 0.35,
+   "metallic": 0.0,
+   "emissive": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "brakelight",
+   "kind": "emissive",
+   "color": [
+    0.2232,
+    0.003,
+    0.0037,
+    1.0
+   ],
+   "texture": null,
+   "roughness": 0.15,
+   "metallic": 0.0,
+   "emissive": [
+    1.0,
+    0.03,
+    0.02
+   ]
+  },
+  {
+   "name": "headlight",
+   "kind": "emissive",
+   "color": [
+    0.36,
+    0.38,
+    0.41,
+    1.0
+   ],
+   "texture": null,
+   "roughness": 0.1,
+   "metallic": 0.85,
+   "emissive": [
+    1.0,
+    0.96,
+    0.88
+   ]
+  },
+  {
+   "name": "indicator_fl",
+   "kind": "emissive",
+   "color": [
+    0.5149,
+    0.1413,
+    0.0097,
+    1.0
+   ],
+   "texture": null,
+   "roughness": 0.15,
+   "metallic": 0.0,
+   "emissive": [
+    1.0,
+    0.42,
+    0.02
+   ]
+  },
+  {
+   "name": "taillight",
+   "kind": "emissive",
+   "color": [
+    0.2232,
+    0.003,
+    0.0037,
+    1.0
+   ],
+   "texture": null,
+   "roughness": 0.15,
+   "metallic": 0.0,
+   "emissive": [
+    1.0,
+    0.035,
+    0.02
+   ]
+  },
+  {
+   "name": "indicator_rl",
+   "kind": "emissive",
+   "color": [
+    0.5149,
+    0.1413,
+    0.0097,
+    1.0
+   ],
+   "texture": null,
+   "roughness": 0.15,
+   "metallic": 0.0,
+   "emissive": [
+    1.0,
+    0.42,
+    0.02
+   ]
+  },
+  {
+   "name": "reverse",
+   "kind": "emissive",
+   "color": [
+    0.75,
+    0.76,
+    0.78,
+    1.0
+   ],
+   "texture": null,
+   "roughness": 0.15,
+   "metallic": 0.0,
+   "emissive": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "name": "indicator_fr",
+   "kind": "emissive",
+   "color": [
+    0.5149,
+    0.1413,
+    0.0097,
+    1.0
+   ],
+   "texture": null,
+   "roughness": 0.15,
+   "metallic": 0.0,
+   "emissive": [
+    1.0,
+    0.42,
+    0.02
+   ]
+  },
+  {
+   "name": "indicator_rr",
+   "kind": "emissive",
+   "color": [
+    0.5149,
+    0.1413,
+    0.0097,
+    1.0
+   ],
+   "texture": null,
+   "roughness": 0.15,
+   "metallic": 0.0,
+   "emissive": [
+    1.0,
+    0.42,
+    0.02
+   ]
+  },
+  {
+   "name": "liner",
+   "kind": "opaque",
+   "color": [
+    0.0033,
+    0.0033,
+    0.0037,
+    1.0
+   ],
+   "texture": null,
+   "roughness": 0.92,
+   "metallic": 0.0,
+   "emissive": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "mirror",
+   "kind": "opaque",
+   "color": [
+    0.62,
+    0.64,
+    0.66,
+    1.0
+   ],
+   "texture": null,
+   "roughness": 0.03,
+   "metallic": 1.0,
+   "emissive": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "plate",
+   "kind": "opaque",
+   "color": [
+    0.8388,
+    0.8388,
+    0.7913,
+    1.0
+   ],
+   "texture": null,
+   "roughness": 0.45,
+   "metallic": 0.0,
+   "emissive": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "chrome",
+   "kind": "opaque",
+   "color": [
+    0.75,
+    0.75,
+    0.76,
+    1.0
+   ],
+   "texture": null,
+   "roughness": 0.18,
+   "metallic": 1.0,
+   "emissive": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ ],
+ "anchors": {
+  "wheel_fl": [
+   0.74,
+   0.31,
+   1.275
+  ],
+  "wheel_fr": [
+   -0.74,
+   0.31,
+   1.275
+  ],
+  "wheel_rl": [
+   0.74,
+   0.31,
+   -1.275
+  ],
+  "wheel_rr": [
+   -0.74,
+   0.31,
+   -1.275
+  ],
+  "driver_hip": [
+   -0.36,
+   0.55,
+   0.05
+  ],
+  "driver_eye": [
+   -0.36,
+   1.17,
+   -0.03
+  ],
+  "passenger_hip": [
+   0.36,
+   0.55,
+   -0.05
+  ],
+  "passenger_eye": [
+   0.36,
+   1.18,
+   -0.13
+  ],
+  "steering_pivot": [
+   -0.36,
+   0.9,
+   0.47
+  ],
+  "steering_axis": [
+   0.0,
+   0.4226,
+   -0.9063
+  ],
+  "pedal_accel": [
+   -0.5,
+   0.37,
+   0.83
+  ],
+  "pedal_brake": [
+   -0.35,
+   0.39,
+   0.81
+  ],
+  "dead_pedal": [
+   -0.17,
+   0.33,
+   0.84
+  ],
+  "heel_point_accel": [
+   -0.5,
+   0.25,
+   0.73
+  ],
+  "gear_lever": [
+   0.0,
+   0.56,
+   0.3
+  ],
+  "handbrake": [
+   0.05,
+   0.5,
+   -0.05
+  ],
+  "cluster_center": [
+   -0.36,
+   0.975,
+   0.7
+  ],
+  "mirror_l": [
+   0.8977,
+   1.075,
+   0.75
+  ],
+  "mirror_r": [
+   -0.8977,
+   1.075,
+   0.75
+  ]
+ },
+ "dims": {
+  "length": 3.995,
+  "width": 1.695,
+  "height": 1.5,
+  "wheelbase": 2.55,
+  "track": 1.48,
+  "wheelRadius": 0.31
+ },
+ "steering_diameter": 0.37,
+ "seat": {
+  "back_angle_deg_from_vertical": 22,
+  "cushion_top_y_at_hip": 0.455,
+  "cushion_tilt_deg": 10,
+  "cushion_note": "cushion top surface passes ~0.095 m below the H-point and rises toward the front (knees) by 10 deg; cushion front edge at about z = hip_z + 0.38; seat width 0.50 m centred on x = -0.36 (driver) / +0.36 (passenger)",
+  "backrest_note": "backrest front surface passes ~0.11 m behind the H-point at hip height and leans back 22 deg; top of backrest y ~= 1.05, headrest centre ~ (x, 1.20, hip_z - 0.33)",
+  "floor_y": 0.25
+ },
+ "roof_inner_y": 1.42,
+ "door_inner_x": 0.72
+}
