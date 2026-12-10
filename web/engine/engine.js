@@ -1,0 +1,676 @@
+// 「関西美女に運転を教える」 engine: Rust/WASM simulation + raw WebGPU renderer. No third-party libraries.
+import { Renderer, MeshBuilder, INST_FLOATS } from './renderer.js';
+import { m4, v3, clamp, lerp, smooth } from './math.js';
+import { MAX_JOINTS } from './shaders.js';
+
+const CMD = {
+  start: 1, stop: 2, emergency_stop: 3, set_speed: 4, faster: 5, slower: 6, turn_left: 7, turn_right: 8, go_straight: 9,
+  u_turn: 10, pull_over: 11, reverse: 12, signal: 13, horn: 14, lights: 15, navigate_to: 16, look_at: 17, emote: 18,
+};
+const CMD_FAIL = ['ok', 'unknown command', 'the road is too narrow for that', 'not allowed on a one-way street', 'no destination set',
+  'too fast to do that safely', 'already doing that'];
+const SIGNALS = ['off', 'left', 'right', 'hazard'];
+const LIGHTS = ['none', 'green', 'yellow', 'red'];
+const TURNS = [null, 'left', 'right', 'straight', 'u_turn'];
+const EMOTES = ['neutral', 'happy', 'scared', 'angry', 'proud'];
+const SCORE_REASONS = ['safe_driving', 'arrived', 'red_light_run', 'near_miss', 'speeding', 'collision', 'wrong_way', 'clean_turn', 'grabbed_wheel'];
+const I_CAR = 1, I_STEER = 2, I_WHEEL = 3, I_FERRIS = 7, I_NPC = 8, MAX_NPC = 96, I_PROPS = I_NPC + MAX_NPC;
+
+const url = (rel) => new URL(rel, import.meta.url).href;
+
+async function fetchBuf(u, optional) {
+  const r = await fetch(u);
+  if (!r.ok) { if (optional) return null; throw new Error(`${u}: HTTP ${r.status}`); }
+  return r.arrayBuffer();
+}
+async function fetchJson(u, optional) {
+  try {
+    const r = await fetch(u);
+    if (!r.ok) throw new Error(`${u}: HTTP ${r.status}`);
+    return await r.json();
+  } catch (e) { if (optional) return null; throw e; }
+}
+
+export async function createEngine(canvas, opts = {}) {
+  const base = new URL(opts.assetsBase || 'assets/', document.baseURI).href;
+  const progress = (f, label) => { try { opts.onProgress && opts.onProgress(clamp(f, 0, 1), label); } catch { /* ignore */ } };
+  const emit = (ev) => { try { opts.onEvent && opts.onEvent(ev); } catch (e) { console.error(e); } };
+  progress(0, 'gpu');
+
+  const mobile = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+  let quality = opts.quality && opts.quality !== 'auto' ? opts.quality : (mobile ? 'low' : (navigator.hardwareConcurrency || 4) >= 8 ? 'high' : 'medium');
+  const autoQuality = !opts.quality || opts.quality === 'auto';
+  const R = await Renderer.create(canvas, quality);
+
+  // ---------------------------------------------------------------- simulation (Rust → WASM)
+  progress(0.03, 'wasm');
+  const wasmUrl = url('./sim.wasm');
+  let wasm;
+  try {
+    wasm = (await WebAssembly.instantiateStreaming(fetch(wasmUrl), {})).instance.exports;
+  } catch {
+    wasm = (await WebAssembly.instantiate(await fetchBuf(wasmUrl), {})).instance.exports;
+  }
+  const put = (buf) => {
+    const p = wasm.alloc(buf.byteLength);
+    new Uint8Array(wasm.memory.buffer, p, buf.byteLength).set(new Uint8Array(buf));
+    return p;
+  };
+
+  progress(0.06, 'map');
+  const [mapInfo0, pois0, props0, roads, colliders] = await Promise.all([
+    fetchJson(`${base}map/map.json`, true), fetchJson(`${base}map/pois.json`, true), fetchJson(`${base}map/props.json`, true),
+    fetchBuf(`${base}map/roads.bin`), fetchBuf(`${base}map/colliders.bin`, true),
+  ]);
+  const mapInfo = mapInfo0 || { meshes: ['ground', 'city'], streetNames: [''], spawn: { x: 0, z: 60, headingDeg: 90 } };
+  const pois = pois0 || [];
+  const props = props0 || {};
+  if (!wasm.load_roads(put(roads), roads.byteLength)) throw new Error('roads.bin rejected');
+  if (colliders) wasm.load_colliders(put(colliders), colliders.byteLength);
+  const trafficByQ = { low: 22, medium: 40, high: 60 };
+  wasm.init((Math.random() * 0xffffffff) >>> 0, trafficByQ[quality] ?? 40);
+  const sp = mapInfo.spawn || { x: 0, z: 0, headingDeg: 0 };
+  wasm.spawn(sp.x, sp.z, sp.headingDeg);
+
+  // ---------------------------------------------------------------- meshes
+  const meshNames = [...(mapInfo.meshes || []), 'ferris'].map((n) => ['map/' + n, n]);
+  const modelNames = ['car_body', 'car_interior', 'car_steering', 'car_wheel', 'akari', 'car_lod', 'van_lod', 'taxi_lod', 'bus_lod'].map((n) => ['models/' + n, n]);
+  const all = [...new Map([...meshNames, ...modelNames].map((e) => [e[1], e])).values()];
+  let loaded = 0;
+  const meshes = {};
+  await Promise.all(all.map(async ([path, name]) => {
+    const [buf, json] = await Promise.all([fetchBuf(`${base}${path}.umsh`, true), fetchJson(`${base}${path}.json`, true)]);
+    if (buf && json) { try { meshes[name] = { buf, json }; } catch (e) { console.warn(e); } }
+    progress(0.08 + 0.5 * (++loaded / all.length), 'meshes');
+  }));
+  // upload in a stable order so material ids are deterministic
+  for (const [, name] of all) if (meshes[name]) meshes[name] = R.addMesh(name, meshes[name].buf, meshes[name].json);
+
+  // procedural street furniture
+  const P = buildProps();
+  for (const k of Object.keys(P)) meshes[k] = R.addMesh(k, P[k].buf, P[k].json);
+  if (!meshes.car_lod) meshes.car_lod = meshes.taxi_lod || meshes.van_lod || R.addMesh('car_lod', ...fallbackCar());
+  for (const k of ['van_lod', 'taxi_lod', 'bus_lod']) if (!meshes[k]) meshes[k] = meshes.car_lod;
+
+  progress(0.6, 'textures');
+  await R.loadTextures(R.textureNames(), base, (f) => progress(0.6 + 0.36 * f, 'textures'));
+  R.buildMaterials();
+
+  // ---------------------------------------------------------------- static instances
+  const body = meshes.car_body, carJson = body?.json || {};
+  const A = Object.assign({
+    wheel_fl: [0.74, 0.31, 1.275], wheel_fr: [-0.74, 0.31, 1.275], wheel_rl: [0.74, 0.31, -1.275], wheel_rr: [-0.74, 0.31, -1.275],
+    steering_pivot: [-0.36, 0.9, 0.47], steering_axis: [0, 0.4226, -0.9063], passenger_eye: [0.36, 1.18, -0.13], driver_eye: [-0.36, 1.17, -0.03],
+  }, carJson.anchors || {});
+  const akari = meshes.akari;
+  const rig = akari ? buildRig(akari.json, A) : null;
+
+  const inst = () => R.inst;
+  const setInst = (i, m, tint) => { const a = inst(); a.set(m, i * INST_FLOATS); a.set(tint || [1, 1, 1, 1], i * INST_FLOATS + 16); };
+  setInst(0, m4.ident());
+  const ferris = mapInfo.ferris || null;
+  const ferrisAxis = meshes.ferris?.json?.axis || [0, 0, 1];
+  const ferrisYaw = (mapInfo.ferris?.yawDeg || 0) * Math.PI / 180;
+
+  let nProps = I_PROPS;
+  const range = (list, fn) => { const first = nProps; R.ensureInstances(nProps + list.length + 8); for (const it of list) fn(nProps++, it); return { first, count: list.length }; };
+  const hash = (x, z) => { const s = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return s - Math.floor(s); };
+  const trees = range(props.trees || [], (i, t) => {
+    const h = (t.h || 7) / 7, r = hash(t.x, t.z);
+    const m = m4.mul(m4.trans(t.x, 0, t.z), m4.mul(m4.rotY(r * 6.28), m4.scale(h * (0.85 + r * 0.3), h, h * (0.85 + r * 0.3))));
+    setInst(i, m, [0.8 + r * 0.35, 0.85 + hash(t.z, t.x) * 0.3, 0.75 + r * 0.2, 1]);
+  });
+  const lamps = range(props.lamps || [], (i, t) => setInst(i, m4.trans(t.x, 0, t.z)));
+  const sigList = (props.signals || []).filter((s) => Number.isFinite(s.x) && Number.isFinite(s.z));
+  const sigMats = [];
+  const signals = range(sigList, (i, s) => {
+    const m = m4.mul(m4.trans(s.x, 0, s.z), m4.rotY(Math.PI - (s.headingDeg || 0) * Math.PI / 180));
+    sigMats.push(m);
+    setInst(i, m);
+    wasm.add_signal_prop(s.node >>> 0, (s.headingDeg || 0) + 180);
+  });
+  const lensFirst = nProps;
+  R.ensureInstances(nProps + sigList.length * 3 + 8);
+  const LENS_X = [3.25, 3.7, 4.15];
+  sigMats.forEach((m, k) => { for (let j = 0; j < 3; j++) setInst(lensFirst + k * 3 + j, m4.mul(m, m4.trans(LENS_X[j], 5.6, 0.19)), [0, 0, 0, 2]); });
+  nProps += sigList.length * 3;
+  const lenses = { first: lensFirst, count: sigList.length * 3 };
+  R.uploadInstances(0, nProps);
+
+  // ---------------------------------------------------------------- render objects
+  const objects = [];
+  const add = (mesh, o) => { if (mesh) { const ob = Object.assign({ mesh, first: 0, count: 1, world: false, shadow: 0 }, o); objects.push(ob); return ob; } return null; };
+  for (const n of mapInfo.meshes || []) add(meshes[n], { world: true, shadow: n === 'ground' ? 0 : 2, maxDist: n === 'ground' ? 1400 : 0 });
+  add(meshes.backdrop, { world: true, shadow: 0 });
+  const obFerris = add(meshes.ferris, { first: I_FERRIS, shadow: 2 });
+  add(P && meshes.tree, { ...trees, shadow: 2 });
+  add(meshes.lamp, { ...lamps, shadow: 0 });
+  add(meshes.signal, { ...signals, shadow: 2 });
+  add(meshes.lens, { ...lenses, shadow: 0 });
+  const npcObs = ['car_lod', 'van_lod', 'taxi_lod', 'bus_lod'].map((n) => add(meshes[n], { first: I_NPC, count: 0, shadow: 2 }));
+  const obBody = add(body || meshes.car_lod, { first: I_CAR, shadow: 3 });
+  const obInterior = add(meshes.car_interior, { first: I_CAR, shadow: 1 });
+  add(meshes.car_steering, { first: I_STEER, shadow: 1 });
+  if (body) add(meshes.car_wheel, { first: I_WHEEL, count: 4, shadow: 3 });
+  const obAkari = add(akari, { first: I_CAR, shadow: 1 });
+
+  // switchable light materials on the player car
+  const lightMats = {};
+  if (body) {
+    for (const key of ['headlight', 'taillight', 'brakelight', 'indicator_fl', 'indicator_fr', 'indicator_rl', 'indicator_rr', 'reverse']) {
+      lightMats[key] = R.findMaterials(body, (n) => n === key || n.startsWith(key));
+    }
+  }
+  const lampMat = meshes.lamp ? R.findMaterials(meshes.lamp, (n) => n === 'lamp_head') : [];
+  const screenMats = meshes.car_interior ? R.findMaterials(meshes.car_interior, (n) => n === 'screen' || n === 'cluster') : [];
+
+  // ---------------------------------------------------------------- runtime state
+  const S = () => new Float32Array(wasm.memory.buffer, wasm.state_ptr(), 40);
+  let running = false, raf = 0, last = 0, acc = 0, simTime = 0, disposed = false;
+  let camMode = 'passenger', lookYaw = -0.16, lookPitch = -0.04, lookIdle = 0;
+  let timeOfDay = opts.timeOfDay ?? 15.5, voice = 0, voiceSm = 0;
+  let chase = null, fps = 60, slowT = 0, orbitA = 0.6;
+  let headYaw = 0, headPitch = 0, glanceT = 0, glanceDir = 0, mirrorT = 4, jaw = 0, blinkSeed = Math.random() * 10;
+  let destId = null;
+  const override = { steer: NaN, brake: 0 };
+  const st = { street: null };
+
+  const streetOf = (id) => { const s = (mapInfo.streetNames || [])[id | 0]; return s && typeof s === 'object' ? s : s ? { ja: s, en: s } : null; };
+
+  function getState() {
+    const s = S();
+    const d = s[15] >= 0 && destId ? { id: destId, distance: s[15], bearingDeg: s[16] } : null;
+    return {
+      speedKmh: Math.abs(s[3]) * 3.6, limitKmh: Math.round(s[10]), gear: ['P', 'D', 'R'][s[8] | 0] || 'D', signal: SIGNALS[s[9] | 0],
+      steer: -s[4] / 0.6, pos: [s[0], s[1]], headingDeg: ((s[2] * 180 / Math.PI) % 360 + 360) % 360, street: streetOf(s[19]),
+      light: LIGHTS[s[11] | 0], lightDistance: s[12], nextTurn: TURNS[s[13] | 0], intersectionDistance: s[14], dest: d,
+      score: Math.round(s[17]), stress: s[18], timeOfDay, fps: Math.round(fps), navigating: s[26] > 0.5, needsDirection: s[31] > 0.5,
+      pendingInstruction: TURNS[s[30] | 0], headlights: s[23] > 0.5, mode: ['parked', 'drive', 'hold', 'pull_over', 'reverse', 'crashed'][s[29] | 0],
+      arrived: s[33] > 0.5, odometer: s[24], quality: R.qualityName,
+    };
+  }
+
+  function pumpEvents() {
+    const n = wasm.drain_events();
+    if (!n) return;
+    const e = new Float32Array(wasm.memory.buffer, wasm.events_ptr(), n * 4);
+    for (let i = 0; i < n; i++) {
+      const [t, a, b, c] = [e[i * 4], e[i * 4 + 1], e[i * 4 + 2], e[i * 4 + 3]];
+      switch (t) {
+        case 1: thud(a); emit({ type: 'collision', severity: a, with: b > 0.5 ? 'car' : 'building' }); break;
+        case 2: emit({ type: 'near_miss' }); break;
+        case 3: emit({ type: 'red_light_ahead', distance: Math.round(a), noticed: b > 0.5 }); break;
+        case 4: emit({ type: 'red_light_run' }); break;
+        case 5: emit({ type: 'speeding', speedKmh: Math.round(a), limitKmh: Math.round(b) }); break;
+        case 6: emit({ type: 'arrived', poiId: destId }); break;
+        case 7: emit({ type: 'turn_done', dir: TURNS[a | 0] || 'straight' }); break;
+        case 8: emit({ type: 'stopped' }); break;
+        case 9: emit({ type: 'street_changed', street: streetOf(a) }); break;
+        case 10: emit({ type: 'score', delta: Math.round(a), reason: SCORE_REASONS[b | 0] || 'other', total: Math.round(c) }); break;
+        case 11: emit({ type: 'wrong_way' }); break;
+        case 12: emit({ type: 'stalled' }); break;
+        case 13: emit({ type: 'need_direction' }); break;
+        case 14: emit({ type: 'override', kind: 'steer' }); break;
+        default: break;
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------- environment by time of day
+  function environment(h) {
+    const el = Math.sin(((h - 6) / 12) * Math.PI);                    // −1..1 (sun height proxy)
+    const th = ((h - 6) / 12) * Math.PI;
+    const elev = el * 1.05;
+    let sunDir = v3.norm([Math.cos(elev) * Math.cos(th), Math.sin(elev), Math.cos(elev) * Math.sin(th) * 0.85 + 0.25]);
+    const day = smooth(-0.08, 0.25, el), night = 1 - smooth(-0.22, 0.08, el);
+    const golden = smooth(0.45, 0.0, Math.abs(el)) * (1 - night);
+    const mix3 = (a, b, t) => a.map((x, i) => lerp(x, b[i], t));
+    let sunColor = mix3([1.0, 0.96, 0.9], [1.0, 0.5, 0.22], golden).map((x) => x * 3.8 * smooth(-0.02, 0.2, el));
+    let zenith = mix3(mix3([0.012, 0.018, 0.045], [0.1, 0.27, 0.7], day), [0.2, 0.26, 0.5], golden * 0.6);
+    let horizon = mix3(mix3([0.05, 0.045, 0.06], [0.56, 0.71, 0.93], day), [1.0, 0.55, 0.3], golden * 0.85);
+    let ground = mix3([0.02, 0.02, 0.024], [0.2, 0.2, 0.19], day);
+    if (el < -0.02) {                                                  // moonlight
+      sunDir = v3.norm([0.35, 0.8, -0.45]);
+      sunColor = [0.09, 0.11, 0.17].map((x) => x * night);
+    }
+    return {
+      sunDir, sunColor, zenith, horizon, ground, night,
+      exposure: lerp(0.62, 1.45, night) * lerp(1, 1.15, golden), fog: lerp(0.0004, 0.00023, day), cloud: 0.42,
+      litWindows: lerp(0.012, 0.46, night), streetGlow: 0.11 * night,
+    };
+  }
+
+  // ---------------------------------------------------------------- frame
+  const lensColors = [[0.1, 1.0, 0.55], [1.0, 0.72, 0.1], [1.0, 0.12, 0.08]];
+  let lastLightsKey = '', lastScene = null, freeCam = null, frozen = false;
+
+  function frame(now) {
+    if (disposed) return;
+    raf = requestAnimationFrame(frame);
+    const dt = Math.min(0.1, (now - last) / 1000 || 0.016);
+    last = now;
+    fps = lerp(fps, 1 / Math.max(dt, 1e-3), 0.05);
+    if (running) {
+      wasm.set_override(override.steer, override.brake);
+      acc += dt;
+      let n = 0;
+      while (acc >= 1 / 60 && n < 5) { wasm.step(1 / 60); acc -= 1 / 60; simTime += 1 / 60; n++; }
+      if (n === 5) acc = 0;
+      pumpEvents();
+      // adaptive quality (auto mode only)
+      if (autoQuality && simTime > 4) {
+        slowT = fps < 27 ? slowT + dt : Math.max(0, slowT - dt);
+        if (slowT > 3 && R.qualityName !== 'low') { setQuality(R.qualityName === 'high' ? 'medium' : 'low', true); slowT = 0; }
+      }
+    }
+    if (!frozen) draw(dt, now / 1000);
+  }
+
+  function draw(dt, t) {
+    const s = S();
+    const env = environment(timeOfDay);
+    const psi = s[2];
+    const carM = m4.mul(m4.trans(s[0], 0, s[1]), m4.mul(m4.rotY(Math.PI - psi), m4.mul(m4.rotX(s[6]), m4.rotZ(s[7]))));
+    const fwd = [Math.sin(psi), 0, -Math.cos(psi)];
+    const carPos = [s[0], 0, s[1]];
+    setInst(I_CAR, carM);
+    // steering wheel
+    const ax = v3.norm(A.steering_axis);
+    const sy = v3.norm(v3.sub([0, 1, 0], v3.mul(ax, ax[1])));
+    const sx = v3.cross(sy, ax);
+    const basis = new Float32Array([sx[0], sx[1], sx[2], 0, sy[0], sy[1], sy[2], 0, ax[0], ax[1], ax[2], 0, A.steering_pivot[0], A.steering_pivot[1], A.steering_pivot[2], 1]);
+    const wheelAng = -s[5];
+    setInst(I_STEER, m4.mul(carM, m4.mul(basis, m4.rotZ(wheelAng))));
+    // wheels
+    const spin = s[22];
+    [['wheel_fl', 1, 1], ['wheel_fr', -1, 1], ['wheel_rl', 1, 0], ['wheel_rr', -1, 0]].forEach(([k, side, front], i) => {
+      let m = m4.mul(m4.trans(...A[k]), m4.rotY(front ? s[4] : 0));
+      m = side > 0 ? m4.mul(m, m4.rotX(spin)) : m4.mul(m, m4.mul(m4.rotY(Math.PI), m4.rotX(-spin)));
+      setInst(I_WHEEL + i, m4.mul(carM, m));
+    });
+    if (ferris) {
+      const m = m4.mul(m4.trans(ferris.x, ferris.y, ferris.z), m4.mul(m4.rotY(ferrisYaw), m4.axis(ferrisAxis[0], ferrisAxis[1], ferrisAxis[2], t * 0.045)));
+      setInst(I_FERRIS, m);
+    } else if (obFerris) obFerris.count = 0;
+    // traffic
+    const nNpc = Math.min(wasm.npc_count(), MAX_NPC);
+    if (nNpc) {
+      const src = new Float32Array(wasm.memory.buffer, wasm.npc_ptr(), nNpc * 24);
+      const a = inst();
+      for (let i = 0; i < nNpc; i++) a.set(src.subarray(i * 24, i * 24 + 20), (I_NPC + i) * INST_FLOATS);
+    }
+    const counts = new Uint32Array(wasm.memory.buffer, wasm.npc_type_counts_ptr(), 4);
+    let first = I_NPC;
+    npcObs.forEach((ob, k) => { if (ob) { ob.first = first; ob.count = Math.min(counts[k], I_NPC + MAX_NPC - first); } first += counts[k]; });
+    R.uploadInstances(0, I_NPC + nNpc);
+    // signal lenses
+    if (lenses.count) {
+      const states = new Uint8Array(wasm.memory.buffer, wasm.signal_states_ptr(), sigList.length);
+      const a = inst();
+      for (let k = 0; k < sigList.length; k++) {
+        for (let j = 0; j < 3; j++) {
+          const on = states[k] === j + 1, c = lensColors[j], o = (lensFirst + k * 3 + j) * INST_FLOATS + 16;
+          a[o] = c[0]; a[o + 1] = c[1]; a[o + 2] = c[2]; a[o + 3] = on ? 2 + (env.night > 0.5 ? 5 : 9) : 2.04;
+        }
+      }
+      R.uploadInstances(lensFirst, lenses.count);
+    }
+    // lights
+    const lightsOn = s[23] > 0.5 || env.night > 0.6;
+    const blink = (t * 1.5) % 1 < 0.5;
+    const sig = s[9] | 0, braking = s[21] > 0.08 || Math.abs(s[3]) < 0.05;
+    const key = `${lightsOn}|${blink ? sig : 0}|${braking}|${s[8]}|${env.night > 0.5}`;
+    if (key !== lastLightsKey) {
+      lastLightsKey = key;
+      const set = (k, v) => (lightMats[k] || []).forEach((id) => R.setMaterial(id, { strength: v }));
+      set('headlight', lightsOn ? 14 : 0.15);
+      set('taillight', lightsOn ? 2.2 : 0.05);
+      set('brakelight', braking ? 7 : lightsOn ? 0.6 : 0.02);
+      const L = blink && (sig === 1 || sig === 3) ? 8 : 0.02, Rr = blink && (sig === 2 || sig === 3) ? 8 : 0.02;
+      set('indicator_fl', L); set('indicator_rl', L); set('indicator_fr', Rr); set('indicator_rr', Rr);
+      set('reverse', s[8] === 2 ? 5 : 0.02);
+      lampMat.forEach((id) => R.setMaterial(id, { strength: env.night > 0.5 ? 9 : 0.02 }));
+      screenMats.forEach((id) => R.setMaterial(id, { strength: env.night > 0.5 ? 0.9 : 1.6 }));
+    }
+
+    audioUpdate(s, t);
+    // driver animation
+    voiceSm = lerp(voiceSm, voice, 0.35);
+    if (rig) animateDriver(dt, t, s, wheelAng);
+
+    // camera
+    const aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
+    let view, camPos, inCabin = false, fov = 1.05;
+    lookIdle += dt;
+    if (camMode === 'passenger' || camMode === 'hood') {
+      const eye = camMode === 'hood' ? [0, 1.32, 0.75] : A.passenger_eye;
+      const bob = [0, Math.sin(t * 7.1) * 0.0015 * Math.min(1, Math.abs(s[3]) / 8), clamp(-s[32] * 0.004, -0.02, 0.02)];
+      const local = m4.mul(m4.trans(eye[0] + bob[0], eye[1] + bob[1], eye[2] + bob[2]), m4.mul(m4.rotY(Math.PI + lookYaw), m4.rotX(lookPitch)));
+      const camM = m4.mul(carM, local);
+      view = m4.inv(camM);
+      camPos = [camM[12], camM[13], camM[14]];
+      inCabin = camMode === 'passenger';
+      if (camMode === 'hood') fov = 1.0;
+    } else if (camMode === 'free' && freeCam) {
+      camPos = freeCam.pos;
+      view = m4.lookAt(camPos, freeCam.target, [0, 1, 0]);
+      fov = freeCam.fov || 0.9;
+    } else {
+      const orbit = camMode === 'orbit';
+      if (orbit) orbitA += dt * 0.12;
+      const back = orbit ? [Math.sin(orbitA) * 7.5, 0, Math.cos(orbitA) * 7.5] : v3.mul(fwd, -7.2);
+      const want = [s[0] + back[0], orbit ? 2.6 : 2.7, s[1] + back[2]];
+      chase = chase ? v3.lerp(chase, want, 1 - Math.exp(-dt * (orbit ? 8 : 4.5))) : want;
+      camPos = chase;
+      view = m4.lookAt(camPos, [s[0] + fwd[0] * (orbit ? 0 : 3.5), 1.05, s[1] + fwd[2] * (orbit ? 0 : 3.5)], [0, 1, 0]);
+      fov = 0.9;
+    }
+    // vertical fov grows on narrow (portrait-ish) viewports so the cabin stays readable
+    const fovy = aspect < 1.3 ? fov * (1.3 / Math.max(aspect, 0.5)) ** 0.6 : fov;
+    const proj = m4.persp(Math.min(fovy, 1.9), aspect, inCabin ? 0.06 : 0.25);
+    if (obBody && body) obBody.hidden = false;
+    if (obInterior) obInterior.hidden = false;
+    if (obAkari) obAkari.hidden = false;
+
+    lastScene = {
+      view, proj, camPos, time: t, ...env, inCabin, carPos, carDir: fwd, headlights: lightsOn && env.night > 0.3,
+      shadowCenterNear: [s[0], 0.8, s[1]], shadowRadiusNear: 4.2,
+      shadowCenterFar: [camPos[0] + fwd[0] * 90, 0, camPos[2] + fwd[2] * 90], shadowRadiusFar: 210,
+      joints: rig ? rig.out : null, objects,
+    };
+    R.render(lastScene);
+  }
+
+  // ---------------------------------------------------------------- driver rig & animation
+  function buildRig(json, anchors) {
+    const joints = (json.joints || []).slice(0, MAX_JOINTS);
+    if (!joints.length) return null;
+    const idx = {};
+    joints.forEach((j, i) => { idx[j.name] = i; });
+    const rest = joints.map((j) => new Float32Array(j.rest));
+    const ibm = joints.map((j) => new Float32Array(j.inverseBind));
+    const parent = joints.map((j) => j.parent);
+    const world = joints.map(() => m4.ident());
+    const restWorld = joints.map(() => m4.ident());
+    joints.forEach((j, i) => { restWorld[i] = parent[i] >= 0 ? m4.mul(restWorld[parent[i]], rest[i]) : new Float32Array(rest[i]); });
+    const pos = (m) => [m[12], m[13], m[14]];
+    return {
+      joints, idx, rest, ibm, parent, world, restWorld, pos, out: new Float32Array(MAX_JOINTS * 16).fill(0),
+      rot: new Map(), over: new Map(), anchors: Object.assign({}, json.anchors || {}),
+      pivot: anchors.steering_pivot, axis: v3.norm(anchors.steering_axis),
+    };
+  }
+  function fk(rg) {
+    const { rest, parent, world, rot, over } = rg;
+    for (let i = 0; i < rest.length; i++) {
+      if (over.has(i)) { world[i] = over.get(i); continue; }
+      let w = parent[i] >= 0 ? m4.mul(world[parent[i]], rest[i]) : new Float32Array(rest[i]);
+      const r = rot.get(i);
+      if (r) w = m4.mul(m4.about(r, [w[12], w[13], w[14]]), w);
+      world[i] = w;
+    }
+  }
+  function animateDriver(dt, t, s, wheelAng) {
+    const rg = rig, J = rg.idx;
+    rg.rot.clear(); rg.over.clear();
+    const speed = Math.abs(s[3]), stress = s[18];
+    const talking = voiceSm > 0.04;
+    // where is she looking?
+    mirrorT -= dt; glanceT -= dt;
+    let wantYaw = clamp(s[4] * 0.9, -0.5, 0.5), wantPitch = 0;
+    if (mirrorT < 0) { mirrorT = 5 + Math.random() * 7 - stress * 3; glanceT = 0.7; glanceDir = Math.random() < 0.5 ? 0.42 : (Math.random() < 0.5 ? -0.75 : 0.95); }
+    if ((talking || (s[27] | 0) === 1) && glanceT < -1.6 - speed * 0.25) { glanceT = speed > 2 ? 0.75 : 2.2; glanceDir = 1.05; }
+    if (glanceT > 0) { wantYaw = glanceDir; wantPitch = glanceDir > 1 ? 0.03 : 0.06; }
+    if (stress > 0.6) wantYaw += Math.sin(t * 9) * 0.05;
+    const k = 1 - Math.exp(-dt * 7);
+    headYaw = lerp(headYaw, wantYaw, k); headPitch = lerp(headPitch, wantPitch, k);
+    const nod = talking ? Math.sin(t * 5.3) * 0.02 * Math.min(1, voiceSm * 3) : 0;
+    const set = (name, m) => { if (J[name] !== undefined) rg.rot.set(J[name], m); };
+    set('neck', m4.mul(m4.rotY(headYaw * 0.4), m4.rotX(-headPitch * 0.4)));
+    set('head', m4.mul(m4.rotY(headYaw * 0.6), m4.mul(m4.rotX(-headPitch * 0.6 + nod), m4.rotZ(s[7] * 1.5))));
+    jaw = lerp(jaw, clamp(voiceSm * 1.6, 0, 1) * (0.55 + 0.45 * Math.sin(t * 23)), 0.5);
+    set('jaw', m4.rotX(jaw * 0.2));
+    const lean = m4.mul(m4.rotZ(-s[7] * 2.2), m4.rotX(clamp(s[32] * 0.006, -0.05, 0.05) + Math.sin(t * 1.1) * 0.004));
+    set('spine', lean);
+    fk(rg);
+    // arms: two-bone IK keeping the hands on the turning rim
+    const hand = clamp(wheelAng, -1.25, 1.25);
+    const Rw = m4.axis(rg.axis[0], rg.axis[1], rg.axis[2], hand);
+    const RwP = m4.about(Rw, rg.pivot);
+    for (const side of ['L', 'R']) {
+      const iu = J['upperarm_' + side], iff = J['forearm_' + side], ih = J['hand_' + side];
+      if (iu === undefined || iff === undefined || ih === undefined) continue;
+      const pU = rg.pos(rg.world[iu]), pF = rg.pos(rg.world[iff]), pH = rg.pos(rg.world[ih]);
+      const a = v3.len(v3.sub(pF, pU)), b = v3.len(v3.sub(pH, pF));
+      let pT = m4.point(RwP, pH);
+      let toT = v3.sub(pT, pU);
+      let d = v3.len(toT);
+      const maxR = (a + b) * 0.995;
+      if (d > maxR) { toT = v3.mul(toT, maxR / d); d = maxR; pT = v3.add(pU, toT); }
+      const dir = v3.mul(toT, 1 / d);
+      // keep the elbow on the same side as in the rest pose (pole vector)
+      let pole = v3.sub(pF, pU);
+      pole = v3.sub(pole, v3.mul(dir, v3.dot(pole, dir)));
+      pole = v3.len(pole) > 1e-4 ? v3.norm(pole) : [0, -1, 0];
+      const x = (a * a - b * b + d * d) / (2 * d);
+      const hgt = Math.sqrt(Math.max(0, a * a - x * x));
+      const nF = v3.add(pU, v3.add(v3.mul(dir, x), v3.mul(pole, hgt)));
+      const R1 = m4.fromTo(v3.norm(v3.sub(pF, pU)), v3.norm(v3.sub(nF, pU)));
+      const wU = m4.mul(m4.about(R1, pU), rg.world[iu]);
+      const fDir = v3.norm(m4.dir(R1, v3.sub(pH, pF)));
+      const R2 = m4.mul(m4.fromTo(fDir, v3.norm(v3.sub(pT, nF))), R1);
+      const wF = new Float32Array(m4.mul(R2, rg.world[iff]));
+      const fb = m4.point(R2, pF);
+      wF[12] += nF[0] - fb[0]; wF[13] += nF[1] - fb[1]; wF[14] += nF[2] - fb[2];
+      const wH = new Float32Array(m4.mul(Rw, rg.world[ih]));
+      const hb = m4.point(Rw, pH);
+      wH[12] += pT[0] - hb[0]; wH[13] += pT[1] - hb[1]; wH[14] += pT[2] - hb[2];
+      rg.over.set(iu, wU); rg.over.set(iff, wF); rg.over.set(ih, wH);
+    }
+    if (rg.over.size) fk(rg);
+    for (let i = 0; i < rg.world.length; i++) m4.mul(rg.world[i], rg.ibm[i], rg.out.subarray(i * 16, i * 16 + 16));
+  }
+
+  // ---------------------------------------------------------------- procedural props
+  function buildProps() {
+    const out = {};
+    let b = new MeshBuilder();
+    b.material({ name: 'trunk', kind: 'opaque', color: [0.23, 0.17, 0.12, 1], roughness: 0.95 });
+    b.cyl(0, 0, 0, 3.2, 0.2, 0.13, 7, [150, 150, 150, 255], [255, 255, 255, 255]);
+    b.material({ name: 'leaves', kind: 'opaque', color: [0.3, 0.4, 0.17, 1], roughness: 0.9 });
+    const top = [150, 190, 90], bot = [38, 60, 28];
+    b.blob(0, 4.7, 0, 1.9, 2.1, 1.9, 9, 1, top, bot);
+    b.blob(0.9, 4.0, 0.5, 1.3, 1.3, 1.3, 8, 2, top, bot);
+    b.blob(-0.8, 4.2, -0.6, 1.4, 1.4, 1.4, 8, 3, top, bot);
+    b.blob(0.1, 5.9, -0.2, 1.2, 1.3, 1.2, 8, 4, top, bot);
+    out.tree = b.build();
+    b = new MeshBuilder();
+    b.material({ name: 'lamp_pole', kind: 'opaque', color: [0.32, 0.34, 0.35, 1], roughness: 0.45, metallic: 0.8 });
+    b.cyl(0, 0, 0, 8.6, 0.11, 0.07, 8);
+    b.cyl(0, 0, 8.6, 8.85, 0.36, 0.42, 10);
+    b.material({ name: 'lamp_head', kind: 'emissive', color: [0.9, 0.9, 0.85, 1], emissive: [1.0, 0.86, 0.62], roughness: 0.4 });
+    b.cyl(0, 0, 8.5, 8.6, 0.38, 0.36, 10);
+    out.lamp = b.build();
+    b = new MeshBuilder();
+    b.material({ name: 'signal_pole', kind: 'opaque', color: [0.5, 0.52, 0.5, 1], roughness: 0.5, metallic: 0.7 });
+    b.cyl(0, 0, 0, 6.3, 0.13, 0.1, 8);
+    b.box(2.2, 5.95, 0, 4.4, 0.1, 0.1);
+    b.material({ name: 'signal_box', kind: 'opaque', color: [0.62, 0.64, 0.62, 1], roughness: 0.6, metallic: 0.3 });
+    b.box(3.7, 5.6, 0, 1.45, 0.5, 0.34);
+    b.box(3.7, 5.9, 0.22, 1.45, 0.04, 0.2);
+    out.signal = b.build();
+    out.backdrop = distantCity(mapInfo.bounds || { minX: -830, maxX: 830, minZ: -830, maxZ: 830 });
+    b = new MeshBuilder();
+    b.material({ name: 'lens', kind: 'emissive', color: [1, 1, 1, 1], emissive: [1, 1, 1], roughness: 0.3 });
+    b.disc(0, 0, 0, 0.16, 14);
+    out.lens = b.build();
+    return out;
+  }
+  /** Greater Osaka beyond the surveyed area: a ground plane plus a procedural skyline ring so the horizon is never empty. */
+  function distantCity(bd) {
+    const b = new MeshBuilder();
+    let seed = 1234567;
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    const cx = (bd.minX + bd.maxX) / 2, cz = (bd.minZ + bd.maxZ) / 2, R0 = 5200;
+    b.material({ name: 'far_ground', kind: 'opaque', color: [0.3, 0.31, 0.32, 1], roughness: 0.95 });
+    b.quad([cx - R0, -0.3, cz - R0], [cx - R0, -0.3, cz + R0], [cx + R0, -0.3, cz + R0], [cx + R0, -0.3, cz - R0], [0, 1, 0]);
+    const boxes = [];
+    for (let ring = 0; ring < 3; ring++) {
+      const step = [52, 78, 120][ring], r0 = [0, 1500, 2300][ring], r1 = [1500, 2300, 3600][ring];
+      for (let x = cx - r1; x < cx + r1; x += step) for (let z = cz - r1; z < cz + r1; z += step) {
+        const jx = x + (rnd() - 0.5) * step * 0.5, jz = z + (rnd() - 0.5) * step * 0.5, d = Math.hypot(jx - cx, jz - cz);
+        const keep = rnd();
+        if (d < r0 || d >= r1 || keep < 0.3) continue;
+        if (jx > bd.minX - 25 && jx < bd.maxX + 25 && jz > bd.minZ - 25 && jz < bd.maxZ + 25) continue;
+        const tower = rnd() < 0.045;
+        const h = tower ? 55 + rnd() * 110 : 9 + rnd() * rnd() * 42;
+        const w = step * (0.35 + rnd() * 0.3), l = step * (0.35 + rnd() * 0.3);
+        boxes.push({ x: jx, z: jz, w, l, h, m: tower ? 2 : rnd() < 0.5 ? 0 : 1, sec: Math.floor(((Math.atan2(jz - cz, jx - cx) + Math.PI) / (2 * Math.PI)) * 8) % 8, t: 200 + Math.floor(rnd() * 55) });
+      }
+    }
+    const tex = ['map_facade_office', 'map_facade_apartment', 'map_facade_glass'];
+    for (let sec = 0; sec < 8; sec++) for (let m = 0; m < 3; m++) {
+      const list = boxes.filter((q) => q.sec === sec && q.m === m);
+      if (!list.length) continue;
+      b.material({ name: `far_${m}`, kind: 'window', color: [1, 1, 1, 1], texture: tex[m], roughness: 0.7 });
+      for (const q of list) {
+        const x0 = q.x - q.w / 2, x1 = q.x + q.w / 2, z0 = q.z - q.l / 2, z1 = q.z + q.l / 2, h = q.h, c = [q.t, q.t, q.t, 255], cb = [q.t * 0.6, q.t * 0.6, q.t * 0.6, 255];
+        const wall = (ax, az, bx, bz, n) => {
+          const len = Math.hypot(bx - ax, bz - az) / 12.8, vv = h / 12.8;
+          const i0 = b.vert([ax, 0, az], n, [0, vv], cb), i1 = b.vert([bx, 0, bz], n, [len, vv], cb), i2 = b.vert([bx, h, bz], n, [len, 0], c), i3 = b.vert([ax, h, az], n, [0, 0], c);
+          b.i.push(i0, i1, i2, i0, i2, i3);
+        };
+        wall(x0, z1, x1, z1, [0, 0, 1]); wall(x1, z1, x1, z0, [1, 0, 0]); wall(x1, z0, x0, z0, [0, 0, -1]); wall(x0, z0, x0, z1, [-1, 0, 0]);
+      }
+    }
+    b.material({ name: 'far_roof', kind: 'opaque', color: [0.42, 0.43, 0.44, 1], roughness: 0.9 });
+    for (const q of boxes) b.quad([q.x - q.w / 2, q.h, q.z + q.l / 2], [q.x + q.w / 2, q.h, q.z + q.l / 2], [q.x + q.w / 2, q.h, q.z - q.l / 2], [q.x - q.w / 2, q.h, q.z - q.l / 2], [0, 1, 0]);
+    return b.build();
+  }
+  function fallbackCar() {
+    const b = new MeshBuilder();
+    b.material({ name: 'paint', kind: 'paint', color: [0.8, 0.8, 0.8, 1], roughness: 0.4 });
+    b.box(0, 0.62, 0, 1.7, 0.6, 4.0); b.box(0, 1.15, -0.2, 1.5, 0.5, 2.1);
+    const m = b.build();
+    return [m.buf, m.json];
+  }
+
+  // ---------------------------------------------------------------- cabin audio (synthesised, no samples)
+  const audio = { ctx: null, vol: opts.volume ?? 0.6 };
+  function audioInit() {
+    if (audio.ctx || opts.audio === false) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try {
+      const ctx = new AC();
+      const master = ctx.createGain(); master.gain.value = audio.vol; master.connect(ctx.destination);
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 420; lp.connect(master);
+      const eg = ctx.createGain(); eg.gain.value = 0; eg.connect(lp);
+      const o1 = ctx.createOscillator(); o1.type = 'sawtooth'; o1.connect(eg); o1.start();
+      const o2 = ctx.createOscillator(); o2.type = 'triangle'; o2.connect(eg); o2.start();
+      const len = ctx.sampleRate * 2, nb = ctx.createBuffer(1, len, ctx.sampleRate), ch = nb.getChannelData(0);
+      let b0 = 0;
+      for (let i = 0; i < len; i++) { b0 = b0 * 0.97 + (Math.random() * 2 - 1) * 0.03; ch[i] = b0 * 6; }
+      const noise = ctx.createBufferSource(); noise.buffer = nb; noise.loop = true;
+      const ng = ctx.createGain(); ng.gain.value = 0; noise.connect(ng); ng.connect(master); noise.start();
+      Object.assign(audio, { ctx, master, eg, o1, o2, ng, nb, lastBlink: false, hornT: 0 });
+    } catch { /* audio is optional */ }
+  }
+  function blip(freq, dur, type, gain, sweep) {
+    const a = audio; if (!a.ctx || a.ctx.state !== 'running') return;
+    const t = a.ctx.currentTime, o = a.ctx.createOscillator(), g = a.ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    if (sweep) o.frequency.exponentialRampToValueAtTime(sweep, t + dur);
+    g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(a.master); o.start(t); o.stop(t + dur + 0.02);
+  }
+  function thud(sev) {
+    const a = audio; if (!a.ctx || a.ctx.state !== 'running') return;
+    const t = a.ctx.currentTime, src = a.ctx.createBufferSource(), g = a.ctx.createGain(), f = a.ctx.createBiquadFilter();
+    src.buffer = a.nb; f.type = 'lowpass'; f.frequency.value = 900;
+    g.gain.setValueAtTime(0.5 + sev, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+    src.connect(f); f.connect(g); g.connect(a.master); src.start(t, Math.random()); src.stop(t + 0.55);
+    blip(90, 0.35, 'sine', 0.5 + sev * 0.4, 38);
+  }
+  function audioUpdate(s, t) {
+    const a = audio; if (!a.ctx || a.ctx.state !== 'running') return;
+    const now = a.ctx.currentTime, v = Math.abs(s[3]);
+    const rpm = 0.22 + Math.min(1, ((v * 3.6) % 38) / 38 * 0.5 + v / 40) + s[20] * 0.25;
+    a.o1.frequency.setTargetAtTime(38 + rpm * 62, now, 0.08);
+    a.o2.frequency.setTargetAtTime(76 + rpm * 124, now, 0.08);
+    a.eg.gain.setTargetAtTime(running ? 0.035 + s[20] * 0.05 : 0, now, 0.1);
+    a.ng.gain.setTargetAtTime(running ? Math.min(0.16, v * 0.008) : 0, now, 0.15);
+    const blinkOn = (s[9] | 0) !== 0 && (t * 1.5) % 1 < 0.5;
+    if (blinkOn !== a.lastBlink) { a.lastBlink = blinkOn; if ((s[9] | 0) !== 0) blip(blinkOn ? 1900 : 1400, 0.03, 'square', 0.05); }
+    if (s[25] > 0 && now > a.hornT) { a.hornT = now + 0.75; blip(415, 0.6, 'square', 0.12); blip(520, 0.6, 'square', 0.1); }
+  }
+
+  function setQuality(q, auto) {
+    if (!['low', 'medium', 'high'].includes(q)) return;
+    R.setQuality(q);
+    wasm.set_traffic(trafficByQ[q]);
+    if (auto) emit({ type: 'quality', quality: q });
+  }
+
+  const onVis = () => { last = performance.now(); acc = 0; };
+  document.addEventListener('visibilitychange', onVis);
+  const ro = 'ResizeObserver' in window ? new ResizeObserver(() => { R.size = null; }) : null;
+  ro && ro.observe(canvas);
+  R.onLost = () => emit({ type: 'gpu_lost' });
+
+  progress(1, 'ready');
+  last = performance.now();
+  raf = requestAnimationFrame(frame);
+  queueMicrotask(() => emit({ type: 'ready' }));
+
+  return {
+    pois, mapInfo,
+    start() { running = true; last = performance.now(); audioInit(); audio.ctx && audio.ctx.resume().catch(() => {}); },
+    pause() { running = false; audio.ctx && audio.ctx.suspend().catch(() => {}); },
+    resume() { running = true; last = performance.now(); audio.ctx && audio.ctx.resume().catch(() => {}); },
+    setVolume(v) { audio.vol = clamp(Number(v) || 0, 0, 1); if (audio.master) audio.master.gain.value = audio.vol; },
+    dispose() { disposed = true; running = false; cancelAnimationFrame(raf); document.removeEventListener('visibilitychange', onVis); ro && ro.disconnect(); try { audio.ctx && audio.ctx.close(); } catch { /* ignore */ } try { R.device.destroy(); } catch { /* ignore */ } },
+    resize() { R.size = null; },
+    command(name, arg) {
+      const code = CMD[name];
+      if (!code) return { ok: false, message: `unknown command: ${name}` };
+      let a = 0;
+      if (name === 'signal') a = Math.max(0, SIGNALS.indexOf(String(arg)));
+      else if (name === 'lights') a = arg === false || arg === 'off' || arg === 0 ? 0 : 1;
+      else if (name === 'look_at') a = arg === 'player' ? 1 : 0;
+      else if (name === 'emote') a = Math.max(0, EMOTES.indexOf(String(arg)));
+      else if (name === 'navigate_to') {
+        if (arg === null || arg === false || arg === 'off') a = 0;
+        else { if (arg && arg !== true && !this.setDestination(arg)) return { ok: false, message: `unknown destination: ${arg}` }; a = 1; }
+      } else if (typeof arg === 'number' && Number.isFinite(arg)) a = arg;
+      else if (name === 'reverse') a = 5;
+      else if (name === 'set_speed') a = Number(arg) || 30;
+      const r = wasm.command(code, a);
+      return { ok: r === 0, message: CMD_FAIL[r] || 'failed' };
+    },
+    setOverride(o = {}) {
+      if ('steer' in o) override.steer = o.steer === null || o.steer === undefined || Number.isNaN(o.steer) ? NaN : clamp(o.steer, -1, 1);
+      if ('brake' in o) override.brake = clamp(o.brake || 0, 0, 1);
+    },
+    look(dx, dy) {
+      lookIdle = 0;
+      if (camMode === 'orbit' || camMode === 'chase') { orbitA -= dx * 0.005; return; }
+      lookYaw = clamp(lookYaw - dx * 0.0035, -2.5, 1.7);
+      lookPitch = clamp(lookPitch - dy * 0.003, -0.95, 0.75);
+    },
+    setCamera(m) { if (['passenger', 'chase', 'hood', 'orbit'].includes(m)) { camMode = m; chase = null; } },
+    setTimeOfDay(h) { if (Number.isFinite(h)) timeOfDay = ((h % 24) + 24) % 24; },
+    setQuality(q) { if (q === 'auto') return; setQuality(q, false); },
+    setDestination(id) {
+      if (id === null || id === undefined) { destId = null; wasm.clear_dest(); return true; }
+      const p = pois.find((x) => x.id === id);
+      if (!p) return false;
+      destId = id; wasm.set_dest(p.x, p.z);
+      return true;
+    },
+    setVoiceLevel(v) { voice = clamp(Number(v) || 0, 0, 1); },
+    getState,
+    /** Debug / testing hooks (not part of the public contract). */
+    _debug: { R, wasm, step: (n = 1) => { for (let i = 0; i < n; i++) wasm.step(1 / 60); pumpEvents(); }, freeCam: (pos, target, fov) => { freeCam = { pos, target, fov }; camMode = 'free'; }, freeze: (v = true) => { frozen = v; }, snapshot: async () => { draw(0.016, performance.now() / 1000); return (await R.capture(lastScene)).toDataURL('image/jpeg', 0.92); } },
+  };
+}

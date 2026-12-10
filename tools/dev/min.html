@@ -1,0 +1,11 @@
+<!doctype html><style>html,body{margin:0;background:#000}canvas{width:640px;height:360px}</style><canvas id="c" width="640" height="360"></canvas>
+<script type="module">
+const a = await navigator.gpu.requestAdapter(); const d = await a.requestDevice();
+const c = document.getElementById('c'); const x = c.getContext('webgpu');
+x.configure({ device: d, format: navigator.gpu.getPreferredCanvasFormat(), alphaMode: 'opaque' });
+function f(){ const e = d.createCommandEncoder(); const p = e.beginRenderPass({ colorAttachments: [{ view: x.getCurrentTexture().createView(), loadOp: 'clear', storeOp: 'store', clearValue: [0.1, 0.6, 0.2, 1] }] }); p.end(); d.queue.submit([e.finish()]); requestAnimationFrame(f); }
+f(); window.__ready = true; window.__info = JSON.stringify(a.info ? {v: a.info.vendor, a: a.info.architecture, d: a.info.description} : {});
+</script>
+<script type="module">
+window.eng = { _debug: { snapshot: () => document.getElementById('c').toDataURL('image/jpeg') } };
+</script>

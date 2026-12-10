@@ -1,0 +1,7 @@
+prompt.md
+*.mp4
+target/
+node_modules/
+.env
+__pycache__/
+*.blend1

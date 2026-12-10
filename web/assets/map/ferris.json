@@ -1,0 +1,89 @@
+{
+ "materials": [
+  {
+   "name": "ferris_red",
+   "kind": "opaque",
+   "color": [
+    0.8,
+    0.04,
+    0.04,
+    1
+   ],
+   "texture": null,
+   "roughness": 0.45,
+   "metallic": 0.3,
+   "emissive": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "ferris_gondola",
+   "kind": "opaque",
+   "color": [
+    0.86,
+    0.08,
+    0.06,
+    1
+   ],
+   "texture": null,
+   "roughness": 0.3,
+   "metallic": 0.2,
+   "emissive": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "ferris_hub",
+   "kind": "opaque",
+   "color": [
+    0.9,
+    0.9,
+    0.9,
+    1
+   ],
+   "texture": null,
+   "roughness": 0.4,
+   "metallic": 0.5,
+   "emissive": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "ferris_window",
+   "kind": "opaque",
+   "color": [
+    0.08,
+    0.1,
+    0.14,
+    1
+   ],
+   "texture": null,
+   "roughness": 0.1,
+   "metallic": 0.6,
+   "emissive": [
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "joints": [],
+ "anchors": {
+  "hub": [
+   0,
+   0,
+   0
+  ]
+ },
+ "axis": [
+  0.0,
+  0.0,
+  1.0
+ ]
+}

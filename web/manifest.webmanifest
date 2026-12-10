@@ -1,0 +1,30 @@
+{
+  "id": "./",
+  "name": "関西美女に運転を教える",
+  "short_name": "関西ドライブ",
+  "description": "助手席から声で教える、大阪・梅田が舞台のAIドライブゲーム。免許取りたての関西弁ドライバー「あかり」に運転をコーチしよう。",
+  "lang": "ja",
+  "dir": "ltr",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone", "minimal-ui"],
+  "orientation": "landscape",
+  "background_color": "#12131b",
+  "theme_color": "#c2183f",
+  "categories": ["games", "entertainment", "education"],
+  "prefer_related_applications": false,
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "screenshots": [
+    { "src": "og.jpg", "sizes": "1200x630", "type": "image/jpeg", "form_factor": "wide", "label": "助手席からあかりに運転を教える" }
+  ],
+  "shortcuts": [
+    { "name": "English", "short_name": "English", "url": "./?lang=en&source=pwa", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "日本語", "short_name": "日本語", "url": "./?lang=ja&source=pwa", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] }
+  ]
+}

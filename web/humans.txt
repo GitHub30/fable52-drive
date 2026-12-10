@@ -1,0 +1,14 @@
+/* TEAM */
+Creator: GitHub30 — https://github.com/GitHub30
+Built with: AI coding agents (engine, map, art, web)
+
+/* THANKS */
+Map data: © OpenStreetMap contributors (ODbL) — https://www.openstreetmap.org/copyright
+3D city model: 国土交通省 PLATEAU (CC BY 4.0) — https://www.mlit.go.jp/plateau/
+Base maps: 国土地理院 — https://www.gsi.go.jp/
+Voice: Gemini Live API (Google)
+
+/* SITE */
+Languages: 日本語, English, 中文, 한국어, Tiếng Việt
+Standards: HTML5, CSS3, ES modules, WebGPU, WebAssembly, Web Audio, PWA
+No frameworks, no bundler, no trackers.

@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><title>engine dev</title>
+<style>html,body{margin:0;height:100%;background:#000}canvas{width:100vw;height:100vh;display:block}</style>
+<canvas id="c"></canvas>
+<script type="module">
+const q = new URLSearchParams(location.search);
+window.__log = [];
+try {
+  const { createEngine } = await import('../../web/engine/engine.js');
+  const eng = await createEngine(document.getElementById('c'), {
+    assetsBase: '../../web/assets/', quality: q.get('q') || 'medium', timeOfDay: +(q.get('t') || 15.5),
+    onEvent: (e) => window.__log.push(e), onProgress: (f, l) => { window.__progress = [f, l]; },
+  });
+  window.eng = eng;
+  if (q.get('cam')) eng.setCamera(q.get('cam'));
+  if (q.get('freeze')) eng._debug.freeze(); else eng.start();
+  window.__ready = true;
+} catch (e) { window.__error = String(e && e.stack || e); console.error(e); }
+</script>

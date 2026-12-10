@@ -1,0 +1,186 @@
+{
+ "materials": [
+  {
+   "name": "asphalt",
+   "kind": "opaque",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "texture": "map_asphalt",
+   "roughness": 0.9,
+   "metallic": 0.0,
+   "emissive": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "sidewalk",
+   "kind": "opaque",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "texture": "map_sidewalk",
+   "roughness": 0.85,
+   "metallic": 0.0,
+   "emissive": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "concrete",
+   "kind": "opaque",
+   "color": [
+    0.9,
+    0.9,
+    0.9,
+    1
+   ],
+   "texture": "map_concrete",
+   "roughness": 0.9,
+   "metallic": 0.0,
+   "emissive": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "grass",
+   "kind": "opaque",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "texture": "map_grass",
+   "roughness": 1.0,
+   "metallic": 0.0,
+   "emissive": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "water",
+   "kind": "opaque",
+   "color": [
+    0.8,
+    0.9,
+    1.0,
+    1
+   ],
+   "texture": "map_water",
+   "roughness": 0.08,
+   "metallic": 0.0,
+   "emissive": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "kerb",
+   "kind": "opaque",
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    1
+   ],
+   "texture": "map_concrete",
+   "roughness": 0.9,
+   "metallic": 0.0,
+   "emissive": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "rail_bed",
+   "kind": "opaque",
+   "color": [
+    0.55,
+    0.48,
+    0.42,
+    1
+   ],
+   "texture": "map_concrete",
+   "roughness": 1.0,
+   "metallic": 0.0,
+   "emissive": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "marking_white",
+   "kind": "opaque",
+   "color": [
+    0.92,
+    0.92,
+    0.9,
+    1
+   ],
+   "texture": null,
+   "roughness": 0.6,
+   "metallic": 0.0,
+   "emissive": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "marking_yellow",
+   "kind": "opaque",
+   "color": [
+    0.95,
+    0.72,
+    0.08,
+    1
+   ],
+   "texture": null,
+   "roughness": 0.6,
+   "metallic": 0.0,
+   "emissive": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "rail_steel",
+   "kind": "opaque",
+   "color": [
+    0.35,
+    0.34,
+    0.33,
+    1
+   ],
+   "texture": null,
+   "roughness": 0.35,
+   "metallic": 0.9,
+   "emissive": [
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "joints": [],
+ "anchors": {}
+}

@@ -1,0 +1,186 @@
+{
+ "materials": [
+  {
+   "name": "facade_glass",
+   "kind": "window",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "texture": "map_facade_glass",
+   "roughness": 0.35,
+   "metallic": 0.3,
+   "emissive": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "facade_office",
+   "kind": "window",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "texture": "map_facade_office",
+   "roughness": 0.7,
+   "metallic": 0.0,
+   "emissive": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "facade_retail",
+   "kind": "window",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "texture": "map_facade_retail",
+   "roughness": 0.7,
+   "metallic": 0.0,
+   "emissive": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "facade_brick",
+   "kind": "window",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "texture": "map_facade_brick",
+   "roughness": 0.7,
+   "metallic": 0.0,
+   "emissive": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "facade_apartment",
+   "kind": "window",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "texture": "map_facade_apartment",
+   "roughness": 0.7,
+   "metallic": 0.0,
+   "emissive": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "roof",
+   "kind": "opaque",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "texture": "map_roof",
+   "roughness": 0.9,
+   "metallic": 0.0,
+   "emissive": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "structure",
+   "kind": "opaque",
+   "color": [
+    0.85,
+    0.85,
+    0.85,
+    1
+   ],
+   "texture": "map_concrete",
+   "roughness": 0.85,
+   "metallic": 0.0,
+   "emissive": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "steel_red",
+   "kind": "opaque",
+   "color": [
+    0.72,
+    0.03,
+    0.03,
+    1
+   ],
+   "texture": null,
+   "roughness": 0.45,
+   "metallic": 0.4,
+   "emissive": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "steel_white",
+   "kind": "opaque",
+   "color": [
+    0.9,
+    0.9,
+    0.9,
+    1
+   ],
+   "texture": null,
+   "roughness": 0.4,
+   "metallic": 0.5,
+   "emissive": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "dark_metal",
+   "kind": "opaque",
+   "color": [
+    0.12,
+    0.13,
+    0.15,
+    1
+   ],
+   "texture": null,
+   "roughness": 0.4,
+   "metallic": 0.6,
+   "emissive": [
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "joints": [],
+ "anchors": {}
+}

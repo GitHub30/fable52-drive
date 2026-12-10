@@ -1,0 +1,243 @@
+<!doctype html>
+<!-- Generated from ../index.html by tools/web/build-lang-pages.mjs. Do not edit. -->
+<html lang="zh-Hans" dir="ltr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>教关西美女开车｜在大阪梅田用语音指导的AI驾驶游戏</title>
+<meta name="description" content="坐在副驾驶座上用语音指导的免费网页游戏。在真实的大阪梅田街道上，教刚拿到驾照、说关西腔的“明里”开车。Gemini Live 实时语音对话 × WebGPU 3D，无需安装。">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fff4ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12131b" media="(prefers-color-scheme: dark)">
+<script>!function(d){var t='light',P='zh',l=P;try{var s=localStorage,L=['ja','en','zh','ko','vi'],n=function(x){x=(x||'').toLowerCase().slice(0,2);return L.indexOf(x)<0?'':x},q=/[?&]lang=([a-zA-Z]{2})/.exec(location.search);t=s.getItem('kd.theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');l=n(q&&q[1])||n(s.getItem('kd.lang'));if(P=='ja')for(var a=navigator.languages||[navigator.language],i=0;!l&&i<a.length;i++)l=n(a[i]);l=l||(P=='ja'?'en':P)}catch(e){}d.dataset.theme=t;d.dataset.lang=l;if(l!=P){d.lang=l=='zh'?'zh-Hans':l;d.classList.add('i18n-wait')}}(document.documentElement)</script>
+<link rel="canonical" href="https://github30.github.io/fable52-drive/zh/">
+<link rel="alternate" hreflang="ja" href="https://github30.github.io/fable52-drive/">
+<link rel="alternate" hreflang="en" href="https://github30.github.io/fable52-drive/en/">
+<link rel="alternate" hreflang="zh-Hans" href="https://github30.github.io/fable52-drive/zh/">
+<link rel="alternate" hreflang="ko" href="https://github30.github.io/fable52-drive/ko/">
+<link rel="alternate" hreflang="vi" href="https://github30.github.io/fable52-drive/vi/">
+<link rel="alternate" hreflang="x-default" href="https://github30.github.io/fable52-drive/">
+<link rel="sitemap" type="application/xml" href="../sitemap.xml">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="関西ドライブ">
+<meta name="application-name" content="教关西美女开车">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="author" content="GitHub30">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="教关西美女开车">
+<meta property="og:title" content="教关西美女开车｜在大阪梅田用语音指导的AI驾驶游戏">
+<meta property="og:description" content="坐在副驾驶座上用语音指导的免费网页游戏。在真实的大阪梅田街道上，教刚拿到驾照、说关西腔的“明里”开车。Gemini Live 实时语音对话 × WebGPU 3D，无需安装。">
+<meta property="og:url" content="https://github30.github.io/fable52-drive/zh/">
+<meta property="og:image" content="https://github30.github.io/fable52-drive/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="从副驾驶座看到的大阪梅田街景，以及在驾驶座上微笑的明里">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="vi_VN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="教关西美女开车｜在大阪梅田用语音指导的AI驾驶游戏">
+<meta name="twitter:description" content="坐在副驾驶座上用语音指导的免费网页游戏。在真实的大阪梅田街道上，教刚拿到驾照、说关西腔的“明里”开车。Gemini Live 实时语音对话 × WebGPU 3D，无需安装。">
+<meta name="twitter:image" content="https://github30.github.io/fable52-drive/og.jpg">
+<meta name="twitter:image:alt" content="从副驾驶座看到的大阪梅田街景，以及在驾驶座上微笑的明里">
+<link rel="preload" as="image" href="../assets/ui/title-bg-800.webp" type="image/webp" media="(max-width: 800px)" fetchpriority="high">
+<link rel="preload" as="image" href="../assets/ui/title-bg.webp" type="image/webp" media="(min-width: 800.1px)" fetchpriority="high">
+<link rel="modulepreload" href="../js/boot.js">
+<link rel="modulepreload" href="../js/i18n.js">
+<link rel="modulepreload" href="../js/config.js">
+<style>
+:root{--bg:#fff4ec;--bg2:#ffe1e6;--bg3:#d9e8ff;--ink:#1d1a1a;--ink2:#4a4444;--glass:rgba(255,255,255,.82);--glass2:rgba(255,255,255,.9);--line:rgba(29,26,26,.14);--accent:#c2183f;--accent-ink:#b0123a;--focus:#1447e6;--scrim1:rgba(255,246,240,.5);--scrim2:rgba(255,246,240,.9);--shadow:0 10px 40px rgba(90,40,30,.16);--sab:env(safe-area-inset-bottom,0px);--sat:env(safe-area-inset-top,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);color-scheme:light}
+:root[data-theme=dark]{--bg:#12131b;--bg2:#241428;--bg3:#0d1b33;--ink:#f6f3f1;--ink2:#cfc8c6;--glass:rgba(22,23,32,.8);--glass2:rgba(30,31,42,.94);--line:rgba(255,255,255,.16);--accent-ink:#ff8fa6;--focus:#9ec1ff;--scrim1:rgba(12,13,20,.5);--scrim2:rgba(12,13,20,.9);--shadow:0 10px 40px rgba(0,0,0,.5);color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic UI","Yu Gothic",Meiryo,"PingFang SC","Microsoft YaHei","Malgun Gothic","Apple SD Gothic Neo",sans-serif;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:10px}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--accent-ink)}
+.title{position:relative;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;isolation:isolate}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(160deg,var(--bg),var(--bg2) 48%,var(--bg3))}
+/*lqip*/.bg{background-image:url(data:image/webp;base64,UklGRsAAAABXRUJQVlA4ILQAAADQBgCdASooABYAPq1InkmmJKMhNVQMAMAViWUAt+uAhT6rcHWBYYYQ49+aMUsaimxphNO5aPvb3jFgCPaR/IAA/k/HzadObNAedvMGVa4lpo6vI2g5uqeFzo9CBL1gvQ0mAuENV/dpmLtfKRtLDBV1O8ZD7oq8uy6HDjvElH+ORpVpv80TbS6loZS7SrW9YH37BJs52tddpUFsA9dzTMec7wx+5yU2BxTcqLlA/0SeonzgAAA=);background-size:cover;background-position:center}/*/lqip*/
+.bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--scrim1),var(--scrim2) 78%)}
+.top{display:flex;align-items:center;gap:8px;padding:calc(10px + var(--sat)) calc(14px + var(--sar)) 0 calc(14px + var(--sal))}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:.95rem;margin-right:auto;min-width:0;letter-spacing:.02em}
+.brand svg{flex:none}
+.brand span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:48px;height:48px;padding:0 14px;border-radius:24px;border:1px solid var(--line);background:var(--glass);font-weight:700;font-size:.95rem;white-space:nowrap}
+.chip:hover{background:var(--glass2)}
+.chip.icon{padding:0;width:48px}
+.flag{width:22px;height:16px;border-radius:3px;flex:none;box-shadow:0 0 0 1px var(--line)}
+.lp{position:relative}
+.lp-list{position:absolute;right:0;top:54px;z-index:30;margin:0;padding:6px;list-style:none;min-width:190px;border-radius:16px;border:1px solid var(--line);background:var(--glass2);box-shadow:var(--shadow)}
+.lp-list li{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 12px;border-radius:10px;cursor:pointer;font-weight:700}
+.lp-list li[aria-selected=true]{color:var(--accent-ink)}
+.lp-list li[aria-selected=true]::after{content:"";margin-left:auto;width:12px;height:7px;border:solid currentColor;border-width:0 0 2.5px 2.5px;transform:rotate(-45deg) translateY(-2px)}
+.lp-list li.act,.lp-list li:hover{background:var(--line)}
+.i-moon,[data-theme=dark] .i-sun{display:none}
+[data-theme=dark] .i-moon{display:block}
+.avatar{width:30px;height:30px;border-radius:50%;margin-left:-6px;object-fit:cover;background:var(--line)}
+.pop{position:absolute;right:calc(14px + var(--sar));top:calc(66px + var(--sat));z-index:30;width:min(320px,calc(100vw - 28px));padding:16px;border-radius:18px;border:1px solid var(--line);background:var(--glass2);box-shadow:var(--shadow);font-size:.92rem}
+.pop p{margin:0 0 10px}
+.gbtn{min-height:44px;color-scheme:light}
+main{flex:1;display:flex;flex-direction:column;align-items:center;padding:clamp(14px,4vh,48px) calc(16px + var(--sar)) 20px calc(16px + var(--sal))}
+.hero{width:min(100%,860px);text-align:center}
+.eyebrow{display:inline-block;margin:0 0 14px;padding:5px 14px;border-radius:99px;border:1px solid var(--line);background:var(--glass);font-size:.82rem;font-weight:700;letter-spacing:.04em}
+h1{margin:0;font-size:clamp(2.1rem,8.4vw,4.4rem);line-height:1.14;font-weight:800;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere}
+h1 span{background:linear-gradient(100deg,#c2183f,#d9480f 60%,#c2183f);-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-theme=dark] h1 span{background-image:linear-gradient(100deg,#ff8fa6,#ffb86b 60%,#ff8fa6)}
+.sub{margin:6px 0 0;font-size:clamp(.85rem,2.6vw,1.05rem);font-weight:700;letter-spacing:.14em;color:var(--ink2);text-transform:uppercase}
+.tagline{margin:16px auto 0;max-width:34em;font-size:clamp(1rem,2.9vw,1.2rem);color:var(--ink)}
+.say{display:flex;align-items:center;justify-content:center;gap:12px;margin:20px auto 0;max-width:30em}
+.say img{flex:none;width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid var(--glass2);background:linear-gradient(140deg,#ffc9d4,#ffd9a8);box-shadow:var(--shadow)}
+.bubble{position:relative;margin:0;padding:10px 16px;border-radius:18px 18px 18px 4px;background:var(--glass2);border:1px solid var(--line);font-weight:700;text-align:left}
+.cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:24px}
+.btn-start{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-width:min(100%,280px);min-height:64px;padding:0 36px;border:0;border-radius:32px;background:linear-gradient(100deg,#c2183f,#cf3f0c);color:#fff;font-size:1.35rem;font-weight:800;letter-spacing:.08em;box-shadow:0 12px 30px rgba(194,24,63,.38),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .15s,box-shadow .15s}
+.btn-start:hover{transform:translateY(-2px);box-shadow:0 16px 36px rgba(194,24,63,.46),inset 0 1px 0 rgba(255,255,255,.35)}
+.btn-start:active{transform:translateY(1px)}
+.btn-start[aria-busy=true]{opacity:.8;pointer-events:none}
+.note{margin:12px 0 0;font-size:.86rem;color:var(--ink2)}
+.best{display:block;min-height:1.6em;font-weight:800;color:var(--accent-ink)}
+.how{list-style:none;margin:clamp(22px,4vh,40px) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:left;counter-reset:h}
+.how li{counter-increment:h;position:relative;padding:14px 16px 14px 58px;border-radius:18px;border:1px solid var(--line);background:var(--glass)}
+.how li::before{content:counter(h);position:absolute;left:14px;top:14px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff;font-weight:800}
+.how b{display:block;font-size:1rem}
+.how span{display:block;font-size:.88rem;line-height:1.5;color:var(--ink2)}
+.about{width:min(100%,860px);margin-top:22px;border-radius:18px;border:1px solid var(--line);background:var(--glass)}
+.about summary{min-height:48px;display:flex;align-items:center;gap:8px;padding:0 18px;cursor:pointer;font-weight:700;font-size:.92rem;list-style:none;border-radius:18px}
+.about summary::-webkit-details-marker{display:none}
+.about summary::before{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(-45deg);transition:transform .2s}
+.about[open] summary::before{transform:rotate(45deg)}
+.about-body{padding:0 20px 18px;font-size:.95rem}
+.about-body h2{font-size:1.2rem;margin:12px 0 6px}
+.about-body h3{font-size:1.02rem;margin:18px 0 4px}
+.about-body p,.about-body li,.about-body dd{color:var(--ink2)}
+.about-body ol,.about-body ul{margin:4px 0;padding-left:1.4em}
+.about-body dt{font-weight:700;margin-top:10px}
+.about-body dd{margin:2px 0 0}
+footer{padding:14px calc(16px + var(--sar)) calc(16px + var(--sab)) calc(16px + var(--sal));text-align:center;font-size:.8rem;line-height:1.9;color:var(--ink2)}
+footer p{margin:0}
+footer a{display:inline-block;padding:0 2px}
+@media (min-width:1000px) and (min-aspect-ratio:4/3){main{align-items:flex-start;padding-left:clamp(28px,6.5vw,120px)}.hero{width:min(100%,640px);text-align:left}.hero h1{font-size:clamp(2.6rem,4.6vw,4rem)}.tagline{margin-left:0}.say,.cta{justify-content:flex-start;margin-left:0}.about{width:min(100%,640px)}.bg::after{background:linear-gradient(90deg,var(--scrim2) 0,var(--scrim1) 46%,transparent 72%),linear-gradient(180deg,transparent 60%,var(--scrim2))}.how li{padding:12px 12px 12px 50px}.how li::before{left:10px;top:12px}}
+@media (max-width:720px){.how{grid-template-columns:1fr}.brand span{display:none}.lp-cur{display:none}.chip{padding:0 12px}}
+@media (max-width:400px){#acct-name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#acct{padding:0;width:48px}#acct .avatar{margin:0}}
+@media (max-height:520px) and (orientation:landscape){.how{display:none}main{padding-top:8px}.say{margin-top:10px}.cta{margin-top:14px}h1{font-size:clamp(1.8rem,7vh,2.6rem)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.i18n-wait .title{display:none}
+html.playing,html.playing body{overflow:hidden;height:100%;overscroll-behavior:none}
+html.playing .title{display:none}
+</style>
+</head>
+<body>
+<svg width="0" height="0" class="vh" aria-hidden="true" focusable="false">
+<symbol id="f-ja" viewBox="0 0 22 16"><path fill="#fff" d="M0 0h22v16H0z"/><circle cx="11" cy="8" r="4.6" fill="#bc002d"/></symbol>
+<symbol id="f-en" viewBox="0 0 22 16"><path fill="#fff" d="M0 0h22v16H0z"/><path stroke="#b22234" stroke-width="1.231" d="M0 .6h22M0 3.1h22M0 5.5h22M0 8h22M0 10.5h22M0 12.9h22M0 15.4h22"/><path fill="#3c3b6e" d="M0 0h9.6v8.6H0z"/><path fill="#fff" d="M1.2 1.3h1v1h-1zm2.4 0h1v1h-1zm2.4 0h1v1H6zM2.4 3.3h1v1h-1zm2.4 0h1v1h-1zm2.4 0h1v1h-1zM1.2 5.4h1v1h-1zm2.4 0h1v1h-1zm2.4 0h1v1H6z" opacity=".9"/></symbol>
+<symbol id="f-zh" viewBox="0 0 22 16"><path fill="#de2910" d="M0 0h22v16H0z"/><path fill="#ffde00" d="m4.2 1.8.8 2.5h2.6L5.5 5.8l.8 2.5-2.1-1.5-2.1 1.5.8-2.5L.8 4.3h2.6zM8.6 1l.3.9h.9l-.75.5.3.9-.75-.55-.75.55.3-.9-.75-.5h.9zm1.7 1.8.3.9h.9l-.75.5.3.9-.75-.55-.75.55.3-.9-.75-.5h.9zm0 2.7.3.9h.9l-.75.5.3.9-.75-.55-.75.55.3-.9-.75-.5h.9zM8.6 7.2l.3.9h.9l-.75.5.3.9-.75-.55-.75.55.3-.9-.75-.5h.9z"/></symbol>
+<symbol id="f-ko" viewBox="0 0 22 16"><path fill="#fff" d="M0 0h22v16H0z"/><path fill="#cd2e3a" d="M7.4 6a4 4 0 0 1 7.2 4 2 2 0 0 1-3.6-2 2 2 0 0 0-3.6-2z"/><path fill="#0047a0" d="M7.4 6a4 4 0 0 0 7.2 4 2 2 0 0 1-3.6-2 2 2 0 0 0-3.6-2z"/><path stroke="#000" stroke-width=".7" d="m3.2 5.2 2-3m-1.2 3.6 2-3m10.800 8.400 2-3m-1.200 3.600 2-3M16 2.200l2 3m-1.200-3.600 2 3M3.200 10.800l2 3m-1.200-3.600 2 3"/></symbol>
+<symbol id="f-vi" viewBox="0 0 22 16"><path fill="#da251d" d="M0 0h22v16H0z"/><path fill="#ff0" d="m11 3.2 1.15 3.5h3.7l-3 2.150 1.150 3.500-3-2.150-3 2.150 1.150-3.500-3-2.150h3.700z"/></symbol>
+</svg>
+
+<div class="title" id="title">
+<div class="bg" aria-hidden="true"><picture><source media="(max-width: 800px)" srcset="../assets/ui/title-bg-800.webp" width="800" height="450" type="image/webp"><img src="../assets/ui/title-bg.webp" width="1600" height="900" alt="" fetchpriority="high" decoding="async"></picture></div>
+
+<header class="top">
+<div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#c2183f"/><circle cx="14" cy="14" r="7.500" fill="none" stroke="#fff" stroke-width="2.400"/><circle cx="14" cy="14" r="2" fill="#fff"/><path stroke="#fff" stroke-width="2.400" stroke-linecap="round" d="M14 16v5.500M7 13h5m4 0h5"/></svg><span data-i18n="title">教关西美女开车</span></div>
+<button type="button" class="chip inst" id="install" aria-labelledby="install-lab" hidden><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0-4.500-4.500M12 15l4.500-4.500M5 19.500h14"/></svg><span class="lp-cur" id="install-lab" data-i18n="install">安装应用</span></button>
+<div class="lp" id="lp">
+<button type="button" class="chip" id="lp-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="lp-list" aria-labelledby="lp-lab lp-cur"><svg class="flag" id="lp-flag" aria-hidden="true"><use href="#f-zh"/></svg><span class="vh" id="lp-lab" data-i18n="lang_label">语言</span><span class="lp-cur" id="lp-cur">中文</span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<ul class="lp-list" id="lp-list" role="listbox" tabindex="-1" aria-labelledby="lp-lab" hidden>
+<li role="option" id="lp-ja" data-lang="ja" lang="ja" aria-selected="false"><svg class="flag" aria-hidden="true"><use href="#f-ja"/></svg>日本語</li>
+<li role="option" id="lp-en" data-lang="en" lang="en" aria-selected="false"><svg class="flag" aria-hidden="true"><use href="#f-en"/></svg>English</li>
+<li role="option" id="lp-zh" data-lang="zh" lang="zh-Hans" aria-selected="true"><svg class="flag" aria-hidden="true"><use href="#f-zh"/></svg>中文</li>
+<li role="option" id="lp-ko" data-lang="ko" lang="ko" aria-selected="false"><svg class="flag" aria-hidden="true"><use href="#f-ko"/></svg>한국어</li>
+<li role="option" id="lp-vi" data-lang="vi" lang="vi" aria-selected="false"><svg class="flag" aria-hidden="true"><use href="#f-vi"/></svg>Tiếng Việt</li>
+</ul>
+</div>
+<button type="button" class="chip icon" id="theme" aria-pressed="false" aria-label="切换浅色／深色主题" data-i18n-aria="theme_label"><svg class="i-sun" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.500" fill="currentColor"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 2.500v2.500m0 14v2.500M2.500 12H5m14 0h2.500M5.300 5.300l1.800 1.800m9.800 9.800 1.800 1.800m0-13.400-1.800 1.800m-9.800 9.800-1.800 1.800"/></svg><svg class="i-moon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.500 14.200A8.500 8.500 0 0 1 9.800 3.500a8.500 8.500 0 1 0 10.700 10.700z"/></svg></button>
+<button type="button" class="chip" id="acct" aria-haspopup="dialog" aria-expanded="false" aria-controls="acct-pop"><svg id="acct-ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor"/><path fill="currentColor" d="M4 20.500c0-4 3.600-6.500 8-6.500s8 2.500 8 6.500z"/></svg><span id="acct-name" data-i18n="signin">登录</span></button>
+</header>
+<div class="pop" id="acct-pop" role="dialog" aria-labelledby="acct-msg" hidden>
+<p id="acct-msg" data-i18n="signin_hint">使用 Google 登录即可保存最高分。</p>
+<div class="gbtn" id="gbtn"></div>
+<button type="button" class="chip" id="signout" data-i18n="signout" hidden>退出登录</button>
+</div>
+
+<main>
+<div class="hero">
+<p class="eyebrow" data-i18n="eyebrow">大阪·梅田 真实地图 × AI 实时语音</p>
+<h1><span data-i18n="title_h1">教关西美女​开车</span></h1>
+<p class="sub" data-i18n="title_sub">関西美女に運転を教える</p>
+<p class="tagline" data-i18n="tagline">你是副驾驶座上的教练。用声音教刚拿到驾照的“明里”开车吧。</p>
+<div class="say"><img src="../assets/ui/akari-portrait.webp" width="64" height="64" alt="" decoding="async"><p class="bubble" data-i18n="bubble">那就出发啦！要好好教我哦～</p></div>
+<div class="cta">
+<button type="button" class="btn-start" id="start"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.500v15a1 1 0 0 0 1.500.900l12.500-7.500a1 1 0 0 0 0-1.800L8.500 3.600A1 1 0 0 0 7 4.500z"/></svg><span data-i18n="start">开始</span></button>
+</div>
+<p class="note"><span data-i18n="start_note">没有麦克风也能玩 · 免费 · 无需安装</span> <span class="best" id="best"></span></p>
+<h2 class="vh" data-i18n="how_h">玩法</h2>
+<ol class="how">
+<li><b data-i18n="how1_t">用语音指挥</b><span data-i18n="how1_d">“下个红绿灯右转”“再慢一点”——直接说就行。</span></li>
+<li><b data-i18n="how2_t">明里来开</b><span data-i18n="how2_d">她一边用关西腔吐槽，一边穿行在梅田街头。</span></li>
+<li><b data-i18n="how3_t">安全抵达</b><span data-i18n="how3_d">遵守信号灯和限速到达目的地。危险时就抓住方向盘。</span></li>
+</ol>
+</div>
+
+<details class="about" id="about">
+<summary data-i18n="about_summary">关于本游戏（玩法、特色、常见问题）</summary>
+<div class="about-body">
+<h2 data-i18n="about_h">《教关西美女开车》是什么？</h2>
+<p data-i18n="about_p">《教关西美女开车》是一款网页游戏：玩家坐在副驾驶座，用语音指导刚拿到驾照、22岁的大阪女孩“明里”开车。舞台是根据开放数据重建的大阪站·梅田地区。明里通过 Gemini Live 实时 AI 语音说着关西腔，听懂你的指示并真的去打方向盘。</p>
+<h3 data-i18n="steps_h">玩法</h3>
+<ol>
+<li data-i18n="step1">点击“开始”并允许使用麦克风（不允许也可以，用按钮和键盘同样能玩）。</li>
+<li data-i18n="step2">像平常说话一样下达指示，例如“出发”“下个路口左转”“停车”。</li>
+<li data-i18n="step3">注意红灯和限速，带她前往 HEP FIVE、梅田蓝天大厦等目的地。</li>
+<li data-i18n="step4">觉得危险时，用 A / D 键抓住方向盘，用空格键拉手刹。安全驾驶可以获得高分。</li>
+</ol>
+<h3 data-i18n="feat_h">特色</h3>
+<ul>
+<li data-i18n="feat1">实时语音对话：通过 Gemini Live 与明里自然交谈，随时可以打断她。</li>
+<li data-i18n="feat2">真实城市：基于 OpenStreetMap、PLATEAU 和日本国土地理院数据制作的梅田 3D 地图。</li>
+<li data-i18n="feat3">WebGPU 渲染：仅靠浏览器运行的自研引擎，还可以调整昼夜时间。</li>
+<li data-i18n="feat4">支持 5 种语言：日本語、English、中文、한국어、Tiếng Việt。</li>
+<li data-i18n="feat5">无需麦克风：快捷指令按钮、键盘快捷键、文字输入都可以完成全部操作。</li>
+<li data-i18n="feat6">支持 PWA：添加到主屏幕后可全屏横屏游玩。</li>
+</ul>
+<h3 data-i18n="faq_h">常见问题</h3>
+<dl>
+<dt data-i18n="faq_q1">可以免费玩吗？</dt><dd data-i18n="faq_a1">可以，完全免费。无需注册账号，也无需安装，打开浏览器即可游玩。</dd>
+<dt data-i18n="faq_q2">支持哪些浏览器？</dt><dd data-i18n="faq_a2">需要支持 WebGPU 的浏览器：最新版 Chrome、Edge（电脑／Android）、Safari 26 及以上（Mac／iPhone／iPad）或 Firefox 141 及以上（Windows）。</dd>
+<dt data-i18n="faq_q3">必须要有麦克风吗？</dt><dd data-i18n="faq_a3">不是必须的。屏幕上的快捷指令按钮、键盘快捷键和文字输入都能下达同样的指示。</dd>
+<dt data-i18n="faq_q4">明里是真正的 AI 吗？</dt><dd data-i18n="faq_a4">是的。她由 Google 的 Gemini Live API 驱动，能理解指示、操作车辆并用关西腔回答。无法联网时会切换为固定台词的离线模式。</dd>
+<dt data-i18n="faq_q5">手机上能玩吗？</dt><dd data-i18n="faq_a5">可以。点击开始后会切换为全屏横屏。在无法锁定方向的设备（如 iPhone）上，游戏画面会自动旋转为横向。</dd>
+<dt data-i18n="faq_q6">语音数据会如何处理？</dt><dd data-i18n="faq_a6">麦克风音频会为了对话而直接发送到 Google 的 Gemini Live API。本网站自身的服务器不会保存任何内容，分数和设置只保存在你的浏览器中。</dd>
+</dl>
+</div>
+</details>
+</main>
+
+<footer>
+<p>Map data © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap contributors</a> (ODbL) ／ <a href="https://www.mlit.go.jp/plateau/" rel="noopener">国土交通省 PLATEAU</a> ／ <a href="https://www.gsi.go.jp/" rel="noopener">国土地理院</a> ・ <span data-i18n="credits_voice">Voice by Gemini Live</span></p>
+<p data-i18n="credits_note">本作为原创作品，登场人物与车辆均为虚构。</p>
+</footer>
+</div>
+
+<div id="game" hidden></div>
+<noscript><p style="position:fixed;inset:auto 0 0 0;margin:0;padding:12px;text-align:center;background:#1d1a1a;color:#fff">このゲームを遊ぶには JavaScript を有効にしてください。 / Please enable JavaScript to play.</p></noscript>
+
+<script type="application/json" id="i18n-inline">{"ja":{"meta_title":"関西美女に運転を教える｜大阪・梅田を声で教えるAIドライブゲーム","meta_desc":"助手席から声で教える無料ブラウザゲーム。免許取りたての関西弁ドライバー「あかり」に、リアルな大阪・梅田の街で運転をコーチしよう。Gemini Liveの音声会話とWebGPUの3Dで、インストール不要。","title":"関西美女に運転を教える","install":"アプリとして追加","lang_label":"言語","theme_label":"ライト／ダークを切り替え","signin":"ログイン","signin_hint":"Googleでログインするとベストスコアを保存できます。","signout":"ログアウト","eyebrow":"大阪・梅田 リアルマップ × AI音声ドライブ","title_h1":"関西美女に​運転を教える","title_sub":"Teach a Kansai Beauty to Drive","tagline":"あなたは助手席の教官。免許取りたての「あかり」に、声で運転を教えてあげよう。","bubble":"ほな、行くで！ちゃんと教えてや〜","start":"スタート","start_note":"マイクなしでも遊べます・無料・インストール不要","how_h":"遊び方","how1_t":"声で指示","how1_d":"「次の信号を右」「もうちょいゆっくり」— 話しかけるだけ。","how2_t":"あかりが運転","how2_d":"関西弁でリアクションしながら、梅田の街を走ります。","how3_t":"安全にゴール","how3_d":"信号・速度を守って目的地へ。危ない時はハンドルを掴もう。","about_summary":"このゲームについて（遊び方・特徴・よくある質問）","credits_voice":"Voice by Gemini Live","credits_note":"オリジナル作品です。登場する人物・車両は架空のものです。"},"en":{"meta_title":"Teach a Kansai Beauty to Drive | Voice-coached AI driving game in Osaka","meta_desc":"A free browser game where you coach from the passenger seat. Talk Akari, a newly licensed Osaka driver, through the real streets of Umeda using live voice. Gemini Live conversation, WebGPU 3D, nothing to install.","title":"Teach a Kansai Beauty to Drive","install":"Install app","lang_label":"Language","theme_label":"Toggle light / dark theme","signin":"Sign in","signin_hint":"Sign in with Google to keep your best scores.","signout":"Sign out","eyebrow":"Real Osaka · Umeda map × live AI voice","title_h1":"Teach a Kansai Beauty to Drive","title_sub":"関西美女に運転を教える","tagline":"You are the instructor in the passenger seat. Coach Akari, a brand-new driver, with your voice.","bubble":"Hona, iku de! Teach me properly, OK?","start":"Start","start_note":"Playable without a microphone · Free · No install","how_h":"How to play","how1_t":"Speak","how1_d":"“Turn right at the next light”, “a bit slower” — just say it.","how2_t":"Akari drives","how2_d":"She reacts in lively Kansai style while driving through Umeda.","how3_t":"Arrive safely","how3_d":"Obey lights and limits to reach the goal. Grab the wheel if you must.","about_summary":"About this game (how to play, features, FAQ)","credits_voice":"Voice by Gemini Live","credits_note":"An original work. All characters and vehicles are fictional."},"ko":{"meta_title":"간사이 미녀에게 운전 가르치기 | 오사카 우메다 AI 음성 드라이브 게임","meta_desc":"조수석에서 목소리로 가르치는 무료 브라우저 게임. 실제 오사카 우메다 거리에서 갓 면허를 딴 간사이 사투리 드라이버 “아카리”에게 운전을 코치하세요. Gemini Live 음성 대화와 WebGPU 3D, 설치 불필요.","title":"간사이 미녀에게 운전 가르치기","install":"앱 설치","lang_label":"언어","theme_label":"라이트 / 다크 테마 전환","signin":"로그인","signin_hint":"Google로 로그인하면 최고 점수를 저장할 수 있습니다.","signout":"로그아웃","eyebrow":"오사카·우메다 실제 지도 × AI 실시간 음성","title_h1":"간사이 미녀에게 운전 가르치기","title_sub":"関西美女に運転を教える","tagline":"당신은 조수석의 교관. 갓 면허를 딴 “아카리”에게 목소리로 운전을 가르쳐 주세요.","bubble":"자, 간데이! 잘 가르쳐 줘야 된데이~","start":"시작","start_note":"마이크 없이도 플레이 가능 · 무료 · 설치 불필요","how_h":"플레이 방법","how1_t":"목소리로 지시","how1_d":"“다음 신호에서 우회전”, “조금만 천천히” — 말만 하면 됩니다.","how2_t":"아카리가 운전","how2_d":"간사이 사투리로 리액션하며 우메다 거리를 달립니다.","how3_t":"안전하게 도착","how3_d":"신호와 속도를 지켜 목적지로. 위험할 땐 핸들을 잡으세요.","about_summary":"이 게임에 대하여 (플레이 방법 · 특징 · 자주 묻는 질문)","credits_voice":"Voice by Gemini Live","credits_note":"오리지널 작품입니다. 등장하는 인물과 차량은 모두 가상입니다."},"vi":{"meta_title":"Dạy người đẹp Kansai lái xe | Game lái xe AI điều khiển bằng giọng nói ở Osaka","meta_desc":"Game trình duyệt miễn phí: bạn ngồi ghế phụ và hướng dẫn bằng giọng nói. Hãy dạy Akari, cô gái Osaka vừa lấy bằng lái, chạy xe qua những con phố Umeda có thật. Trò chuyện Gemini Live, đồ họa 3D WebGPU, không cần cài đặt.","title":"Dạy người đẹp Kansai lái xe","install":"Cài ứng dụng","lang_label":"Ngôn ngữ","theme_label":"Chuyển giao diện sáng / tối","signin":"Đăng nhập","signin_hint":"Đăng nhập bằng Google để lưu điểm cao nhất.","signout":"Đăng xuất","eyebrow":"Bản đồ thật Osaka · Umeda × giọng nói AI trực tiếp","title_h1":"Dạy người đẹp Kansai lái xe","title_sub":"関西美女に運転を教える","tagline":"Bạn là người hướng dẫn ở ghế phụ. Hãy dùng giọng nói để dạy Akari, cô nàng vừa lấy bằng, cách lái xe.","bubble":"Hona, iku de! Dạy em cho đàng hoàng nha~","start":"Bắt đầu","start_note":"Chơi được không cần micro · Miễn phí · Không cần cài đặt","how_h":"Cách chơi","how1_t":"Ra lệnh bằng giọng nói","how1_d":"“Đèn tới rẽ phải”, “chậm lại chút” — chỉ cần nói thôi.","how2_t":"Akari cầm lái","how2_d":"Cô ấy vừa lái qua phố Umeda vừa phản ứng rất “Kansai”.","how3_t":"Đến nơi an toàn","how3_d":"Tuân thủ đèn và tốc độ để tới đích. Nguy hiểm thì giữ lấy vô lăng.","about_summary":"Về trò chơi này (cách chơi, tính năng, câu hỏi thường gặp)","credits_voice":"Voice by Gemini Live","credits_note":"Đây là tác phẩm nguyên bản. Nhân vật và xe đều là hư cấu."}}</script>
+<script>!function(d){var r=d.documentElement,l=r.dataset.lang,P='zh',m={zh:'zh-Hans'};if(!l||l==P)return;try{var D=JSON.parse(d.getElementById('i18n-inline').textContent)[l];if(!D)throw 0;r.lang=m[l]||l;d.title=D.meta_title;d.querySelector('meta[name=description]').content=D.meta_desc;for(var e=d.querySelectorAll('[data-i18n]'),i=0;i<e.length;i++){var k=e[i].dataset.i18n;D[k]&&(e[i].textContent=D[k])}e=d.querySelectorAll('[data-i18n-aria]');for(i=0;i<e.length;i++)D[k=e[i].dataset.i18nAria]&&e[i].setAttribute('aria-label',D[k]);var o=d.getElementById('lp-'+l),s=d.querySelector('#lp-list [aria-selected=true]');s&&s.setAttribute('aria-selected','false');o.setAttribute('aria-selected','true');d.getElementById('lp-cur').textContent=o.textContent;d.querySelector('#lp-flag use').setAttribute('href','#f-'+l)}catch(x){}r.classList.remove('i18n-wait')}(document)</script>
+<script type="module" src="../js/boot.js"></script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://github30.github.io/fable52-drive/#website","url":"https://github30.github.io/fable52-drive/","name":"関西美女に運転を教える","alternateName":["Teach a Kansai Beauty to Drive","教关西美女开车","간사이 미녀에게 운전 가르치기","Dạy người đẹp Kansai lái xe"],"inLanguage":["ja","en","zh-Hans","ko","vi"],"publisher":{"@id":"https://github30.github.io/fable52-drive/#org"}},{"@type":"Organization","@id":"https://github30.github.io/fable52-drive/#org","name":"GitHub30","url":"https://github.com/GitHub30","logo":"https://github30.github.io/fable52-drive/icons/icon-512.png"},{"@type":["VideoGame","WebApplication"],"@id":"https://github30.github.io/fable52-drive/#game","name":"教关西美女开车","alternateName":["関西美女に運転を教える","Teach a Kansai Beauty to Drive","간사이 미녀에게 운전 가르치기","Dạy người đẹp Kansai lái xe"],"url":"https://github30.github.io/fable52-drive/zh/","image":"https://github30.github.io/fable52-drive/og.jpg","description":"坐在副驾驶座上用语音指导的免费网页游戏。在真实的大阪梅田街道上，教刚拿到驾照、说关西腔的“明里”开车。Gemini Live 实时语音对话 × WebGPU 3D，无需安装。","genre":["Driving","Simulation","Conversation"],"gamePlatform":["Web browser","PWA"],"applicationCategory":"GameApplication","operatingSystem":"Any (WebGPU-capable browser)","browserRequirements":"Requires WebGPU (Chrome/Edge 113+, Safari 26+, Firefox 141+) and JavaScript.","playMode":"SinglePlayer","numberOfPlayers":{"@type":"QuantitativeValue","value":1},"inLanguage":["ja","en","zh-Hans","ko","vi"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"JPY","availability":"https://schema.org/InStock"},"gameLocation":{"@type":"Place","name":"大阪駅・梅田（大阪市北区）","geo":{"@type":"GeoCoordinates","latitude":34.702485,"longitude":135.495951}},"character":{"@type":"Person","name":"あかり","alternateName":"Akari","description":"大阪出身・22歳・免許取りたての関西弁ドライバー（架空の人物）"},"author":{"@id":"https://github30.github.io/fable52-drive/#org"},"publisher":{"@id":"https://github30.github.io/fable52-drive/#org"},"creditText":"Map data © OpenStreetMap contributors (ODbL) / 国土交通省 PLATEAU / 国土地理院. Voice by Gemini Live."},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"関西美女に運転を教える","item":"https://github30.github.io/fable52-drive/"},{"@type":"ListItem","position":2,"name":"教关西美女开车","item":"https://github30.github.io/fable52-drive/zh/"}]},{"@type":"HowTo","name":"教关西美女开车 — 玩法","step":[{"@type":"HowToStep","position":1,"text":"点击“开始”并允许使用麦克风（不允许也可以，用按钮和键盘同样能玩）。"},{"@type":"HowToStep","position":2,"text":"像平常说话一样下达指示，例如“出发”“下个路口左转”“停车”。"},{"@type":"HowToStep","position":3,"text":"注意红灯和限速，带她前往 HEP FIVE、梅田蓝天大厦等目的地。"},{"@type":"HowToStep","position":4,"text":"觉得危险时，用 A / D 键抓住方向盘，用空格键拉手刹。安全驾驶可以获得高分。"}],"inLanguage":"zh-Hans"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"可以免费玩吗？","acceptedAnswer":{"@type":"Answer","text":"可以，完全免费。无需注册账号，也无需安装，打开浏览器即可游玩。"}},{"@type":"Question","name":"支持哪些浏览器？","acceptedAnswer":{"@type":"Answer","text":"需要支持 WebGPU 的浏览器：最新版 Chrome、Edge（电脑／Android）、Safari 26 及以上（Mac／iPhone／iPad）或 Firefox 141 及以上（Windows）。"}},{"@type":"Question","name":"必须要有麦克风吗？","acceptedAnswer":{"@type":"Answer","text":"不是必须的。屏幕上的快捷指令按钮、键盘快捷键和文字输入都能下达同样的指示。"}},{"@type":"Question","name":"明里是真正的 AI 吗？","acceptedAnswer":{"@type":"Answer","text":"是的。她由 Google 的 Gemini Live API 驱动，能理解指示、操作车辆并用关西腔回答。无法联网时会切换为固定台词的离线模式。"}},{"@type":"Question","name":"手机上能玩吗？","acceptedAnswer":{"@type":"Answer","text":"可以。点击开始后会切换为全屏横屏。在无法锁定方向的设备（如 iPhone）上，游戏画面会自动旋转为横向。"}},{"@type":"Question","name":"语音数据会如何处理？","acceptedAnswer":{"@type":"Answer","text":"麦克风音频会为了对话而直接发送到 Google 的 Gemini Live API。本网站自身的服务器不会保存任何内容，分数和设置只保存在你的浏览器中。"}}],"inLanguage":"zh-Hans"},{"@type":"WebPage","@id":"https://github30.github.io/fable52-drive/zh/#webpage","url":"https://github30.github.io/fable52-drive/zh/","name":"教关西美女开车｜在大阪梅田用语音指导的AI驾驶游戏","description":"坐在副驾驶座上用语音指导的免费网页游戏。在真实的大阪梅田街道上，教刚拿到驾照、说关西腔的“明里”开车。Gemini Live 实时语音对话 × WebGPU 3D，无需安装。","inLanguage":"zh-Hans","isPartOf":{"@id":"https://github30.github.io/fable52-drive/#website"},"about":{"@id":"https://github30.github.io/fable52-drive/#game"}}]}
+</script>
+</body>
+</html>

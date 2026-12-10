@@ -1,0 +1,29 @@
+{
+  "_note": "CAR agent plan. Car model space: metres, +Y up, +Z forward, +X = car LEFT. RHD: driver at x<0. These values are FROZEN; the final car model is built around them.",
+  "dims": {"length": 3.995, "width": 1.695, "height": 1.50, "wheelbase": 2.55, "track": 1.48, "wheelRadius": 0.31},
+  "driver_hip": [-0.36, 0.55, 0.05],
+  "driver_eye": [-0.36, 1.17, -0.03],
+  "passenger_hip": [0.36, 0.55, -0.05],
+  "passenger_eye": [0.36, 1.18, -0.13],
+  "steering_pivot": [-0.36, 0.90, 0.47],
+  "steering_axis": [0.0, 0.4226, -0.9063],
+  "steering_note": "steering mesh local +Z (rotation axis, pointing at the driver) -> steering_axis; local +Y (top of rim) -> car (0, 0.9063, 0.4226); local +X -> car -X (driver's right hand side). Wheel plane is tilted 25 deg from vertical. Rim outer diameter 0.37 m, rim tube thickness ~0.032 m, so grip-centre circle radius ~0.169 m. 9-and-3 grips in car space: left hand (car +X side) at (-0.191, 0.90, 0.47), right hand at (-0.529, 0.90, 0.47).",
+  "steering_diameter": 0.37,
+  "seat": {
+    "back_angle_deg_from_vertical": 22,
+    "cushion_top_y_at_hip": 0.455,
+    "cushion_tilt_deg": 10,
+    "cushion_note": "cushion top surface passes ~0.095 m below the H-point and rises toward the front (knees) by 10 deg; cushion front edge at about z = hip_z + 0.38; seat width 0.50 m centred on x = -0.36 (driver) / +0.36 (passenger)",
+    "backrest_note": "backrest front surface passes ~0.11 m behind the H-point at hip height and leans back 22 deg; top of backrest y ~= 1.05, headrest centre ~ (x, 1.20, hip_z - 0.33)",
+    "floor_y": 0.25
+  },
+  "pedal_accel": [-0.50, 0.37, 0.83],
+  "pedal_brake": [-0.35, 0.39, 0.81],
+  "dead_pedal": [-0.17, 0.33, 0.84],
+  "heel_point_accel": [-0.50, 0.25, 0.73],
+  "gear_lever": [0.0, 0.56, 0.30],
+  "handbrake": [0.05, 0.50, -0.05],
+  "cluster_center": [-0.36, 0.975, 0.70],
+  "roof_inner_y": 1.42,
+  "door_inner_x": 0.72
+}

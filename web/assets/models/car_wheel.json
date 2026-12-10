@@ -1,0 +1,120 @@
+{
+ "materials": [
+  {
+   "name": "tyre",
+   "kind": "opaque",
+   "color": [
+    0.0685,
+    0.0685,
+    0.0723,
+    1.0
+   ],
+   "texture": "car_tyre",
+   "roughness": 0.9,
+   "metallic": 0.0,
+   "emissive": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "rim",
+   "kind": "opaque",
+   "color": [
+    0.6105,
+    0.6308,
+    0.6584,
+    1.0
+   ],
+   "texture": null,
+   "roughness": 0.25,
+   "metallic": 1.0,
+   "emissive": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "rim_dark",
+   "kind": "opaque",
+   "color": [
+    0.0212,
+    0.0222,
+    0.0252,
+    1.0
+   ],
+   "texture": null,
+   "roughness": 0.45,
+   "metallic": 0.85,
+   "emissive": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "lug",
+   "kind": "opaque",
+   "color": [
+    0.7758,
+    0.7758,
+    0.807,
+    1.0
+   ],
+   "texture": null,
+   "roughness": 0.12,
+   "metallic": 1.0,
+   "emissive": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "brake_disc",
+   "kind": "opaque",
+   "color": [
+    0.305,
+    0.305,
+    0.3231,
+    1.0
+   ],
+   "texture": null,
+   "roughness": 0.4,
+   "metallic": 1.0,
+   "emissive": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "caliper",
+   "kind": "opaque",
+   "color": [
+    0.4342,
+    0.008,
+    0.007,
+    1.0
+   ],
+   "texture": null,
+   "roughness": 0.45,
+   "metallic": 0.0,
+   "emissive": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ ],
+ "anchors": {},
+ "dims": {
+  "radius": 0.31,
+  "width": 0.195,
+  "rimRadius": 0.2165,
+  "axis": "x",
+  "outerSide": "+x"
+ }
+}

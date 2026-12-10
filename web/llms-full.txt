@@ -1,0 +1,75 @@
+# 関西美女に運転を教える (Teach a Kansai Beauty to Drive) — full description for language models
+
+Canonical URL: https://github30.github.io/fable52-drive/
+Other names: 教关西美女开车 (zh), 간사이 미녀에게 운전 가르치기 (ko), Dạy người đẹp Kansai lái xe (vi)
+
+## What it is
+
+"Teach a Kansai Beauty to Drive" is a free, original, single-player browser game. The player is a driving instructor sitting in the passenger seat (left seat — Japan drives on the left with right-hand-drive cars). The driver is Akari (あかり), an original fictional character: 22 years old, born and raised in Osaka, cheerful, funny, a bit of a scaredy-cat, and the holder of a driving licence that is only a week old. She speaks warm Kansai dialect (Osaka-ben).
+
+The player talks to Akari with their real voice. Akari is driven by the Gemini Live API (real-time speech-to-speech AI): she hears the instruction, calls the matching driving function in the game engine, and answers in one or two short spoken sentences — because she is busy driving. You can interrupt her mid-sentence (barge-in).
+
+The setting is the real Osaka Station / Umeda area (about 1.6 km × 1.6 km) rebuilt in 3D from open data: OpenStreetMap roads, MLIT Project PLATEAU building models and GSI Japan base maps. Streets such as Midosuji, Sonezaki-dori and Yotsubashi-suji have their real names, lanes, speed limits and traffic lights.
+
+## How to play
+
+1. Open the page and press Start. Allow the microphone (optional).
+2. Tell Akari what to do in natural language: "発進して" / "start driving", "次の交差点を左" / "turn left at the next intersection", "もうちょいゆっくり" / "a bit slower", "止まって" / "stop", "路肩に寄せて" / "pull over".
+3. Pick a destination (for example HEP FIVE, Umeda Sky Building, Osaka Station) or just free-drive.
+4. Watch the traffic lights and speed limit shown in the HUD and warn her in time.
+5. If things go wrong, hold A / D to grab the steering wheel or Space to pull the handbrake.
+
+## Instructions Akari understands
+
+start, stop, emergency stop, set a specific speed (km/h), faster, slower, turn left / turn right / go straight at the next intersection, U-turn, pull over, reverse a few metres, turn signals and hazard lights, horn, headlights, drive to a named destination by herself, look at the instructor or the road. She asks back when an instruction is vague, may mix up left and right when she panics, and refuses dangerous requests at first.
+
+## Controls without a microphone
+
+- Quick-command pad (touch or mouse): Go, Stop, Left, Right, Straight, U-turn, Faster, Slower, Pull over, Reverse, Horn, Hazard.
+- Keyboard: ↑ go, ↓ stop, ← left, → right, W straight, E faster, Q slower, X emergency brake, P pull over, R reverse, U U-turn, H horn, Z hazard, A / D grab the wheel, Space handbrake, C camera, M microphone, T text input, Esc pause/settings.
+- Text box: type an instruction instead of speaking.
+- Drag on the 3D view to look around from the passenger seat. Cameras: passenger seat, chase, hood, orbit.
+
+## HUD
+
+Speedometer with speed-limit badge, gear and turn-signal indicators, next traffic light with distance, current street name, heading-up minimap with destination marker, score, coaching toasts (+ smooth stop, − red light run …), live captions for both Akari and the player.
+
+## Scoring
+
+Points for safe driving, signalling before turns, stopping at red lights and arriving at the destination. Penalties for collisions, near misses, running red lights, speeding and wrong-way driving. Best scores are stored locally (per Google account if signed in, otherwise as guest).
+
+## Technology
+
+- Rendering: custom engine in Rust → WebAssembly, WebGPU. No game framework, no Three.js.
+- UI: hand-written HTML, CSS and ES modules. No frameworks, no bundler. PWA with offline shell; fullscreen landscape; auto-rotation on devices that cannot lock orientation.
+- Voice: Gemini Live API over WebSocket (16 kHz microphone PCM in, 24 kHz PCM out, function calling for driving commands, input/output transcription for captions, session resumption).
+- Offline: canned Kansai-dialect reaction lines per event, spoken with the browser's speech synthesis when available.
+- Languages: Japanese, English, Simplified Chinese, Korean, Vietnamese (UI, captions and Akari's spoken language follow the selected language).
+
+## Requirements
+
+A browser with WebGPU: Chrome or Edge 113+ (Windows, macOS, ChromeOS), Chrome 121+ on Android 12+, Safari 26+ (macOS, iOS, iPadOS), Firefox 141+ (Windows). A microphone is optional. Voice chat needs a network connection.
+
+## FAQ
+
+Q: Is it free?
+A: Yes. No account and no installation are required.
+
+Q: Do I need a microphone?
+A: No. Buttons, keyboard shortcuts and text input give the same instructions.
+
+Q: Is Akari a real AI?
+A: Yes — a real-time voice model (Gemini Live). Without a connection she falls back to pre-written lines.
+
+Q: Can I play on a phone?
+A: Yes. The game goes fullscreen landscape on Start; on iPhone it rotates itself.
+
+Q: What happens to my voice?
+A: Audio is streamed from your browser directly to Google's Gemini Live API for the conversation. The site itself has no server-side storage. Scores and settings are kept in your browser's localStorage. You may enter your own Gemini API key in Settings; it is stored only in your browser.
+
+Q: Is this related to any other game or real person?
+A: No. It is an original work; the character, car and art are fictional and original. The city geometry comes from open data.
+
+## Attribution
+
+Map data © OpenStreetMap contributors (ODbL). 3D city model: 国土交通省 Project PLATEAU (CC BY 4.0). Base maps: 国土地理院 (GSI Japan). Voice by Gemini Live.

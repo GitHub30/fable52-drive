@@ -1,0 +1,380 @@
+[
+ {
+  "id": "osaka_station",
+  "kind": "station",
+  "x": -15.26,
+  "z": 124.36,
+  "name": {
+   "ja": "大阪駅（中央南口）",
+   "en": "Osaka Station (Central South Gate)",
+   "zh": "大阪站（中央南口）",
+   "ko": "오사카역 (중앙남쪽 출구)",
+   "vi": "Ga Osaka (Cổng Nam Trung tâm)"
+  },
+  "target": {
+   "x": -20.0,
+   "z": 125.0
+  },
+  "edge": 754
+ },
+ {
+  "id": "osaka_station_north",
+  "kind": "station",
+  "x": -36.03,
+  "z": -135.73,
+  "name": {
+   "ja": "大阪駅 うめきた広場",
+   "en": "Osaka Station North (Umekita Plaza)",
+   "zh": "大阪站 梅北广场",
+   "ko": "오사카역 우메키타 광장",
+   "vi": "Ga Osaka phía Bắc (Quảng trường Umekita)"
+  },
+  "target": {
+   "x": -70.0,
+   "z": -120.0
+  },
+  "edge": 731
+ },
+ {
+  "id": "hep_five",
+  "kind": "landmark",
+  "x": 458.07,
+  "z": -182.01,
+  "name": {
+   "ja": "HEP FIVE（赤い観覧車）",
+   "en": "HEP FIVE (Red Ferris Wheel)",
+   "zh": "HEP FIVE（红色摩天轮）",
+   "ko": "HEP FIVE (빨간 관람차)",
+   "vi": "HEP FIVE (Vòng đu quay đỏ)"
+  },
+  "target": {
+   "x": 400.0,
+   "z": -174.0
+  },
+  "edge": 280
+ },
+ {
+  "id": "umeda_sky",
+  "kind": "landmark",
+  "x": -619.1,
+  "z": -316.5,
+  "name": {
+   "ja": "梅田スカイビル",
+   "en": "Umeda Sky Building",
+   "zh": "梅田蓝天大厦",
+   "ko": "우메다 스카이 빌딩",
+   "vi": "Tòa nhà Umeda Sky"
+  },
+  "target": {
+   "x": -532.0,
+   "z": -312.0
+  },
+  "edge": 52
+ },
+ {
+  "id": "grand_front",
+  "kind": "shopping",
+  "x": -118.62,
+  "z": -252.6,
+  "name": {
+   "ja": "グランフロント大阪",
+   "en": "Grand Front Osaka",
+   "zh": "Grand Front 大阪",
+   "ko": "그랜드 프론트 오사카",
+   "vi": "Grand Front Osaka"
+  },
+  "target": {
+   "x": -110.0,
+   "z": -200.0
+  },
+  "edge": 1342
+ },
+ {
+  "id": "hankyu_umeda_station",
+  "kind": "station",
+  "x": 162.88,
+  "z": -321.36,
+  "name": {
+   "ja": "阪急 大阪梅田駅",
+   "en": "Hankyu Osaka-Umeda Station",
+   "zh": "阪急大阪梅田站",
+   "ko": "한큐 오사카우메다역",
+   "vi": "Ga Hankyu Osaka-Umeda"
+  },
+  "target": {
+   "x": 215.0,
+   "z": -300.0
+  },
+  "edge": 548
+ },
+ {
+  "id": "hankyu_dept",
+  "kind": "shopping",
+  "x": 274.39,
+  "z": 43.09,
+  "name": {
+   "ja": "阪急うめだ本店",
+   "en": "Hankyu Umeda Main Store",
+   "zh": "阪急梅田总店",
+   "ko": "한큐 우메다 본점",
+   "vi": "Bách hóa Hankyu Umeda"
+  },
+  "target": {
+   "x": 263.0,
+   "z": 14.0
+  },
+  "edge": 745
+ },
+ {
+  "id": "hanshin_dept",
+  "kind": "shopping",
+  "x": 54.29,
+  "z": 271.4,
+  "name": {
+   "ja": "阪神梅田本店",
+   "en": "Hanshin Department Store",
+   "zh": "阪神梅田总店",
+   "ko": "한신 백화점 우메다 본점",
+   "vi": "Bách hóa Hanshin Umeda"
+  },
+  "target": {
+   "x": 22.0,
+   "z": 255.0
+  },
+  "edge": 43
+ },
+ {
+  "id": "yodobashi_umeda",
+  "kind": "shopping",
+  "x": 54.31,
+  "z": -155.35,
+  "name": {
+   "ja": "ヨドバシ梅田",
+   "en": "Yodobashi Umeda",
+   "zh": "友都八喜梅田店",
+   "ko": "요도바시 우메다",
+   "vi": "Yodobashi Umeda"
+  },
+  "target": {
+   "x": 30.0,
+   "z": -180.0
+  },
+  "edge": 22
+ },
+ {
+  "id": "ohatsu_tenjin",
+  "kind": "shrine",
+  "x": 405.88,
+  "z": 384.6,
+  "name": {
+   "ja": "お初天神（露天神社）",
+   "en": "Ohatsu Tenjin (Tsuyu-no-Tenjinsha Shrine)",
+   "zh": "阿初天神（露天神社）",
+   "ko": "오하쓰텐진 (쓰유노텐 신사)",
+   "vi": "Đền Ohatsu Tenjin (Tsuyu-no-Tenjinsha)"
+  },
+  "target": {
+   "x": 450.0,
+   "z": 370.0
+  },
+  "edge": 8
+ },
+ {
+  "id": "ekimae_buildings",
+  "kind": "landmark",
+  "x": 303.28,
+  "z": 458.1,
+  "name": {
+   "ja": "大阪駅前ビル",
+   "en": "Osaka Ekimae Buildings",
+   "zh": "大阪站前大楼",
+   "ko": "오사카 에키마에 빌딩",
+   "vi": "Tòa nhà Osaka Ekimae"
+  },
+  "target": {
+   "x": 305.0,
+   "z": 407.0
+  },
+  "edge": 963
+ },
+ {
+  "id": "herbis_plaza",
+  "kind": "shopping",
+  "x": -321.65,
+  "z": 417.94,
+  "name": {
+   "ja": "ハービスPLAZA",
+   "en": "Herbis Plaza",
+   "zh": "HERBIS PLAZA",
+   "ko": "하비스 플라자",
+   "vi": "Herbis Plaza"
+  },
+  "target": {
+   "x": -298.0,
+   "z": 448.0
+  },
+  "edge": 994
+ },
+ {
+  "id": "chayamachi_nu",
+  "kind": "shopping",
+  "x": 292.3,
+  "z": -459.88,
+  "name": {
+   "ja": "茶屋町・NU茶屋町",
+   "en": "Chayamachi / NU Chayamachi",
+   "zh": "茶屋町・NU茶屋町",
+   "ko": "차야마치・NU 차야마치",
+   "vi": "Chayamachi / NU Chayamachi"
+  },
+  "target": {
+   "x": 287.0,
+   "z": -497.0
+  },
+  "edge": 374
+ },
+ {
+  "id": "umekita_park",
+  "kind": "park",
+  "x": -415.56,
+  "z": -151.94,
+  "name": {
+   "ja": "うめきた公園（グラングリーン大阪）",
+   "en": "Umekita Park (Grand Green Osaka)",
+   "zh": "梅北公园（Grand Green 大阪）",
+   "ko": "우메키타 공원 (그랜드 그린 오사카)",
+   "vi": "Công viên Umekita (Grand Green Osaka)"
+  },
+  "target": {
+   "x": -311.0,
+   "z": -124.0
+  },
+  "edge": 1318
+ },
+ {
+  "id": "nishi_umeda",
+  "kind": "station",
+  "x": -28.0,
+  "z": 333.0,
+  "name": {
+   "ja": "西梅田",
+   "en": "Nishi-Umeda",
+   "zh": "西梅田",
+   "ko": "니시우메다",
+   "vi": "Nishi-Umeda"
+  },
+  "target": {
+   "x": -28.0,
+   "z": 333.0
+  },
+  "edge": 1148
+ },
+ {
+  "id": "higashi_umeda",
+  "kind": "station",
+  "x": 349.95,
+  "z": 211.29,
+  "name": {
+   "ja": "東梅田",
+   "en": "Higashi-Umeda",
+   "zh": "东梅田",
+   "ko": "히가시우메다",
+   "vi": "Higashi-Umeda"
+  },
+  "target": {
+   "x": 354.0,
+   "z": 210.0
+  },
+  "edge": 7
+ },
+ {
+  "id": "sonezaki_police",
+  "kind": "police",
+  "x": 392.01,
+  "z": -48.54,
+  "name": {
+   "ja": "曽根崎警察署",
+   "en": "Sonezaki Police Station",
+   "zh": "曾根崎警察署",
+   "ko": "소네자키 경찰서",
+   "vi": "Sở cảnh sát Sonezaki"
+  },
+  "target": {
+   "x": 404.68,
+   "z": -35.12
+  },
+  "edge": 294
+ },
+ {
+  "id": "kitashinchi",
+  "kind": "landmark",
+  "x": 120.0,
+  "z": 455.0,
+  "name": {
+   "ja": "北新地",
+   "en": "Kitashinchi",
+   "zh": "北新地",
+   "ko": "기타신치",
+   "vi": "Kitashinchi"
+  },
+  "target": {
+   "x": 120.0,
+   "z": 455.0
+  },
+  "edge": 962
+ },
+ {
+  "id": "marubiru",
+  "kind": "landmark",
+  "x": 54.84,
+  "z": 298.47,
+  "name": {
+   "ja": "大阪マルビル",
+   "en": "Osaka Maru Building (Marubiru)",
+   "zh": "大阪丸大楼",
+   "ko": "오사카 마루비루",
+   "vi": "Tòa nhà Osaka Marubiru"
+  },
+  "target": {
+   "x": 87.0,
+   "z": 300.0
+  },
+  "edge": 42
+ },
+ {
+  "id": "hilton_osaka",
+  "kind": "landmark",
+  "x": -36.69,
+  "z": 290.2,
+  "name": {
+   "ja": "ヒルトン大阪",
+   "en": "Hilton Osaka",
+   "zh": "大阪希尔顿酒店",
+   "ko": "힐튼 오사카",
+   "vi": "Khách sạn Hilton Osaka"
+  },
+  "target": {
+   "x": -40.0,
+   "z": 290.0
+  },
+  "edge": 450
+ },
+ {
+  "id": "nakazakicho",
+  "kind": "landmark",
+  "x": 829.23,
+  "z": -494.08,
+  "name": {
+   "ja": "中崎町",
+   "en": "Nakazakicho",
+   "zh": "中崎町",
+   "ko": "나카자키초",
+   "vi": "Nakazakicho"
+  },
+  "target": {
+   "x": 860.0,
+   "z": -500.0
+  },
+  "edge": 307
+ }
+]
