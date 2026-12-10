@@ -5,7 +5,7 @@ Other names: 教关西美女开车 (zh), 간사이 미녀에게 운전 가르치
 
 ## What it is
 
-"Teach a Kansai Beauty to Drive" is a free, original, single-player browser game. The player is a driving instructor sitting in the passenger seat (left seat — Japan drives on the left with right-hand-drive cars). The driver is Akari (あかり), an original fictional character: 22 years old, born and raised in Osaka, cheerful, funny, a bit of a scaredy-cat, and the holder of a driving licence that is only a week old. She speaks warm Kansai dialect (Osaka-ben).
+"Teach a Kansai Beauty to Drive" is a free, original, single-player browser game. The player is a driving instructor sitting in the passenger seat (left seat — Japan drives on the left with right-hand-drive cars). The driver is Akari (あかり), an original fictional character: 22 years old, born and raised in Tennoji, Osaka, cheerful, funny, a bit of a scaredy-cat, and the holder of a driving licence that is only a week old. She speaks warm Kansai dialect (Osaka-ben). In small talk she may mention her home turf of Tennoji, her favourite food (Yang Guo Fu Malatang, 楊国福麻辣湯) and badminton, which she plays at Hannan University (阪南大学). Players can give her a different name in Settings.
 
 The player talks to Akari with their real voice. Akari is driven by the Gemini Live API (real-time speech-to-speech AI): she hears the instruction, calls the matching driving function in the game engine, and answers in one or two short spoken sentences — because she is busy driving. You can interrupt her mid-sentence (barge-in).
 
@@ -44,7 +44,7 @@ Points for safe driving, signalling before turns, stopping at red lights and arr
 - UI: hand-written HTML, CSS and ES modules. No frameworks, no bundler. PWA with offline shell; fullscreen landscape; auto-rotation on devices that cannot lock orientation.
 - Voice: Gemini Live API over WebSocket (16 kHz microphone PCM in, 24 kHz PCM out, function calling for driving commands, input/output transcription for captions, session resumption).
 - Offline: canned Kansai-dialect reaction lines per event, spoken with the browser's speech synthesis when available.
-- Languages: Japanese, English, Simplified Chinese, Korean, Vietnamese (UI, captions and Akari's spoken language follow the selected language).
+- Languages: Japanese, English, Simplified Chinese, Korean, Vietnamese (UI, captions and Akari's spoken language follow the selected language). The microphone (speech recognition) language follows the UI language by default and can be fixed separately in Settings.
 
 ## Requirements
 

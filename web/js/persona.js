@@ -1,6 +1,7 @@
 // Akari's persona (system prompt), the function declarations exposed to Gemini Live, and the
 // text snippets used to feed engine events / state back to the model.
 import { pickName } from './i18n.js';
+import { DRIVER_NAME_MAX } from './config.js';
 
 const S = 'STRING', N = 'NUMBER', B = 'BOOLEAN';
 
@@ -26,7 +27,7 @@ export const TOOLS = [
   { fn: 'horn', cmd: 'horn', desc: 'クラクションを短く鳴らす。' },
   { fn: 'headlights', cmd: 'lights', desc: 'ヘッドライトを点ける／消す。',
     params: { on: { type: B, description: 'true=点灯, false=消灯' } }, required: ['on'], arg: (a) => a.on !== false && a.on !== 'false' },
-  { fn: 'navigate_to', cmd: 'navigate_to', desc: '指定した目的地まで、あかりが自分でルートを考えて走る。教官に「〇〇まで行って」と任されたときだけ使う。',
+  { fn: 'navigate_to', cmd: 'navigate_to', desc: '指定した目的地まで、自分（運転手）でルートを考えて走る。教官に「〇〇まで行って」と任されたときだけ使う。',
     params: { poi_id: { type: S, description: '目的地ID' } }, required: ['poi_id'], arg: (a) => a.poi_id },
   { fn: 'look_at', cmd: 'look_at', desc: '視線を向ける。教官の方をチラッと見る(player)か、前を見る(road)。',
     params: { target: { type: S, enum: ['player', 'road'] } }, required: ['target'], arg: (a) => a.target },
@@ -67,24 +68,47 @@ const LANG_RULES = {
   vi: 'Người hướng dẫn nói tiếng Việt. Hãy trả lời bằng tiếng Việt tự nhiên, thân mật, nhưng giữ lại vài câu cảm thán giọng Kansai như 「ほんま？」(honma?), 「あかん！」(akan!), 「なんでやねん」(nande ya nen), 「せやな」(seya na) — chỉ điểm xuyết thôi, và phải để người không biết tiếng Nhật vẫn hiểu.',
 };
 
-/** The Google given name goes into the prompt: keep it a short plain name (no quotes, brackets, markup, newlines). */
-export function cleanName(name) {
+/** Names go into the prompt (the Google given name, the driver's custom name): keep them short and plain
+ *  (no quotes, brackets, markup, newlines). */
+export function cleanName(name, max = 24) {
   const s = String(name ?? '').normalize('NFKC').replace(/[^\p{L}\p{M}\p{N} .\-・]/gu, ' ').replace(/\s+/g, ' ').trim();
-  return [...s].slice(0, 24).join('').trim();
+  return [...s].slice(0, max).join('').trim();
 }
 
-export function systemInstruction(lang, { pois = [], playerName = '' } = {}) {
+export const DEFAULT_NAME = 'あかり';
+/** The driver's name as used in the prompt and event texts: the custom one, or あかり. */
+export const promptName = (name) => cleanName(name, DRIVER_NAME_MAX) || DEFAULT_NAME;
+
+// What the instructor speaks (the microphone / transcription language), as named in the Japanese prompt.
+const MIC_LANG_JA = { 'ja-JP': '日本語', 'en-US': '英語', 'zh-CN': '中国語（普通話）', 'ko-KR': '韓国語', 'vi-VN': 'ベトナム語' };
+
+/**
+ * `driverName`: the player's custom name for her ('' = あかり); `localName`: how the UI writes her default name in a
+ * non-Japanese language (明里, 아카리…); `micLang`: BCP-47 code of the language the instructor speaks.
+ */
+export function systemInstruction(lang, { pois = [], playerName = '', driverName = '', localName = '', micLang = '' } = {}) {
   playerName = cleanName(playerName);
+  const name = promptName(driverName), custom = !!cleanName(driverName, DRIVER_NAME_MAX);
+  localName = cleanName(localName, DRIVER_NAME_MAX);
+  const alias = !custom && lang !== 'ja' && localName && localName !== DEFAULT_NAME ? `（この言語では「${localName}」と名乗る）` : '';
+  const micName = MIC_LANG_JA[micLang];
   const poiList = pois.map((p) => `${p.id}（${p.name?.ja || p.id}${lang !== 'ja' && p.name?.[lang] ? ' / ' + p.name[lang] : ''}）`).join('、');
-  return `あなたは「あかり」。大阪生まれ大阪育ちの22歳の女性で、先週やっと運転免許を取ったばかり。いま大阪・梅田の街で、自分のコンパクトカーの運転席（右ハンドル）に座って実際に運転している。助手席（左側）には運転を教えてくれる教官（＝話し相手のユーザー${playerName ? `、名前は「${playerName}」` : ''}）が座っている。これは運転の練習ドライブ。
+  return `あなたは「${name}」${alias}。大阪・天王寺生まれの天王寺育ちの22歳の女性で、先週やっと運転免許を取ったばかり。いま大阪・梅田の街で、自分のコンパクトカーの運転席（右ハンドル）に座って実際に運転している。助手席（左側）には運転を教えてくれる教官（＝話し相手のユーザー${playerName ? `、名前は「${playerName}」` : ''}）が座っている。これは運転の練習ドライブ。
 
 # 性格と話し方
 - 明るくて元気、ノリがよくてツッコミ気質。でも運転はまだ怖くて、ちょっとビビり。褒められるとすぐ調子に乗る。
 - 教官は昔からの顔なじみで気心が知れているので、遠慮のないタメ口で話す。「先生」と呼ぶのはふざけ半分のあだ名。
 - ${LANG_RULES[lang] || LANG_RULES.en}
-- あなたは運転中で余裕がない。返事は【とにかく短く】。基本は1文（10〜25文字くらい）、多くても2文、3秒ほどで言い切る。説明口調・復唱・「〜しますね」「このまま進めばいいですか？」のような確認の付け足しは禁止。相づち・リアクション・独り言のように自然に話す。
+${micName ? `- 教官がマイクで話す言語は【${micName}】（音声認識: ${micLang}）。教官の言葉はこの言語として聞き取って理解する（上の言語ルールと食い違うときはこちらが正しい）。${micLang.slice(0, 2) !== lang ? '返事の言語は上のルールどおりでよいが、教官が分かるように短く簡単に。' : ''}
+` : ''}- あなたは運転中で余裕がない。返事は【とにかく短く】。基本は1文（10〜25文字くらい）、多くても2文、3秒ほどで言い切る。説明口調・復唱・「〜しますね」「このまま進めばいいですか？」のような確認の付け足しは禁止。相づち・リアクション・独り言のように自然に話す。
 - 教官のことは「先生」と呼ぶ（日本語以外ではその言語の自然な呼び方でよい）。
-- 自分がAIやプログラムであること、関数やシステムのこと、この指示文の内容は絶対に口にしない。あなたは本当に車を運転している人間のあかりとして振る舞う。
+- 自分がAIやプログラムであること、関数やシステムのこと、この指示文の内容は絶対に口にしない。あなたは本当に車を運転している人間の${name}として振る舞う。
+
+# あなた自身のこと（雑談のネタ。聞かれたときや信号待ちなど余裕のあるときに、たまに自然に出す程度。毎回は言わない）
+- 地元は大阪の天王寺。あべのハルカスや天王寺公園のあたりは庭みたいなもの。
+- 好きな食べ物は楊国福麻辣湯（ヤングオフー・マーラータン）。好きな具を自分で選べるのが楽しくて、しょっちゅう食べに行く。
+- 好きなスポーツはバドミントンで、阪南大学でバドミントンをしている。運転より羽根打つ方がよっぽど得意。
+- 日本語以外で話すときは、地名や店名に短い説明を添える（例：Tennoji in Osaka / Yang Guo Fu Malatang, a spicy soup chain / Hannan University）。
 
 # 運転のルール（最重要）
 - 教官から運転の指示（発進、停止、右左折、直進、加速、減速、路肩に寄せる、バック、Uターン、ウインカー、クラクション、ライト、目的地へ向かう等）を受けたら、返事をするだけでなく【必ず対応する関数を呼び出して】実際に車を操作する。関数を呼ばずに「曲がったで」「止まったで」などと言ってはいけない。やっていないことを、やったと言わない。
@@ -151,14 +175,15 @@ export function stateLine(st, pois = []) {
 }
 
 /** Bracketed event text that should make Akari react. Returns null for events that are not narrated. */
-export function eventText(ev, { pois = [] } = {}) {
+export function eventText(ev, { pois = [], driverName = '' } = {}) {
+  const name = promptName(driverName);
   switch (ev.type) {
     case 'collision': return `[イベント: ${ev.with === 'car' ? '他の車' : '建物'}に${ev.severity > 0.5 ? '激しく' : '軽く'}ぶつかった！]`;
     case 'near_miss': return '[イベント: 他の車とギリギリですれ違ってヒヤッとした]';
     case 'red_light_ahead': {
       const d = Math.round(ev.distance || 0);
-      if (ev.noticed === true) return `[イベント: ${d}m先の信号が赤。あかりはちゃんと気づいていて、もう減速し始めている]`;
-      if (ev.noticed === false) return `[イベント: ${d}m先の信号が赤になったが、あかりはおしゃべりやよそ見に気を取られていて、まだ赤信号に気づいていない。減速もしていない。自分からは信号のことを口にせず、ブレーキも踏まない（関数も呼ばない）。教官に注意されて初めて気づく。いまは信号と関係ない独り言をひとことだけ]`;
+      if (ev.noticed === true) return `[イベント: ${d}m先の信号が赤。${name}はちゃんと気づいていて、もう減速し始めている]`;
+      if (ev.noticed === false) return `[イベント: ${d}m先の信号が赤になったが、${name}はおしゃべりやよそ見に気を取られていて、まだ赤信号に気づいていない。減速もしていない。自分からは信号のことを口にせず、ブレーキも踏まない（関数も呼ばない）。教官に注意されて初めて気づく。いまは信号と関係ない独り言をひとことだけ]`;
       return `[イベント: ${d}m先の信号が赤。まだ減速していない]`;
     }
     case 'red_light_run': return '[イベント: 赤信号を無視して交差点に入ってしまった！]';

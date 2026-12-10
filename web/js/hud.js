@@ -1,6 +1,6 @@
 // In-game HUD: markup + rendering (speedometer, indicators, minimap, toasts, captions).
-import { t, pickName } from './i18n.js';
-import { ROOT } from './config.js';
+import { t, pickName, driverName } from './i18n.js';
+import { ROOT, MIC_LANGS, DRIVER_NAME_MAX } from './config.js';
 
 const P = (d, extra = '') => `<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" ${extra}>${d}</svg>`;
 export const ICON = {
@@ -47,6 +47,9 @@ export const PAD = [
   ['horn', undefined, 'c_horn', 'horn', 'H', ''],
   ['signal', 'hazard', 'c_hazard', 'hazard', 'Z', ''],
 ];
+
+/** Microphone language choices, named in their own language (Settings). */
+const MIC_LANG_NAMES = { 'ja-JP': '日本語 (ja-JP)', 'en-US': 'English (en-US)', 'zh-CN': '中文 (zh-CN)', 'ko-KR': '한국어 (ko-KR)', 'vi-VN': 'Tiếng Việt (vi-VN)' };
 
 const ARC = 'M42.020 157.980A82 82 0 1 1 157.980 157.980';
 const ticks = [0, 20, 40, 60, 80, 100].map((v) => `<path d="M171 100h9" transform="rotate(${135 + 2.7 * v} 100 100)"/>`).join('');
@@ -101,7 +104,7 @@ export const GAME_HTML = `
   <div class="bc">
     <div class="caps" id="caps">
       <p class="cap you" id="cap-you" hidden><b data-i18n="you"></b><span></span></p>
-      <p class="cap akari" id="cap-akari" hidden><b data-i18n="akari"></b><span></span></p>
+      <p class="cap akari" id="cap-akari" hidden><b id="cap-name"></b><span></span></p>
     </div>
     <form class="glass sayf" id="say" autocomplete="off" hidden>
       <label class="vh" for="say-in" data-i18n="say_label"></label>
@@ -178,6 +181,14 @@ export const GAME_HTML = `
         <button type="button" class="chip" id="s-cam">${ICON.cam}<span id="s-cam-name"></span></button>
       </div>
       <label class="field switch full"><input type="checkbox" role="switch" id="voice-on"><span class="knob" aria-hidden="true"></span><span><b data-i18n="set_voice"></b><small data-i18n="set_voice_d"></small></span></label>
+      <div class="field"><label class="lab" for="mic-lang" data-i18n="set_mic_lang"></label>
+        <select id="mic-lang"><option value="" data-i18n="mic_lang_auto"></option>${MIC_LANGS.map((c) => `<option value="${c}" lang="${c.slice(0, 2) === 'zh' ? 'zh-Hans' : c.slice(0, 2)}">${MIC_LANG_NAMES[c]}</option>`).join('')}</select>
+        <small data-i18n="set_mic_lang_help"></small>
+      </div>
+      <form class="field" id="name-form" autocomplete="off"><label class="lab" for="driver-name" data-i18n="set_name"></label>
+        <div class="row"><input type="text" id="driver-name" maxlength="${DRIVER_NAME_MAX}" spellcheck="false" autocomplete="off" enterkeyhint="done"><button type="submit" class="btn" data-i18n="save"></button></div>
+        <small id="name-help" data-i18n="set_name_help"></small>
+      </form>
       <form class="field full" id="key-form" autocomplete="off"><label class="lab" for="api-key" data-i18n="set_key"></label>
         <div class="row"><input type="password" id="api-key" spellcheck="false" autocapitalize="off" autocomplete="off" data-i18n-ph="set_key_ph"><button type="submit" class="btn" data-i18n="save"></button></div>
         <small id="key-help" data-i18n="set_key_help"></small>
@@ -221,6 +232,7 @@ export class Hud {
     }
     this.mmCtx = this.el.mm.getContext('2d');
     this.srAt = 0;
+    this.relabel();
   }
 
   set(key, value, fn) { if (this.prev[key] !== value) { this.prev[key] = value; fn(value); } }
@@ -264,8 +276,8 @@ export class Hud {
     this.drawMinimap(st);
   }
 
-  /** Re-render language dependent bits after a locale switch. */
-  relabel() { this.prev = {}; }
+  /** Re-render language (and driver name) dependent bits after a locale switch or a rename. */
+  relabel() { this.prev = {}; $('cap-name').textContent = driverName(); }
 
   drawMinimap(st) {
     const cv = this.el.mm, g = this.mmCtx, css = cv.clientWidth || 132, dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -319,7 +331,7 @@ export class Hud {
     el.hidden = !text; el.lastElementChild.textContent = text;
     clearTimeout(this.capTimers[who]);
     if (final) {
-      if (who === 'akari' && text) this.el['cap-sr'].textContent = `${t('akari')}: ${text}`;
+      if (who === 'akari' && text) this.el['cap-sr'].textContent = `${driverName()}: ${text}`;
       this.capTimers[who] = setTimeout(() => { el.hidden = true; }, who === 'you' ? 3500 : Math.min(9000, 3000 + text.length * 90));
     } else this.capTimers[who] = setTimeout(() => { el.hidden = true; }, 12000);
   }

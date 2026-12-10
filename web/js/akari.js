@@ -1,7 +1,7 @@
 // Akari's "brain" bridge: routes instructions and engine events either to Gemini Live (voice) or to the
 // offline canned-line fallback, and keeps the mic/voice status shown in the HUD in sync.
 import { K, store, getApiKey } from './config.js';
-import { t, getLang, BCP47 } from './i18n.js';
+import { t, getLang, BCP47, micLang, customDriverName } from './i18n.js';
 import { offlineLine, speak, stopSpeaking, offlineVoiceLevel, parseInstruction } from './akari-offline.js';
 import { functionDeclarations, systemInstruction, toCommand, stateSummary, stateLine, eventText } from './persona.js';
 import { getProfile } from './auth.js';
@@ -34,8 +34,11 @@ export class Akari {
   sessionOptions() {
     const lang = getLang();
     return {
-      apiKey: getApiKey(), lang: BCP47[lang],
-      systemInstruction: systemInstruction(lang, { pois: this.eng.pois || [], playerName: getProfile()?.given_name || '' }),
+      apiKey: getApiKey(), lang: BCP47[lang], micLang: micLang(),
+      systemInstruction: systemInstruction(lang, {
+        pois: this.eng.pois || [], playerName: getProfile()?.given_name || '',
+        driverName: customDriverName(), localName: t('akari'), micLang: micLang(),
+      }),
       functionDeclarations: functionDeclarations(this.eng.pois || []),
     };
   }
@@ -88,7 +91,7 @@ export class Akari {
     this.renderStatus();
   }
 
-  /** Language or API key changed: the system prompt / voice language are fixed at setup → new session. */
+  /** Language, mic language, driver name or API key changed: all are fixed at setup → new session. */
   refreshSession() {
     this.lastState = '';
     if (!this.live) return;
@@ -187,7 +190,7 @@ export class Akari {
     this.pending = null; this.lastEventAt = now; this.lastSent[p.key] = now;
     const ev = p.ev;
     if (this.liveReady) {
-      const text = eventText(ev, { pois: this.eng.pois || [] });
+      const text = eventText(ev, { pois: this.eng.pois || [], driverName: customDriverName() });
       if (text) this.live.sendEvent(text);
     } else if (ev.type === 'red_light_ahead' && ev.noticed === false) {
       // She has not seen the light: no line from her (the HUD toast tells the instructor to warn her).

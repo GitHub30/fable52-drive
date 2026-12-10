@@ -1,7 +1,8 @@
 // Gemini Live (BidiGenerateContent) over a raw WebSocket — no SDK.
 // Wire protocol verified with tools/web/live-probe.mjs:
 //   → {setup:{model, generationConfig:{responseModalities:['AUDIO'], speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName}}, languageCode}},
-//             systemInstruction:{parts:[{text}]}, tools:[{functionDeclarations}], inputAudioTranscription:{}, outputAudioTranscription:{},
+//             systemInstruction:{parts:[{text}]}, tools:[{functionDeclarations}], inputAudioTranscription:{languageCodes:[micLang]},
+//             outputAudioTranscription:{},
 //             realtimeInputConfig:{automaticActivityDetection}, sessionResumption:{handle?}, contextWindowCompression:{slidingWindow:{}}}}
 //   ← {setupComplete:{}}                       (all server frames arrive as BINARY frames containing UTF-8 JSON)
 //   → {realtimeInput:{audio:{data:<b64 pcm16 16k>, mimeType:'audio/pcm;rate=16000'}}} | {realtimeInput:{text}} | {realtimeInput:{audioStreamEnd:true}}
@@ -168,7 +169,7 @@ export class LiveSession {
   setState(s, info) { this.state = s; this.o.onState?.(s, info || {}); }
 
   buildSetup() {
-    const { lang, systemInstruction, functionDeclarations } = this.o;
+    const { lang, micLang, systemInstruction, functionDeclarations } = this.o;
     const setup = {
       model: this.model,
       generationConfig: {
@@ -177,7 +178,9 @@ export class LiveSession {
       },
       systemInstruction: { parts: [{ text: systemInstruction }] },
       tools: [{ functionDeclarations }],
-      inputAudioTranscription: {},
+      // The player's speech language (Settings → Microphone language). gemini-4-live takes `languageCodes` (the
+      // singular `languageCode` is rejected with 1007); the minimal fallback setup leaves it to auto-detection.
+      inputAudioTranscription: !this.minimal && micLang ? { languageCodes: [micLang] } : {},
       outputAudioTranscription: {},
     };
     if (!this.minimal) {
@@ -378,7 +381,7 @@ export class LiveSession {
     this.openSocket(); // drops the old socket and any pending backoff timer first
   }
 
-  /** Change language / prompt: needs a fresh session (voice languageCode and system prompt are fixed at setup). */
+  /** Change language / prompt / mic language: needs a fresh session (all of them are fixed at setup). */
   restart(patch) {
     Object.assign(this.o, patch); this.handle = null;
     if (this.suspended) return; // picked up by resume()

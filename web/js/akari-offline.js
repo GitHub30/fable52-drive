@@ -1,10 +1,11 @@
 // Offline Akari: canned reaction lines (5 languages) shown as subtitles and spoken with the Web Speech API
 // when available, plus a tiny keyword parser so typed instructions work without the network.
-import { getLang, SPEECH_LANG } from './i18n.js';
+// `{name}` in a line is the driver's name (custom or default, see i18n.js driverName).
+import { getLang, SPEECH_LANG, driverName } from './i18n.js';
 
 const L = {
   ja: {
-    hello: ['よっしゃ、今日もよろしくな先生！…手ぇ震えてるけど。', '先生、うち準備できたで！たぶん！'],
+    hello: ['よっしゃ、今日もよろしくな先生！…手ぇ震えてるけど。', '先生、うち準備できたで！たぶん！', '{name}、本日も安全運転でいきます！…言うてみたかっただけやで。'],
     start: ['ほな、行くで〜！', 'よっしゃ、発進！…ゆっくりな、ゆっくり。'],
     stop: ['はい、止まるで〜。', 'ストップ、ストップ…っと。'],
     emergency_stop: ['うわっ！急ブレーキ！！', 'ひぃっ！止まった止まった！'],
@@ -38,7 +39,7 @@ const L = {
     free: ['フリードライブやな。気ままに行こか〜。'],
   },
   en: {
-    hello: ['Right, sensei — let’s do this! …My hands are shaking though.', 'I’m ready! Probably! Honma!'],
+    hello: ['Right, sensei — let’s do this! …My hands are shaking though.', 'I’m ready! Probably! Honma!', '{name} at the wheel — safe driving today! …I just wanted to say that.'],
     start: ['Hona, here we go!', 'OK, moving off… slowly, slowly.'],
     stop: ['Okay, stopping!', 'Stop, stop… there.'],
     emergency_stop: ['Whoa! Emergency brake!!', 'Eek! Stopped, we’ve stopped!'],
@@ -72,7 +73,7 @@ const L = {
     free: ['Free drive, huh? Let’s just cruise~'],
   },
   zh: {
-    hello: ['好嘞，老师今天也拜托啦！……虽然我手在抖。', '老师，我准备好了！大概吧！'],
+    hello: ['好嘞，老师今天也拜托啦！……虽然我手在抖。', '老师，我准备好了！大概吧！', '{name}今天也要安全驾驶！……就是想说说看而已啦。'],
     start: ['那就出发咯～！', '好，起步！……慢慢来，慢慢来。'],
     stop: ['好，停车～', '停、停……好了。'],
     emergency_stop: ['哇！急刹车！！', '呀！停住了停住了！'],
@@ -106,7 +107,7 @@ const L = {
     free: ['自由驾驶呀，那就随便逛逛～'],
   },
   ko: {
-    hello: ['좋았어, 쌤 오늘도 잘 부탁한데이! …손은 떨리지만.', '쌤, 내 준비됐다! 아마도!'],
+    hello: ['좋았어, 쌤 오늘도 잘 부탁한데이! …손은 떨리지만.', '쌤, 내 준비됐다! 아마도!', '{name}, 오늘도 안전 운전 하겠습니다! …한번 말해 보고 싶었데이.'],
     start: ['자, 간데이~!', '좋아, 출발! …천천히, 천천히.'],
     stop: ['네, 멈춘데이~', '스톱, 스톱… 됐다.'],
     emergency_stop: ['으악! 급브레이크!!', '히익! 멈췄다 멈췄어!'],
@@ -140,7 +141,7 @@ const L = {
     free: ['자유 주행이네. 마음 가는 대로 가자~'],
   },
   vi: {
-    hello: ['Rồi, hôm nay cũng nhờ thầy nha! …Dù tay em đang run.', 'Thầy ơi, em sẵn sàng rồi! Chắc vậy!'],
+    hello: ['Rồi, hôm nay cũng nhờ thầy nha! …Dù tay em đang run.', 'Thầy ơi, em sẵn sàng rồi! Chắc vậy!', '{name} cầm lái đây — hôm nay lái an toàn nha! …Em chỉ muốn nói thử thôi.'],
     start: ['Hona, đi thôi~!', 'Rồi, xuất phát! …Từ từ, từ từ thôi.'],
     stop: ['Dạ, dừng nè~', 'Dừng, dừng… xong.'],
     emergency_stop: ['Á! Phanh gấp!!', 'Ối! Dừng rồi, dừng rồi!'],
@@ -183,7 +184,7 @@ export function offlineLine(key, lang = getLang()) {
   let i = Math.floor(Math.random() * arr.length);
   if (arr.length > 1 && last[key] === i) i = (i + 1) % arr.length;
   last[key] = i;
-  return arr[i];
+  return arr[i].replaceAll('{name}', driverName());
 }
 
 // ── Web Speech API voice ───────────────────────────────────────────────────────

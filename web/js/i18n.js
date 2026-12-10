@@ -1,5 +1,5 @@
 // Tiny i18n runtime. Locale dictionaries live in ./locales/<lang>.js and are loaded on demand.
-import { K, store } from './config.js';
+import { K, store, MIC_LANGS } from './config.js';
 
 export const LOCALES = ['ja', 'en', 'zh', 'ko', 'vi'];
 export const HTML_LANG = { ja: 'ja', en: 'en', zh: 'zh-Hans', ko: 'ko', vi: 'vi' };
@@ -24,11 +24,23 @@ export async function loadLocale(l) {
   return dicts[l];
 }
 
-/** Translate. Falls back to English, then Japanese, then the key itself. `{name}` placeholders. */
+/** Translate. Falls back to English, then Japanese, then the key itself. `{var}` placeholders; a `{name}` that the
+ *  caller does not pass is the driver's name (see driverName). */
 export function t(key, vars) {
   let s = dicts[lang]?.[key] ?? dicts.en?.[key] ?? dicts.ja?.[key] ?? key;
   if (vars) for (const k in vars) s = s.replaceAll(`{${k}}`, vars[k]);
+  if (s.includes('{name}')) s = s.replaceAll('{name}', driverName());
   return s;
+}
+
+/** The driver's display name: the player's own (Settings; stored already sanitised) or the localized default. */
+export const customDriverName = () => (store.get(K.driverName, '') || '').trim();
+export const driverName = () => customDriverName() || t('akari');
+
+/** BCP-47 code the player's speech is transcribed in: the Settings choice, else the UI language. */
+export function micLang() {
+  const v = store.get(K.micLang, '');
+  return MIC_LANGS.includes(v) ? v : SPEECH_LANG[lang] || 'en-US';
 }
 
 /** Pick the best string from a `{ja,en,zh,ko,vi}` name object (streets, POIs). */

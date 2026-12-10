@@ -1,7 +1,8 @@
 // Game shell: loaded only after the player presses Start. Imports the engine lazily, wires the HUD,
 // controls, voice (Akari), settings and screen handling (fullscreen / landscape / wake lock).
-import { K, store, ROOT } from './config.js';
-import { t, getLang, applyI18n, onLangChange, pickName } from './i18n.js';
+import { K, store, ROOT, MIC_LANGS, DRIVER_NAME_MAX } from './config.js';
+import { t, getLang, applyI18n, onLangChange, pickName, customDriverName } from './i18n.js';
+import { cleanName } from './persona.js';
 import { GAME_HTML, Hud } from './hud.js';
 import { Akari } from './akari.js';
 import * as auth from './auth.js';
@@ -352,6 +353,10 @@ function run(g, on) {
     $('voice-on').checked = akari.voiceEnabled;
     $('api-key').value = store.get(K.apiKey, '');
     $('key-help').textContent = t('set_key_help');
+    const ml = store.get(K.micLang, '');
+    $('mic-lang').value = MIC_LANGS.includes(ml) ? ml : '';
+    $('driver-name').value = customDriverName(); $('driver-name').placeholder = t('akari');
+    $('name-help').textContent = t('set_name_help');
     const dest = g.state?.dest?.id, p = eng.pois?.find((x) => x.id === dest);
     $('s-dest-name').textContent = dest ? pickName(p?.name) || dest : t('hud_free');
     $('attr').textContent = eng.mapInfo?.attribution || '';
@@ -370,6 +375,21 @@ function run(g, on) {
     if (el.name === 'theme') g.boot.setTheme(el.value);
     else if (el.name === 'quality') { store.set(K.quality, el.value); eng.setQuality(el.value); g.syncQuality(); }
     else if (el.id === 'voice-on') { el.checked ? akari.enableVoice() : akari.disableVoice(); if (!el.checked && !coarse()) toggleSay(true, false); }
+    else if (el.id === 'mic-lang') {
+      const v = MIC_LANGS.includes(el.value) ? el.value : '';
+      if (v !== store.get(K.micLang, '')) { store.set(K.micLang, v || null); akari.refreshSession(); } // transcription language is fixed at setup
+    }
+  });
+  // Driver name: sanitised like the names that go into the prompt; empty = the default (あかり / Akari / 明里…).
+  $('name-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = cleanName($('driver-name').value, DRIVER_NAME_MAX), changed = v !== customDriverName();
+    store.set(K.driverName, v || null);
+    $('driver-name').value = v; $('name-help').textContent = t('saved');
+    if (!changed) return;
+    applyI18n(game); hud.relabel(); akari.renderStatus(); // labels / placeholders that contain {name}
+    $('name-help').textContent = t('saved');
+    akari.refreshSession(); // her name is in the system prompt
   });
   $('key-form').addEventListener('submit', (e) => {
     e.preventDefault();
@@ -446,7 +466,7 @@ function progressDone() { $('loading').hidden = true; }
 function trapFocus(box) {
   box.addEventListener('keydown', (e) => {
     if (e.key !== 'Tab') return;
-    const f = [...box.querySelectorAll('button,input,[tabindex="0"],a[href]')].filter((el) => !el.disabled && el.offsetParent !== null && !el.closest('[hidden]'));
+    const f = [...box.querySelectorAll('button,input,select,[tabindex="0"],a[href]')].filter((el) => !el.disabled && el.offsetParent !== null && !el.closest('[hidden]'));
     if (!f.length) return;
     const first = f[0], last = f[f.length - 1];
     if (e.shiftKey && d.activeElement === first) { last.focus(); e.preventDefault(); }
