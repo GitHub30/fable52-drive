@@ -24,6 +24,8 @@ jobs:
           cp engine-rs/target/wasm32-unknown-unknown/release/umeda_sim.wasm web/engine/sim.wasm
       - name: Stamp the service-worker cache version with the commit (fresh precache on every deploy)
         run: sed -i "s/^const VERSION = '[^']*';/const VERSION = '${GITHUB_SHA::12}';/" web/sw.js && grep -q "^const VERSION = '${GITHUB_SHA::12}';" web/sw.js
+      - name: Version every relative JS/CSS reference (no mixing of modules from two deploys)
+        run: node tools/web/stamp-version.mjs "${GITHUB_SHA::12}" web
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web

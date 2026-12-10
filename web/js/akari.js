@@ -49,7 +49,7 @@ export class Akari {
     if (!navigator.onLine || !('WebSocket' in window)) { this.liveState = 'error'; this.fail('offline'); return; }
     this.liveState = 'connecting'; this.renderStatus();
     let LiveSession;
-    try { ({ LiveSession } = await import('./live.js')); } catch { this.liveState = 'error'; this.fail('failed'); return; }
+    try { ({ LiveSession } = await import('./live.js')); } catch (err) { console.error('[voice] live.js failed to load', err); this.liveState = 'error'; this.fail('failed'); return; }
     if (this.disposed || !this.voiceEnabled || this.live) return;
     stopSpeaking();
     const live = this.live = new LiveSession({

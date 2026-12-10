@@ -215,6 +215,7 @@ export class LiveSession {
 
   /** Give up: surface the error (the UI falls back to the offline lines) and stop every timer. */
   giveUp(reason, code, message) {
+    console.warn('[live] giving up', { reason, code, message, model: this.model, via: this.o.apiKey ? 'direct' : 'proxy' });
     this.dropSocket(); this.pendingResponses.length = 0; this.flushPlayback();
     this.modelIdx = 0; this.minimal = false; this.retries = 0; this.setupTries = 0;
     this.setState('error', { reason, code, message });
