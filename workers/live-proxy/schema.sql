@@ -1,0 +1,12 @@
+CREATE TABLE IF NOT EXISTS scores (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  mission TEXT NOT NULL,
+  name TEXT NOT NULL,
+  score INTEGER NOT NULL,
+  time_ms INTEGER NOT NULL,
+  stars INTEGER NOT NULL,
+  at INTEGER NOT NULL,
+  ip TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS scores_rank ON scores (mission, score DESC, time_ms ASC);
+CREATE INDEX IF NOT EXISTS scores_ip ON scores (ip, at);

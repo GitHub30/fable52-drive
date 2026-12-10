@@ -67,6 +67,8 @@ npx wrangler deploy workers/live-proxy/worker.js --name kd-live-proxy --compatib
 npx wrangler secret put GEMINI_API_KEY --name kd-live-proxy
 ```
 
+同じ Worker の `/scores` がミッションのランキング API です(Cloudflare D1 `kd-scores`、スキーマは `workers/live-proxy/schema.sql`、Worker に `DB` としてバインド)。ゲームの配信元以外からは拒否し、IP ごとに 10 分 20 件までに制限しています。
+
 ## データと精度について
 
 - 建物: PLATEAU 大阪市 2025 年度の実測フットプリントと高さ(LOD2 屋根形状 約1,200棟、LOD1 約3,100棟、概ね ±1–2 m)。PLATEAU に無い新築は OSM から補完。
