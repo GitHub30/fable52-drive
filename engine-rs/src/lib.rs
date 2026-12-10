@@ -119,6 +119,12 @@ pub extern "C" fn npc_count() -> u32 {
     (w().npc_out.len() / NPC_STRIDE) as u32
 }
 
+/// Number of NPC vehicle kinds (length of the npc_type_counts array).
+#[no_mangle]
+pub extern "C" fn npc_type_count() -> u32 {
+    NPC_TYPES as u32
+}
+
 #[no_mangle]
 pub extern "C" fn npc_type_counts_ptr() -> *const u32 {
     w().npc_type_counts.as_ptr()

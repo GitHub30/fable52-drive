@@ -1,0 +1,274 @@
+{
+ "materials": [
+  {
+   "name": "paint",
+   "kind": "paint",
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "texture": null,
+   "roughness": 0.3,
+   "metallic": 0.0,
+   "emissive": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "trim",
+   "kind": "opaque",
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "texture": null,
+   "roughness": 0.8,
+   "metallic": 0.0,
+   "emissive": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "gloss",
+   "kind": "opaque",
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "texture": null,
+   "roughness": 0.35,
+   "metallic": 0.0,
+   "emissive": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "metal",
+   "kind": "opaque",
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "texture": null,
+   "roughness": 0.22,
+   "metallic": 1.0,
+   "emissive": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "glass",
+   "kind": "glass",
+   "color": [
+    0.02,
+    0.026,
+    0.03,
+    0.78
+   ],
+   "texture": null,
+   "roughness": 0.05,
+   "metallic": 0.0,
+   "emissive": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "glass_dark",
+   "kind": "opaque",
+   "color": [
+    0.02,
+    0.028,
+    0.04,
+    1.0
+   ],
+   "texture": null,
+   "roughness": 0.08,
+   "metallic": 0.6,
+   "emissive": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "cabin",
+   "kind": "opaque",
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "texture": null,
+   "roughness": 0.9,
+   "metallic": 0.0,
+   "emissive": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "headlight",
+   "kind": "emissive",
+   "color": [
+    0.95,
+    0.95,
+    0.9,
+    1.0
+   ],
+   "texture": null,
+   "roughness": 0.2,
+   "metallic": 0.0,
+   "emissive": [
+    1.0,
+    1.0,
+    0.9
+   ]
+  },
+  {
+   "name": "indicator",
+   "kind": "emissive",
+   "color": [
+    0.9,
+    0.42,
+    0.03,
+    1.0
+   ],
+   "texture": null,
+   "roughness": 0.3,
+   "metallic": 0.0,
+   "emissive": [
+    0.5,
+    0.2,
+    0.0
+   ]
+  },
+  {
+   "name": "taillight",
+   "kind": "emissive",
+   "color": [
+    0.55,
+    0.02,
+    0.02,
+    1.0
+   ],
+   "texture": null,
+   "roughness": 0.3,
+   "metallic": 0.0,
+   "emissive": [
+    0.6,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "reverse",
+   "kind": "opaque",
+   "color": [
+    0.8,
+    0.8,
+    0.8,
+    1.0
+   ],
+   "texture": null,
+   "roughness": 0.1,
+   "metallic": 0.0,
+   "emissive": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "taxi_lamp",
+   "kind": "emissive",
+   "color": [
+    0.95,
+    0.8,
+    0.35,
+    1.0
+   ],
+   "texture": null,
+   "roughness": 0.4,
+   "metallic": 0.0,
+   "emissive": [
+    1.0,
+    0.75,
+    0.25
+   ]
+  },
+  {
+   "name": "beacon",
+   "kind": "emissive",
+   "color": [
+    0.8,
+    0.03,
+    0.02,
+    1.0
+   ],
+   "texture": null,
+   "roughness": 0.2,
+   "metallic": 0.0,
+   "emissive": [
+    1.0,
+    0.05,
+    0.02
+   ]
+  },
+  {
+   "name": "decal",
+   "kind": "cutout",
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "texture": "npc_livery",
+   "roughness": 0.5,
+   "metallic": 0.0,
+   "emissive": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ ],
+ "anchors": {},
+ "dims": {
+  "length": 5.628,
+  "width_body": 2.065,
+  "width_mirrors": 2.537,
+  "height": 2.642,
+  "front": 2.814,
+  "rear": -2.814,
+  "axles": [
+   -1.127,
+   1.773
+  ],
+  "wheel_radius": 0.392,
+  "origin": "ground, centre of length and width",
+  "source": "github30/gpt62-astra-vs-fable52: ST162/ST162-game.glb",
+  "licence": "ST 162 model and adapted markings atlas: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Reference photographs on Wikimedia Commons by 屋根裏の提督 (大阪市消防局のスモールタンク車（ST）.jpg, 大阪市消防局スモールタンク車.jpg). Converted for this game: decimated, colours baked to vertices, HINO / BRIDGESTONE lettering and the registration plate removed from the markings atlas.",
+  "lod": "near"
+ }
+}

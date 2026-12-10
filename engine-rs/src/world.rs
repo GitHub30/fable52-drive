@@ -2,6 +2,26 @@ use core::f32::consts::PI;
 
 pub const MAX_NPC: usize = 96;
 pub const NPC_STRIDE: usize = 24;
+/// NPC vehicle kinds (index = mesh kind in the engine, instances are written grouped by kind):
+/// 0 hybrid sedan, 1 kei wagon, 2 taxi (hybrid + roof lamp), 3 city bus, 4 minivan, 5 small EV bus,
+/// 6 medium truck, 7 large truck.
+pub const NPC_TYPES: usize = 11;
+pub const NPC_HYBRID: u32 = 0;
+pub const NPC_KEI: u32 = 1;
+pub const NPC_TAXI: u32 = 2;
+pub const NPC_BUS: u32 = 3;
+pub const NPC_MINIVAN: u32 = 4;
+pub const NPC_EVBUS: u32 = 5;
+pub const NPC_TRUCK_M: u32 = 6;
+pub const NPC_TRUCK_L: u32 = 7;
+// rare emergency vehicles (untinted: white tint; at most NPC_MAX_POLICE / NPC_MAX_FIRE alive)
+pub const NPC_POLICE: u32 = 8;
+pub const NPC_FIRETRUCK: u32 = 9;
+pub const NPC_ST162: u32 = 10;
+pub const NPC_MAX_POLICE: usize = 2;
+pub const NPC_MAX_FIRE: usize = 1;
+/// Instance tint alpha for NPCs: the shader then tints only `paint` materials (1.0 = tint everything).
+pub const NPC_TINT_ALPHA: f32 = 1.25;
 pub const STATE_LEN: usize = 40;
 const WHEELBASE: f32 = 2.55;
 const MAX_STEER: f32 = 0.60;
@@ -209,7 +229,7 @@ pub struct World {
     pub events: Vec<f32>,
     pub events_out: Vec<f32>,
     pub npc_out: Vec<f32>,
-    pub npc_type_counts: [u32; 4],
+    pub npc_type_counts: [u32; NPC_TYPES],
 }
 
 fn rd_u32(d: &[u8], o: usize) -> u32 {
@@ -327,7 +347,7 @@ impl World {
             events: vec![],
             events_out: vec![],
             npc_out: vec![],
-            npc_type_counts: [0; 4],
+            npc_type_counts: [0; NPC_TYPES],
         }
     }
 
@@ -1403,7 +1423,7 @@ impl World {
             let (pp, ..) = self.walk(&self.plan, &self.offs, 0, self.in_turn, self.s, d);
             let off = ((pp.x - n.p.x).powi(2) + (pp.z - n.p.z).powi(2)).sqrt();
             let half = Self::veh_len(n.typ) * 0.5;
-            if off < 1.9 + if n.typ == 3 { 0.4 } else { 0.0 } {
+            if off < 1.0 + Self::veh_half_w(n.typ) {
                 let along = (n.p.tx * fwd.0 + n.p.tz * fwd.1).max(0.0) * n.v;
                 let gap = d - half - 2.2 - 3.0;
                 lead_cap = lead_cap.min((2.0 * 2.4 * gap.max(0.0)).sqrt() + along * 0.9);
@@ -1613,9 +1633,9 @@ impl World {
             if rx * rx + rz * rz > 14.0 * 14.0 {
                 continue;
             }
-            let hl = Self::veh_len(n.typ) * 0.5 - 0.9;
-            let cnt = if n.typ == 3 { 5 } else { 3 };
-            let r_n = if n.typ == 3 { 1.2 } else { 0.9 };
+            let r_n = Self::veh_half_w(n.typ);
+            let hl = Self::veh_len(n.typ) * 0.5 - r_n;
+            let cnt = ((2.0 * hl / 1.9).ceil() as usize + 1).max(3);
             let mut mind = 1e9f32;
             for a in 0..cnt {
                 let t = -hl + 2.0 * hl * a as f32 / (cnt - 1) as f32;
@@ -1756,8 +1776,20 @@ impl World {
     }
 
     // ---------------------------------------------------------------- NPC traffic
-    fn veh_len(t: u32) -> f32 {
-        [4.0, 3.4, 4.7, 10.5][t.min(3) as usize]
+    /// Bumper-to-bumper length of each NPC kind (matches the npc_<kind>.umsh models; the sim position is
+    /// the centre of this length).
+    pub fn veh_len(t: u32) -> f32 {
+        [4.61, 3.41, 4.61, 11.06, 5.0, 7.41, 8.2, 11.95, 4.91, 6.01, 5.63][(t as usize).min(NPC_TYPES - 1)]
+    }
+
+    /// Half of the body width (without mirrors), used as the collision radius.
+    pub fn veh_half_w(t: u32) -> f32 {
+        [0.9, 0.74, 0.9, 1.25, 0.93, 1.13, 1.12, 1.25, 0.9, 0.96, 1.03][(t as usize).min(NPC_TYPES - 1)]
+    }
+
+    /// Buses and trucks: slower, keep to the bigger roads.
+    pub fn veh_big(t: u32) -> bool {
+        matches!(t, NPC_BUS | NPC_EVBUS | NPC_TRUCK_M | NPC_TRUCK_L | NPC_FIRETRUCK | NPC_ST162)
     }
 
     fn step_npcs(&mut self, dt: f32) {
@@ -1790,14 +1822,30 @@ impl World {
                 }
                 let klass = ed.klass;
                 let r = self.rng.f();
-                let typ = if klass <= 1 && r < 0.07 {
-                    3
-                } else if r < 0.25 {
-                    2
-                } else if r < 0.42 {
-                    1
+                // Umeda mix: many taxis, kei cars and minivans; buses and trucks on the main roads only
+                let big = match klass {
+                    0 | 1 => [(0.05, NPC_BUS), (0.08, NPC_EVBUS), (0.13, NPC_TRUCK_M), (0.17, NPC_TRUCK_L)],
+                    2 => [(0.0, NPC_BUS), (0.02, NPC_EVBUS), (0.05, NPC_TRUCK_M), (0.05, NPC_TRUCK_L)],
+                    _ => [(0.0, NPC_BUS), (0.0, NPC_EVBUS), (0.02, NPC_TRUCK_M), (0.02, NPC_TRUCK_L)],
+                };
+                let r2 = self.rng.f();
+                let n_police = self.npcs.iter().filter(|n| n.typ == NPC_POLICE).count();
+                let n_fire = self.npcs.iter().filter(|n| matches!(n.typ, NPC_FIRETRUCK | NPC_ST162)).count();
+                let r3 = self.rng.f();
+                let typ = if klass <= 2 && n_fire < NPC_MAX_FIRE && r3 < 0.012 {
+                    if r3 < 0.006 { NPC_FIRETRUCK } else { NPC_ST162 }
+                } else if klass <= 2 && n_police < NPC_MAX_POLICE && r3 > 0.97 {
+                    NPC_POLICE
+                } else if let Some(&(_, t)) = big.iter().find(|(p, _)| r < *p) {
+                    t
+                } else if r2 < 0.24 {
+                    NPC_TAXI
+                } else if r2 < 0.42 {
+                    NPC_KEI
+                } else if r2 < 0.6 {
+                    NPC_MINIVAN
                 } else {
-                    0
+                    NPC_HYBRID
                 };
                 const PAL: [[f32; 3]; 10] = [
                     [0.85, 0.85, 0.86],
@@ -1811,10 +1859,15 @@ impl World {
                     [0.32, 0.2, 0.12],
                     [0.2, 0.42, 0.62],
                 ];
+                // paint tints (the models' paint is near white; the engine multiplies only `paint` by this)
+                let pick = |rng: &mut Rng, c: &[[f32; 3]]| c[(rng.next() as usize) % c.len()];
                 let color = match typ {
-                    2 => [[0.02, 0.02, 0.025], [0.9, 0.62, 0.05], [0.05, 0.25, 0.12]][(self.rng.next() % 3) as usize],
-                    3 => [[0.85, 0.87, 0.8], [0.1, 0.4, 0.3]][(self.rng.next() % 2) as usize],
-                    1 => [[0.9, 0.9, 0.9], [0.7, 0.72, 0.74], [0.2, 0.3, 0.5]][(self.rng.next() % 3) as usize],
+                    NPC_TAXI => pick(&mut self.rng, &[[0.02, 0.02, 0.025], [0.02, 0.02, 0.025], [0.9, 0.62, 0.05], [0.05, 0.25, 0.12], [0.03, 0.05, 0.14], [0.85, 0.85, 0.86]]),
+                    NPC_KEI => pick(&mut self.rng, &[[0.9, 0.9, 0.9], [0.7, 0.72, 0.74], [0.2, 0.3, 0.5], [0.85, 0.78, 0.6], [0.55, 0.7, 0.62], [0.75, 0.45, 0.5], [0.04, 0.04, 0.045]]),
+                    NPC_MINIVAN => pick(&mut self.rng, &[[0.88, 0.88, 0.87], [0.88, 0.88, 0.87], [0.04, 0.04, 0.045], [0.04, 0.04, 0.045], [0.6, 0.61, 0.63], [0.3, 0.31, 0.33], [0.05, 0.08, 0.22]]),
+                    NPC_BUS => pick(&mut self.rng, &[[1.0, 1.0, 1.0], [0.88, 0.95, 0.88], [0.86, 0.92, 1.0]]),
+                    NPC_EVBUS | NPC_POLICE | NPC_FIRETRUCK | NPC_ST162 => [1.0, 1.0, 1.0],
+                    NPC_TRUCK_M | NPC_TRUCK_L => pick(&mut self.rng, &[[1.0, 1.0, 1.0], [1.0, 1.0, 1.0], [0.75, 0.77, 0.8], [0.45, 0.62, 0.85], [0.2, 0.42, 0.3], [0.7, 0.1, 0.08]]),
                     _ => PAL[(self.rng.next() % 10) as usize],
                 };
                 let mut n = Npc {
@@ -1846,7 +1899,7 @@ impl World {
             let mut n = self.npcs[i].clone();
             let ed = &self.edges[n.de.e as usize];
             let mut target = (ed.maxspeed * n.factor).min(if ed.klass >= 3 { 6.5 } else { 13.5 });
-            if n.typ == 3 {
+            if Self::veh_big(n.typ) {
                 target = target.min(10.0);
             }
             let l = ed.len;
@@ -1949,7 +2002,7 @@ impl World {
     fn npc_pick_next(&mut self, n: &mut Npc) {
         let c = self.candidates(n.de);
         let mut pool: Vec<(DE, f32)> = c.into_iter().filter(|(_, a)| a.abs() < 3.0).collect();
-        if n.typ == 3 {
+        if Self::veh_big(n.typ) {
             let big: Vec<(DE, f32)> = pool.iter().copied().filter(|(d, _)| self.edges[d.e as usize].klass <= 2).collect();
             if !big.is_empty() {
                 pool = big;
@@ -2045,8 +2098,8 @@ impl World {
         s[34] = self.time;
 
         self.npc_out.clear();
-        self.npc_type_counts = [0; 4];
-        for t in 0..4u32 {
+        self.npc_type_counts = [0; NPC_TYPES];
+        for t in 0..NPC_TYPES as u32 {
             for n in &self.npcs {
                 if n.typ != t {
                     continue;
@@ -2069,7 +2122,7 @@ impl World {
                     _ => 0.0,
                 };
                 self.npc_out.extend_from_slice(&[
-                    tz, 0.0, -tx, 0.0, 0.0, 1.0, 0.0, 0.0, tx, 0.0, tz, 0.0, n.p.x, 0.0, n.p.z, 1.0, n.color[0], n.color[1], n.color[2], 1.0,
+                    tz, 0.0, -tx, 0.0, 0.0, 1.0, 0.0, 0.0, tx, 0.0, tz, 0.0, n.p.x, 0.0, n.p.z, 1.0, n.color[0], n.color[1], n.color[2], NPC_TINT_ALPHA,
                     if n.braking { 1.0 } else { 0.0 },
                     sig,
                     n.v,

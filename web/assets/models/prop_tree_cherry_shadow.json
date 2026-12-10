@@ -1,0 +1,28 @@
+{
+ "materials": [
+  {
+   "name": "shadow",
+   "kind": "opaque",
+   "color": [
+    0.2,
+    0.25,
+    0.15,
+    1.0
+   ],
+   "texture": null,
+   "roughness": 1.0,
+   "metallic": 0.0,
+   "emissive": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ ],
+ "anchors": {},
+ "dims": {
+  "height": 6.25,
+  "canopy_radius": 3.995,
+  "source": "github30/fable52-ds: tools/models/sources/tree_cherry.glb"
+ }
+}

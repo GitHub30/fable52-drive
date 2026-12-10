@@ -144,3 +144,36 @@ fn arrival_needs_driving_and_handbrake_stops_reverse() {
     w.step(f32::NAN);
     assert!(w.x.is_finite() && w.time.is_finite());
 }
+
+#[test]
+fn traffic_kinds() {
+    let mut w = World::new();
+    assert!(w.load_roads(&grid(6, 150.0, true)));
+    w.init(11, 60);
+    w.spawn(20.0, 150.0, 90f32.to_radians());
+    let mut seen = [0u32; NPC_TYPES];
+    for _ in 0..40 {
+        run(&mut w, 3.0);
+        let n = w.npc_out.len() / NPC_STRIDE;
+        assert_eq!(w.npc_type_counts.iter().sum::<u32>() as usize, n);
+        let mut last = 0.0;
+        for i in 0..n {
+            let o = &w.npc_out[i * NPC_STRIDE..(i + 1) * NPC_STRIDE];
+            assert!(o[23] >= last, "instances grouped by kind");
+            last = o[23];
+            assert_eq!(o[19], NPC_TINT_ALPHA);
+            seen[o[23] as usize] += 1;
+            if o[23] as u32 >= NPC_POLICE {
+                assert_eq!(&o[16..19], &[1.0, 1.0, 1.0], "emergency vehicles are untinted");
+            }
+        }
+        let c = &w.npc_type_counts;
+        assert!(c[NPC_POLICE as usize] as usize <= NPC_MAX_POLICE, "{c:?}");
+        assert!((c[NPC_FIRETRUCK as usize] + c[NPC_ST162 as usize]) as usize <= NPC_MAX_FIRE, "{c:?}");
+    }
+    let kinds = seen.iter().filter(|&&c| c > 0).count();
+    assert!(kinds >= 6, "traffic mix {seen:?}");
+    assert!(seen[NPC_TAXI as usize] > 0 && seen[NPC_HYBRID as usize] > 0, "{seen:?}");
+    assert!((3..8).any(|t| t != 4 && seen[t] > 0), "some buses / trucks: {seen:?}");
+    assert!(World::veh_len(NPC_TRUCK_L) > 11.0 && World::veh_len(NPC_KEI) < 3.5);
+}

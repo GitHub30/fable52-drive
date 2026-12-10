@@ -1,0 +1,273 @@
+{
+ "materials": [
+  {
+   "name": "paint",
+   "kind": "paint",
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "texture": "npc_firetruck",
+   "roughness": 0.3,
+   "metallic": 0.0,
+   "emissive": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "trim",
+   "kind": "opaque",
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "texture": "npc_firetruck",
+   "roughness": 0.8,
+   "metallic": 0.0,
+   "emissive": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "gloss",
+   "kind": "opaque",
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "texture": "npc_firetruck",
+   "roughness": 0.35,
+   "metallic": 0.0,
+   "emissive": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "metal",
+   "kind": "opaque",
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "texture": "npc_firetruck",
+   "roughness": 0.22,
+   "metallic": 1.0,
+   "emissive": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "glass",
+   "kind": "glass",
+   "color": [
+    0.02,
+    0.026,
+    0.03,
+    0.78
+   ],
+   "texture": null,
+   "roughness": 0.05,
+   "metallic": 0.0,
+   "emissive": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "glass_dark",
+   "kind": "opaque",
+   "color": [
+    0.02,
+    0.028,
+    0.04,
+    1.0
+   ],
+   "texture": null,
+   "roughness": 0.08,
+   "metallic": 0.6,
+   "emissive": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "cabin",
+   "kind": "opaque",
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "texture": null,
+   "roughness": 0.9,
+   "metallic": 0.0,
+   "emissive": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "headlight",
+   "kind": "emissive",
+   "color": [
+    0.95,
+    0.95,
+    0.9,
+    1.0
+   ],
+   "texture": null,
+   "roughness": 0.2,
+   "metallic": 0.0,
+   "emissive": [
+    1.0,
+    1.0,
+    0.9
+   ]
+  },
+  {
+   "name": "indicator",
+   "kind": "emissive",
+   "color": [
+    0.9,
+    0.42,
+    0.03,
+    1.0
+   ],
+   "texture": null,
+   "roughness": 0.3,
+   "metallic": 0.0,
+   "emissive": [
+    0.5,
+    0.2,
+    0.0
+   ]
+  },
+  {
+   "name": "taillight",
+   "kind": "emissive",
+   "color": [
+    0.55,
+    0.02,
+    0.02,
+    1.0
+   ],
+   "texture": null,
+   "roughness": 0.3,
+   "metallic": 0.0,
+   "emissive": [
+    0.6,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "reverse",
+   "kind": "opaque",
+   "color": [
+    0.8,
+    0.8,
+    0.8,
+    1.0
+   ],
+   "texture": null,
+   "roughness": 0.1,
+   "metallic": 0.0,
+   "emissive": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "taxi_lamp",
+   "kind": "emissive",
+   "color": [
+    0.95,
+    0.8,
+    0.35,
+    1.0
+   ],
+   "texture": null,
+   "roughness": 0.4,
+   "metallic": 0.0,
+   "emissive": [
+    1.0,
+    0.75,
+    0.25
+   ]
+  },
+  {
+   "name": "beacon",
+   "kind": "emissive",
+   "color": [
+    0.8,
+    0.03,
+    0.02,
+    1.0
+   ],
+   "texture": null,
+   "roughness": 0.2,
+   "metallic": 0.0,
+   "emissive": [
+    1.0,
+    0.05,
+    0.02
+   ]
+  },
+  {
+   "name": "decal",
+   "kind": "cutout",
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "texture": null,
+   "roughness": 0.5,
+   "metallic": 0.0,
+   "emissive": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ ],
+ "anchors": {},
+ "dims": {
+  "length": 6.013,
+  "width_body": 1.914,
+  "width_mirrors": 2.491,
+  "height": 3.041,
+  "front": 3.007,
+  "rear": -3.007,
+  "axles": [
+   -1.115,
+   1.705
+  ],
+  "wheel_radius": 0.385,
+  "origin": "ground, centre of length and width",
+  "source": "github30/gpt62-astra-vs-fable52: fire_truck_3d_fable52/export/game/fire_truck_osaka_st_game.glb",
+  "lod": "far"
+ }
+}

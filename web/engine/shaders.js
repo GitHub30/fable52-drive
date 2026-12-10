@@ -129,7 +129,8 @@ struct FOut { @location(0) color: vec4f };
   var ao = i.col.rgb;
 
   if (kind == 3) { if (i.tint.a > 1.5) { emissive = i.tint.rgb * (i.tint.a - 2.0); base = i.tint.rgb * 0.06 + 0.015; } }
-  else { base *= i.tint.rgb; }                          // car paint (7): material colour × per-instance colour
+  // per-instance colour: alpha 1 tints every material (trees ...); NPC cars send alpha 1.25 = tint only the paint (7)
+  else if (kind == 7 || i.tint.a < 1.1) { base *= i.tint.rgb; }
   if (kind == 6 || kind == 5) { alpha = t.a * M.color.a; if (alpha < 0.42) { discard; } }
   var glass = 0.0;
   if (kind == 2) {

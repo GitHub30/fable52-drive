@@ -15,6 +15,16 @@ const TURNS = [null, 'left', 'right', 'straight', 'u_turn'];
 const EMOTES = ['neutral', 'happy', 'scared', 'angry', 'proud'];
 const SCORE_REASONS = ['safe_driving', 'arrived', 'red_light_run', 'near_miss', 'speeding', 'collision', 'wrong_way', 'clean_turn', 'grabbed_wheel'];
 const I_CAR = 1, I_STEER = 2, I_WHEEL = 3, I_FERRIS = 7, I_NPC = 8, MAX_NPC = 96, I_PROPS = I_NPC + MAX_NPC;
+// NPC vehicle kinds in sim order (engine-rs NPC_*): models/npc_<kind>.umsh (near LOD) + npc_<kind>_far.umsh.
+// Missing files fall back to the far/near twin, then to the old low-poly LODs, then to a procedural box car.
+// police / firetruck / st162 are rare and untinted (the sim sends a white tint); their `beacon` material flashes.
+const NPC_KINDS = ['hybrid', 'kei', 'taxi', 'bus', 'minivan', 'evbus', 'truck_m', 'truck_l', 'police', 'firetruck', 'st162'];
+const NPC_LEGACY = ['car_lod', 'van_lod', 'taxi_lod', 'bus_lod', 'van_lod', 'bus_lod', 'bus_lod', 'bus_lod', 'car_lod', 'bus_lod', 'bus_lod'];
+// street trees: models/prop_tree_<species>{,_far,_shadow}.umsh (tools/blender/props/import_trees.py); procedural tree if missing
+const TREE_SPECIES = ['broad', 'cherry'];
+const TREE_CHERRY = 0.12;     // share of the untyped street trees drawn as cherry
+const TREE_NEAR = 60;         // trees closer than this to the camera use the leaf-card mesh, the rest the impostor
+const NPC_NEAR2 = 55 * 55;   // NPCs closer than this to the player car use the detailed mesh
 
 const url = (rel) => new URL(rel, import.meta.url).href;
 
@@ -87,15 +97,25 @@ async function build(canvas, opts, gpu) {
 
   // ---------------------------------------------------------------- meshes
   const meshNames = [...(mapInfo.meshes || []), 'ferris'].map((n) => ['map/' + n, n]);
-  const modelNames = ['car_body', 'car_interior', 'car_steering', 'car_wheel', 'akari', 'car_lod', 'van_lod', 'taxi_lod', 'bus_lod'].map((n) => ['models/' + n, n]);
+  const npcNames = NPC_KINDS.flatMap((k) => [`npc_${k}`, `npc_${k}_far`]);
+  const treeNames = TREE_SPECIES.flatMap((k) => [`prop_tree_${k}`, `prop_tree_${k}_far`, `prop_tree_${k}_shadow`]);
+  const modelNames = ['car_body', 'car_interior', 'car_steering', 'car_wheel', 'akari', ...npcNames, ...treeNames].map((n) => ['models/' + n, n]);
   const all = [...new Map([...meshNames, ...modelNames].map((e) => [e[1], e])).values()];
   let loaded = 0;
   const meshes = {};
-  await Promise.all(all.map(async ([path, name]) => {
+  const fetchMesh = async ([path, name]) => {
     const [buf, json] = await Promise.all([fetchBuf(`${base}${path}.umsh`, true), fetchJson(`${base}${path}.json`, true)]);
     if (buf && json) meshes[name] = { buf, json };
     progress(0.08 + 0.5 * (++loaded / all.length), 'meshes');
-  }));
+  };
+  await Promise.all(all.map(fetchMesh));
+  // old low-poly traffic models only for kinds whose new models are missing
+  const legacy = [...new Set(NPC_KINDS.flatMap((k, i) => (meshes[`npc_${k}`] || meshes[`npc_${k}_far`] ? [] : [NPC_LEGACY[i], 'car_lod', 'taxi_lod'])))];
+  if (legacy.length) {
+    const extra = legacy.map((n) => ['models/' + n, n]);
+    all.push(...extra);
+    await Promise.all(extra.map(fetchMesh));
+  }
   // upload in a stable order so material ids are deterministic
   for (const [, name] of all) {
     if (!meshes[name]) continue;
@@ -105,8 +125,12 @@ async function build(canvas, opts, gpu) {
   // procedural street furniture
   const P = buildProps();
   for (const k of Object.keys(P)) meshes[k] = R.addMesh(k, P[k].buf, P[k].json);
-  if (!meshes.car_lod) meshes.car_lod = meshes.taxi_lod || meshes.van_lod || R.addMesh('car_lod', ...fallbackCar());
-  for (const k of ['van_lod', 'taxi_lod', 'bus_lod']) if (!meshes[k]) meshes[k] = meshes.car_lod;
+  let boxCar = null;
+  const npcMesh = NPC_KINDS.map((k, i) => {
+    const old = meshes[NPC_LEGACY[i]] || meshes.car_lod || meshes.taxi_lod || meshes.van_lod;
+    const near = meshes[`npc_${k}`] || meshes[`npc_${k}_far`] || old || (boxCar ||= R.addMesh('car_lod', ...fallbackCar()));
+    return { near, far: meshes[`npc_${k}_far`] || near };
+  });
 
   progress(0.6, 'textures');
   await R.loadTextures(R.textureNames(), base, (f) => progress(0.6 + 0.36 * f, 'textures'));
@@ -131,11 +155,39 @@ async function build(canvas, opts, gpu) {
   let nProps = I_PROPS;
   const range = (list, fn) => { const first = nProps; R.ensureInstances(nProps + list.length + 8); for (const it of list) fn(nProps++, it); return { first, count: list.length }; };
   const hash = (x, z) => { const s = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return s - Math.floor(s); };
-  const trees = range(props.trees || [], (i, t) => {
-    const h = (t.h || 7) / 7, r = hash(t.x, t.z);
-    const m = m4.mul(m4.trans(t.x, 0, t.z), m4.mul(m4.rotY(r * 6.28), m4.scale(h * (0.85 + r * 0.3), h, h * (0.85 + r * 0.3))));
-    setInst(i, m, [0.8 + r * 0.35, 0.85 + hash(t.z, t.x) * 0.3, 0.75 + r * 0.2, 1]);
+  // imported tree models (a species needs its near mesh; impostor and shadow hull fall back to it)
+  const treeSp = TREE_SPECIES.map((k) => {
+    const near = meshes[`prop_tree_${k}`];
+    return near && { near, far: meshes[`prop_tree_${k}_far`] || near, shadow: meshes[`prop_tree_${k}_shadow`] || meshes[`prop_tree_${k}_far`] || near, height: near.json?.dims?.height || 7.5 };
   });
+  const treeList = props.trees || [];
+  const useTreeModels = !!treeSp[0];
+  let trees = { first: 0, count: 0 };
+  const treeGroups = [];
+  if (useTreeModels) {
+    // per species: all instances in one slot range; draw() reorders it near-first / far-last as the camera moves
+    const bySp = TREE_SPECIES.map(() => []);
+    for (const t of treeList) {
+      const r = hash(t.x, t.z);
+      const sp = treeSp[1] && t.kind !== 'ginkgo' && hash(t.z + 3.1, t.x) < TREE_CHERRY ? 1 : 0;
+      const h = sp === 1 ? Math.min(t.h || 7, 8.5) : (t.h || 7);
+      const k = h / treeSp[sp].height, w = k * (0.85 + r * 0.3);
+      const m = m4.mul(m4.trans(t.x, 0, t.z), m4.mul(m4.rotY(r * 6.28), m4.scale(w, k, w)));
+      const g = hash(t.z, t.x);
+      bySp[sp].push({ x: t.x, z: t.z, m, tint: [0.86 + r * 0.22, 0.88 + g * 0.2, 0.84 + r * 0.16, 1] });
+    }
+    bySp.forEach((list, sp) => {
+      if (!list.length) return;
+      const g = range(list, (i, t) => setInst(i, t.m, t.tint));
+      treeGroups.push({ ...g, list, sp });
+    });
+  } else {
+    trees = range(treeList, (i, t) => {
+      const h = (t.h || 7) / 7, r = hash(t.x, t.z);
+      const m = m4.mul(m4.trans(t.x, 0, t.z), m4.mul(m4.rotY(r * 6.28), m4.scale(h * (0.85 + r * 0.3), h, h * (0.85 + r * 0.3))));
+      setInst(i, m, [0.8 + r * 0.35, 0.85 + hash(t.z, t.x) * 0.3, 0.75 + r * 0.2, 1]);
+    });
+  }
   const lamps = range(props.lamps || [], (i, t) => setInst(i, m4.trans(t.x, 0, t.z)));
   const sigList = (props.signals || []).filter((s) => Number.isFinite(s.x) && Number.isFinite(s.z));
   const sigMats = [];
@@ -159,12 +211,41 @@ async function build(canvas, opts, gpu) {
   for (const n of mapInfo.meshes || []) add(meshes[n], { world: true, shadow: n === 'ground' ? 0 : 2, maxDist: n === 'ground' ? 1400 : 0 });
   add(meshes.backdrop, { world: true, shadow: 0 });
   const obFerris = add(meshes.ferris, { first: I_FERRIS, shadow: 2 });
-  add(P && meshes.tree, { ...trees, shadow: 2 });
+  if (!useTreeModels) add(P && meshes.tree, { ...trees, shadow: 2 });
+  for (const g of treeGroups) {
+    const m = treeSp[g.sp];
+    // leaf cards are not alpha-tested in the shadow pass, so shadows come from the hidden convex-hull mesh
+    g.near = add(m.near, { first: g.first, count: 0, shadow: 0 });
+    g.far = add(m.far, { first: g.first, count: g.count, shadow: 0 });
+    g.shadow = add(m.shadow, { first: g.first, count: g.count, shadow: 2, hidden: true });
+  }
+  let treeAt = null;
+  const partitionTrees = (cx, cz) => {
+    if (treeAt && (treeAt[0] - cx) ** 2 + (treeAt[1] - cz) ** 2 < 64) return;
+    treeAt = [cx, cz];
+    const a = inst(), n2 = TREE_NEAR * TREE_NEAR;
+    for (const g of treeGroups) {
+      let lo = g.first, hi = g.first + g.count;
+      for (const t of g.list) {
+        const i = (t.x - cx) ** 2 + (t.z - cz) ** 2 < n2 ? lo++ : --hi;
+        a.set(t.m, i * INST_FLOATS); a.set(t.tint, i * INST_FLOATS + 16);
+      }
+      g.near.count = lo - g.first;
+      g.far.first = lo; g.far.count = g.first + g.count - lo;
+      R.uploadInstances(g.first, g.count);
+    }
+  };
   add(meshes.lamp, { ...lamps, shadow: 0 });
   add(meshes.signal, { ...signals, shadow: 2 });
   add(meshes.lens, { ...lenses, shadow: 0 });
-  const npcObs = ['car_lod', 'van_lod', 'taxi_lod', 'bus_lod'].map((n) => add(meshes[n], { first: I_NPC, count: 0, shadow: 2 }));
-  const obBody = add(body || meshes.car_lod, { first: I_CAR, shadow: 3 });
+  // per kind: near-LOD instances, far-LOD instances, and every instance once more (far mesh, hidden) for shadows
+  const npcObs = npcMesh.map((m) => ({
+    near: add(m.near, { first: I_NPC, count: 0, shadow: 0 }),
+    far: add(m.far, { first: I_NPC, count: 0, shadow: 0 }),
+    shadow: add(m.far, { first: I_NPC, count: 0, shadow: 2, hidden: true }),
+  }));
+  const npcKindsSim = wasm.npc_type_count ? wasm.npc_type_count() : 4;
+  const obBody = add(body || npcMesh[0].near, { first: I_CAR, shadow: 3 });
   const obInterior = add(meshes.car_interior, { first: I_CAR, shadow: 1 });
   add(meshes.car_steering, { first: I_STEER, shadow: 1 });
   if (body) add(meshes.car_wheel, { first: I_WHEEL, count: 4, shadow: 3 });
@@ -177,6 +258,9 @@ async function build(canvas, opts, gpu) {
       lightMats[key] = R.findMaterials(body, (n) => n === key || n.startsWith(key));
     }
   }
+  // emergency roof beacons (one shared material per mesh, so all of a kind flash together)
+  const beaconMats = [...new Set(npcMesh.slice(8).flatMap((m) => [m.near, m.far]).flatMap((m) => R.findMaterials(m, (n) => n === 'beacon')))];
+  let beaconOn = null;
   const lampMat = meshes.lamp ? R.findMaterials(meshes.lamp, (n) => n === 'lamp_head') : [];
   const screenMats = meshes.car_interior ? R.findMaterials(meshes.car_interior, (n) => n === 'screen' || n === 'cluster') : [];
 
@@ -311,15 +395,24 @@ async function build(canvas, opts, gpu) {
       setInst(I_FERRIS, m);
     } else if (obFerris) obFerris.count = 0;
     // traffic
+    // the sim writes instances grouped by kind; within each kind put the near ones first, the far ones last
     const nNpc = Math.min(wasm.npc_count(), MAX_NPC);
-    if (nNpc) {
-      const src = new Float32Array(wasm.memory.buffer, wasm.npc_ptr(), nNpc * 24);
-      const a = inst();
-      for (let i = 0; i < nNpc; i++) a.set(src.subarray(i * 24, i * 24 + 20), (I_NPC + i) * INST_FLOATS);
-    }
-    const counts = new Uint32Array(wasm.memory.buffer, wasm.npc_type_counts_ptr(), 4);
-    let first = I_NPC;
-    npcObs.forEach((ob, k) => { if (ob) { ob.first = first; ob.count = Math.min(counts[k], I_NPC + MAX_NPC - first); } first += counts[k]; });
+    const src = new Float32Array(wasm.memory.buffer, wasm.npc_ptr(), nNpc * 24);
+    const counts = new Uint32Array(wasm.memory.buffer, wasm.npc_type_counts_ptr(), npcKindsSim);
+    const a = inst();
+    let done = 0;
+    npcObs.forEach((ob, k) => {
+      const c = k < npcKindsSim ? Math.min(counts[k], nNpc - done) : 0, start = I_NPC + done;
+      let lo = start, hi = start + c;
+      for (let j = done; j < done + c; j++) {
+        const dx = src[j * 24 + 12] - carPos[0], dz = src[j * 24 + 14] - carPos[2];
+        a.set(src.subarray(j * 24, j * 24 + 20), (dx * dx + dz * dz < NPC_NEAR2 ? lo++ : --hi) * INST_FLOATS);
+      }
+      if (ob.near) { ob.near.first = start; ob.near.count = lo - start; }
+      if (ob.far) { ob.far.first = lo; ob.far.count = start + c - lo; }
+      if (ob.shadow) { ob.shadow.first = start; ob.shadow.count = c; }
+      done += c;
+    });
     R.uploadInstances(0, I_NPC + nNpc);
     // signal lenses
     if (lenses.count) {
@@ -349,6 +442,13 @@ async function build(canvas, opts, gpu) {
       set('reverse', s[8] === 2 ? 5 : 0.02);
       lampMat.forEach((id) => R.setMaterial(id, { strength: env.night > 0.5 ? 9 : 0.02 }));
       screenMats.forEach((id) => R.setMaterial(id, { strength: env.night > 0.5 ? 0.9 : 1.6 }));
+    }
+
+    // beacons: double flash, ~1.4 Hz
+    const ph = (t * 1.4) % 1, on = ph < 0.12 || (ph > 0.24 && ph < 0.36);
+    if (on !== beaconOn && beaconMats.length) {
+      beaconOn = on;
+      beaconMats.forEach((id) => R.setMaterial(id, { strength: on ? 9 : 0.25 }));
     }
 
     audioUpdate(s, t);
@@ -390,6 +490,7 @@ async function build(canvas, opts, gpu) {
     if (obInterior) obInterior.hidden = false;
     if (obAkari) obAkari.hidden = false;
 
+    if (treeGroups.length) partitionTrees(camPos[0], camPos[2]);
     lastScene = {
       view, proj, camPos, time: t, ...env, inCabin, carPos, carDir: fwd, headlights: lightsOn && env.night > 0.3,
       shadowCenterNear: [s[0], 0.8, s[1]], shadowRadiusNear: 4.2,

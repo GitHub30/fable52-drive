@@ -1,0 +1,28 @@
+{
+ "materials": [
+  {
+   "name": "impostor",
+   "kind": "cutout",
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "texture": "prop_trees",
+   "roughness": 0.85,
+   "metallic": 0.0,
+   "emissive": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ ],
+ "anchors": {},
+ "dims": {
+  "height": 7.805,
+  "canopy_radius": 3.711,
+  "source": "github30/fable52-ds: tools/models/sources/tree_broad.glb"
+ }
+}
