@@ -51,6 +51,8 @@ node tools/web/serve.mjs 8765 --gzip --prefix=/fable52-drive/
 
 `main` への push で `.github/workflows/pages.yml` がテスト → WASM ビルド → Pages デプロイを行います。
 
+**公開時の注意 (robots.txt / llms.txt):** プロジェクトページ (`/fable52-drive/`) 配下の `web/robots.txt` と `web/llms.txt` は、クローラーが読むホスト直下 (`https://github30.github.io/robots.txt`, `/llms.txt`) にはなりません。AI クローラーの許可と `Sitemap:` 行を有効にするには、ユーザーサイト用リポジトリ `github30.github.io` のルートに同じ内容(または `Sitemap: https://github30.github.io/fable52-drive/sitemap.xml` と llms.txt へのリンク)を置くか、カスタムドメインを使ってください。サイトマップは Search Console に直接送信もできます(各ページの `<link rel="sitemap">` でも参照しています)。
+
 ## データと精度について
 
 - 建物: PLATEAU 大阪市 2025 年度の実測フットプリントと高さ(LOD2 屋根形状 約1,200棟、LOD1 約3,100棟、概ね ±1–2 m)。PLATEAU に無い新築は OSM から補完。

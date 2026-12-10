@@ -22,6 +22,8 @@ jobs:
           rustup target add wasm32-unknown-unknown
           cargo build --release --target wasm32-unknown-unknown --manifest-path engine-rs/Cargo.toml
           cp engine-rs/target/wasm32-unknown-unknown/release/umeda_sim.wasm web/engine/sim.wasm
+      - name: Stamp the service-worker cache version with the commit (fresh precache on every deploy)
+        run: sed -i "s/^const VERSION = '[^']*';/const VERSION = '${GITHUB_SHA::12}';/" web/sw.js && grep -q "^const VERSION = '${GITHUB_SHA::12}';" web/sw.js
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web

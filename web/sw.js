@@ -3,7 +3,7 @@
 //    fallback — after a deploy the new index.html never runs against stale modules (no version skew);
 //  - assets/ and other binaries (large, immutable in practice): stale-while-revalidate.
 // Cross-origin traffic (Gemini Live WebSocket, Google Identity Services, avatars) is never touched.
-const VERSION = 'v2';
+const VERSION = 'v2'; // replaced with the commit SHA by .github/workflows/pages.yml on deploy
 const NET_TIMEOUT = 3500; // ms before a cached copy answers instead of a slow network
 const LANG_PAGES = ['en/', 'zh/', 'ko/', 'vi/'];
 const SHELL = `kd-shell-${VERSION}`;
