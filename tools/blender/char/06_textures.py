@@ -1,6 +1,12 @@
-"""Procedural tileable textures (host python): chr_knit (cream stockinette), chr_denim (indigo 3/1 twill),
-chr_hair (RGBA strand atlas + eyelash strip), chr_sneaker (whitened MakeHuman shoes05 diffuse, CC0).
-usage: python 06_textures.py WORK USERDATA OUTDIR"""
+"""Character textures (host python):
+  chr_knit / chr_denim : made tileable from the Nano Banana 3 sources tools/art/ref/chr_src_{knit,denim}.jpg
+                         (procedural stockinette / 3-1 twill fallbacks when the sources are missing)
+  chr_hair             : RGBA hair atlas built for the engine's alpha-TESTED `hair` material: colour from the Nano Banana 3
+                         source chr_src_hair.jpg, alpha opaque in the body and breaking into broad, soft-edged pointed
+                         clumps at the tips (thin strands alias into blocky patches under alpha test + mipmaps);
+                         eyelash strip from MakeHuman eyelashes02 (CC0)
+  chr_sneaker          : whitened MakeHuman shoes05 diffuse (CC0)
+usage: python 06_textures.py WORK USERDATA OUTDIR   (env CHAR_REF = dir of the source images)"""
 import sys, os, numpy as np, cv2
 WORK, U, OUT = sys.argv[1:4]
 N = 1024
@@ -134,8 +140,73 @@ def sneaker():
     out = np.dstack([v * 244, v * 246, v * 248])
     return np.clip(out, 0, 255).astype(np.uint8)
 
-cv2.imwrite(os.path.join(OUT, "chr_knit.png"), knit())
-cv2.imwrite(os.path.join(OUT, "chr_denim.png"), denim())
-cv2.imwrite(os.path.join(OUT, "chr_hair.png"), hair())
+REF = os.environ.get("CHAR_REF", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "art", "ref"))
+def src(name):
+    p = os.path.join(REF, "chr_src_%s.jpg" % name)
+    return cv2.resize(cv2.imread(p), (N, N), interpolation=cv2.INTER_AREA).astype(np.float32) if os.path.exists(p) else None
+
+def make_tileable(img, axes=(0, 1)):
+    """offset cross-fade: the half-rolled copy (continuous across the wrap) shows at the borders"""
+    out = img.astype(np.float32)
+    for ax in axes:
+        n = out.shape[ax]; t = (np.arange(n, dtype=np.float32) + 0.5) / n
+        w = np.sin(np.pi * t) ** 2                                   # 1 in the middle, 0 at the borders
+        w = np.clip((w - 0.15) / 0.7, 0, 1); w = w * w * (3 - 2 * w)
+        sh = [1, 1, 1]; sh[ax] = n; w = w.reshape(sh[:out.ndim])
+        out = out * w + np.roll(out, n // 2, axis=ax) * (1 - w)
+    return out
+
+def flatten_light(img, sigma=120):
+    """remove low-frequency lighting gradients, keep the mean colour"""
+    low = cv2.GaussianBlur(img, (0, 0), sigma)
+    return img / np.maximum(low, 1) * img.reshape(-1, 3).mean(0)
+
+def clumps(width, height, rng_, cw=(26, 50), tip=(0.62, 1.0), root=0.45, soft=0.05, wrap=False, taper=0.22):
+    """alpha mask (height x width) of side-by-side pointed hair clumps: opaque above `root`, tips end at random
+    lengths in `tip` (fractions of the height), V-shaped ends, soft edges (survive alpha test and mip-mapping)"""
+    a = np.zeros((height, width), np.float32)
+    ws = []
+    while sum(ws) < width: ws.append(rng_.uniform(*cw))
+    ws = np.array(ws) * (width / sum(ws)) if wrap else np.array(ws)
+    yy = (np.arange(height, dtype=np.float32)[:, None] + 0.5) / height
+    x0 = 0.0
+    for w in ws:
+        L = rng_.uniform(*tip); xs = np.arange(int(x0) - 2, int(x0 + w) + 3)
+        xc = np.abs((xs + 0.5 - (x0 + w / 2)) / (w / 2))
+        val = np.clip((L - yy - taper * xc[None, :] ** 2 * (L - root)) / soft, 0, 1)
+        val = np.where(yy < root, 1.0, val)
+        for j, x in enumerate(xs):
+            xi = x % width if wrap else x
+            if 0 <= xi < width: a[:, xi] = np.maximum(a[:, xi], val[:, j])
+        x0 += w
+    return cv2.GaussianBlur(a, (0, 0), 1.2)
+
+def hair_nb(hs):
+    r = np.random.default_rng(42)
+    H2 = N // 2; XB = N * 3 // 4
+    base = flatten_light(hs, 200) * float(os.environ.get("HAIR_GAIN", "0.95"))
+    g = base.mean(2, keepdims=True); base = g + (base - g) * 0.75                       # a little less red
+    rgb = np.zeros((N, N, 3), np.float32); alpha = np.zeros((N, N), np.float32)
+    # A: sheet (rows 0..H2), tileable in x; the cap/tube body is opaque, the hairline/ponytail-end zone
+    #    (rows > 0.62*H2, see vmap in 06_hair.py) ends in clumps
+    rgb[:H2] = cv2.resize(make_tileable(base, (1,)), (N, H2), interpolation=cv2.INTER_AREA)
+    z0 = int(0.62 * H2)
+    alpha[:z0] = 1.0
+    alpha[z0:H2] = clumps(N, H2 - z0, r, cw=(40, 70), tip=(0.78, 0.97), root=0.3, soft=0.08, wrap=True, taper=0.12)
+    # B: lock/bang cards (rows H2..N, cols 0..XB): opaque core, tips split into broad clumps
+    rgb[H2:, :XB] = cv2.resize(base[:, :XB], (XB, N - H2), interpolation=cv2.INTER_AREA)
+    alpha[H2:, :XB] = clumps(XB, N - H2, r, cw=(44, 80), tip=(0.80, 0.99), root=0.55, soft=0.06, taper=0.14)
+    # C: eyelashes (MakeHuman eyelashes02, CC0) into the block [0.75..1] x [0.5..1]
+    la = cv2.imread(os.path.join(U, "eyelashes/eyelashes02/eyelashes02.png"), cv2.IMREAD_UNCHANGED)
+    la = cv2.resize(la, (N // 4, N // 2), interpolation=cv2.INTER_AREA).astype(np.float32)
+    rgb[H2:, XB:] = (18, 20, 24); alpha[H2:, XB:] = la[..., 3] / 255.0
+    # transparent texels carry the hair colour too (no dark fringes from filtering)
+    return np.dstack([np.clip(rgb, 0, 255), np.clip(alpha, 0, 1) * 255]).astype(np.uint8)
+
+ks, ds, hs = src("knit"), src("denim"), src("hair")
+cv2.imwrite(os.path.join(OUT, "chr_knit.png"), np.clip(make_tileable(flatten_light(ks)), 0, 255).astype(np.uint8) if ks is not None else knit())
+cv2.imwrite(os.path.join(OUT, "chr_denim.png"), np.clip(make_tileable(flatten_light(ds)), 0, 255).astype(np.uint8) if ds is not None else denim())
+cv2.imwrite(os.path.join(OUT, "chr_hair.png"), hair_nb(hs) if hs is not None else hair())
+print("texture sources:", {k: (v is not None) for k, v in (("knit", ks), ("denim", ds), ("hair", hs))})
 cv2.imwrite(os.path.join(OUT, "chr_sneaker.png"), sneaker())
 print("textures done")

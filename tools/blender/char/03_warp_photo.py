@@ -15,9 +15,12 @@ gy, gx = np.mgrid[0:OUT, 0:OUT].astype(np.float64) * (R / OUT)
 m = t(np.stack([gx.ravel(), gy.ravel()], 1)).astype(np.float32)
 sc = photo.shape[1] / 1024.0
 warped = cv2.remap(photo, m[:, 0].reshape(OUT, OUT) * sc, m[:, 1].reshape(OUT, OUT) * sc, cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REPLICATE)
+# PHOTO_HAS_BANGS=1: for a portrait with bangs (tools/art/ref/akari_face.png). The default reference
+# (akari_face_clean.jpg, Nano Banana 3) has the forehead free, so the whole face oval is used.
+BANGS = os.environ.get("PHOTO_HAS_BANGS", "0") == "1"
 # bangs touch her left brow in the reference: rebuild the brow band of the image-right half from the mirrored
 # image-left half (render space is symmetric about the head's midline), feathered across the midline / eye line
-if os.environ.get("MIRROR_BROWS", "1") == "1":
+if BANGS and os.environ.get("MIRROR_BROWS", "1") == "1":
     k = OUT / R
     mid = lr[[168, 6, 197, 195, 5], 0].mean() * k
     eye_top = lr[[159, 386], 1].min() * k
@@ -51,7 +54,8 @@ eye_y = lr[[33, 263], 1].mean()
 side = np.clip(np.minimum(xx - xl, xr - xx) / 12.0 + 1, 0, 1) if xl < xr else 1.0
 upper = np.clip((eye_y - yy) / 20.0, 0, 1)
 ramp = ramp * (1 - upper * (1 - side))
-mask = (mask.astype(np.float32) * ramp).astype(np.uint8)
+if BANGS:
+    mask = (mask.astype(np.float32) * ramp).astype(np.uint8)
 cv2.imwrite(sys.argv[4], np.dstack([warped, mask]))
 cv2.imwrite(sys.argv[4].replace(".png", "_prev.jpg"), cv2.resize((warped * (mask[..., None] / 255.0)).astype(np.uint8), (512, 512)))
 print("warped", sys.argv[4])

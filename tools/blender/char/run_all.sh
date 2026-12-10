@@ -7,7 +7,7 @@
 #   BLENDER     Blender 4.2 executable                     (default: blender on PATH, else /opt/blender/blender)
 #   CHAR_PY     host python with mediapipe/opencv/numpy    (default: /tmp/char/venv/bin/python)
 #   FACE_MODEL  MediaPipe face_landmarker.task             (default: /tmp/char/mp/face_landmarker.task)
-#   CHAR_PHOTO  reference portrait                         (default: tools/art/ref/akari_face.png)
+#   CHAR_PHOTO  reference portrait   (default: tools/art/ref/akari_face_clean.jpg, Nano Banana 3, see gen_refs.sh)
 #   CHAR_WORK / CHAR_TEX / CHAR_PREV  scratch dirs         (default: /tmp/char/{work,tex,prev})
 #   CHAR_OUT    output dir for akari.umsh/json             (default: web/assets/models)
 #   CHAR_TEXOUT output dir for chr_*.webp                  (default: web/assets/tex)
@@ -21,7 +21,7 @@ export CHAR_OUT=${CHAR_OUT:-$REPO/web/assets/models} CHAR_TEXOUT=${CHAR_TEXOUT:-
 if [ -z "$BLENDER" ]; then BLENDER=$(command -v blender || echo /opt/blender/blender); fi; export BLENDER
 export CHAR_PY=${CHAR_PY:-/tmp/char/venv/bin/python}; PY=$CHAR_PY
 export MPFB_DATA=${MPFB_DATA:-$HOME/.config/blender/4.2/extensions/.user/user_default/mpfb/data}; U=$MPFB_DATA
-PHOTO=${CHAR_PHOTO:-$REPO/tools/art/ref/akari_face.png}
+PHOTO=${CHAR_PHOTO:-$REPO/tools/art/ref/akari_face_clean.jpg}
 mkdir -p "$CHAR_WORK" "$CHAR_TEX" "$CHAR_PREV"
 run() { "$BLENDER" -b -P "$HERE/$1" -- "${@:2}" 2>&1 | grep -vE "^\[(INFO|DEBUG|WARN)|^OBJ import|^Info:|^WARNING: Could not register|^Blender|^Read|^Fra:|^Saved:| Time:" || true; }
 STAGES="${@:-1 2 3 4 5 6 7 8 9}"

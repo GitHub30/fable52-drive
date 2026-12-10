@@ -203,12 +203,12 @@ frames = []; nprev = Vector((1, 0, 0))
 for t in tan:
     nrm = (nprev - t * nprev.dot(t)).normalized(); frames.append((nrm, t.cross(nrm).normalized())); nprev = nrm
 def radius(t):   # bundle radius along the tail
-    return 0.0095 + 0.0185 * float(sstep(0.02, 0.30, t)) - 0.016 * float(sstep(0.5, 1.0, t))
+    return 0.010 + 0.015 * float(sstep(0.02, 0.30, t)) - 0.016 * float(sstep(0.5, 1.0, t))
 def ring_dir(i, a):
     e1_, e2_ = frames[i]
-    return e1_ * math.cos(a) * 1.15 + e2_ * math.sin(a) * 0.82
+    return e1_ * math.cos(a) * 1.05 + e2_ * math.sin(a) * 0.95
 # solid core tube with the strand sheet (clumpy cross-section), tips fade through the texture
-NR = 14
+NR = 18
 tube = Cards(); phs = rng.uniform(0, 6.28, 3)
 for i in range(NSEG):
     t = i / (NSEG - 1)
@@ -237,8 +237,8 @@ def tail_ribbon(ang, rfrac, length=1.0, width=0.02, wob=0.004, u=None, start=0):
         pts.append(p); ws.append(width * (0.5 + 0.5 * float(sstep(0, 0.2, t)))); sd.append(tan[i].cross(nr).normalized()); ns.append(nr)
     u0, u1 = u or WISP(0.14)
     cards.ribbon(pts, ws, sd, ns, u0, u1, 0.498, 0.002)
-for k in range(16): tail_ribbon(2 * math.pi * k / 16 + rng.uniform(-0.15, 0.15), 1.07, rng.uniform(0.8, 1.0), 0.020, wob=0.006)
-for k in range(8): tail_ribbon(rng.uniform(0, 6.28), 1.2, rng.uniform(0.6, 1.0), 0.013, wob=0.013, u=WISP(0.09), start=1)
+# a few broad locks hugging the solid tube (volume comes from the tube, not from a fan of thin cards)
+for k in range(int(os.environ.get("TAIL_LOCKS", "0"))): tail_ribbon(2 * math.pi * k / 10 + rng.uniform(-0.2, 0.2), 1.02, rng.uniform(0.85, 1.0), 0.034, wob=0.004, u=WISP(0.2))
 
 # gathered hair between scalp and tie: short ribbons converging on the tie
 for k in range(int(os.environ.get("GATHER_RIBBONS", "0"))):          # (off: they read as spikes at the temples)
@@ -271,17 +271,35 @@ def strand(az0, el0, az1, el1, n=9, w0=0.024, w1=0.014, lift=0.011, tip_off=0.00
     u0, u1 = WISP(wisp_w)
     cards.ribbon(pts, ws, sd, ns, u0, u1, 0.498, 0.03)
 PART = -14.0     # hair part: slightly toward her right
-for az_tip in np.linspace(-33, 46, 9):
-    az_root = PART + (az_tip - PART) * 0.30
-    el_tip = 2.0 + 6.0 * abs(az_tip - 6) / 40 + rng.uniform(-2.5, 2.5)
-    strand(az_root + rng.uniform(-3, 3), 57 + rng.uniform(-2, 2), az_tip + rng.uniform(-2.5, 2.5), el_tip,
-           w0=0.030, w1=0.024, lift=0.009, tip_off=0.0045, wisp_w=rng.uniform(0.16, 0.24))
-for az_tip in (-26, -9, 6, 20, 36):
-    az_root = PART + (az_tip - PART) * 0.3
-    strand(az_root, 58, az_tip + rng.uniform(-3, 3), 6 + rng.uniform(-3, 4), w0=0.018, w1=0.012, lift=0.012, tip_off=0.006, wisp_w=0.10)
-for sgn in (-1, 1):                                # face-framing strands in front of the ears
-    for k, (az_r, az_t, el_t, w) in enumerate(((50, 56, -30, 0.020), (58, 61, -22, 0.016), (44, 50, -8, 0.016))):
-        strand(sgn * az_r, 44, sgn * az_t, el_t, n=11, w0=w + 0.006, w1=w * 0.6, lift=0.010, tip_off=0.012, wisp_w=0.14, hang=0.010)
+# The engine shades `hair` with an alpha TEST (discard below 0.42, no blending, mipmapped alpha): thin strand cards
+# turn into blocky stair-stepped patches there. The bangs are therefore ONE continuous curved sheet over the forehead
+# (no overlapping cards), textured with the tileable sheet region of chr_hair: opaque body, broad soft clumps along
+# the lower edge (see 06_textures.py). Side-swept toward her left.
+NB_AZ, NB_EL = 24, 9
+bang_v, bang_f, bang_uv, bang_n = [], [], [], []
+AZ0, AZ1 = -40.0, 40.0
+for j in range(NB_EL):
+    t = j / (NB_EL - 1)
+    for i in range(NB_AZ):
+        s_ = i / (NB_AZ - 1); az_r = AZ0 + (AZ1 - AZ0) * s_
+        az = az_r + 9.0 * t * (1 - abs(2 * s_ - 1) ** 2)                      # sweep toward her left (+az)
+        edge = abs(2 * s_ - 1)
+        el_tip = 11.0 + 16.0 * edge ** 2.2 + 2.5 * math.sin(7 * s_ + 1.3)     # shorter toward the temples
+        el = 64.0 + (el_tip - 64.0) * t
+        p = surf(sph(az, el)); nrm = (p - C).normalized()
+        lift = 0.0045 + 0.0055 * math.sin(math.pi * min(t * 1.3, 1.0)) * (1 - t) + 0.002 * edge * (1 - t)   # tucked under the cap at the root
+        bang_v.append(tuple(p + nrm * lift)); bang_n.append(tuple(nrm))
+        # u: ~1.3 tiles across, v: from the opaque body (row 0.30*H/2) to the clump zone at the lower edge
+        bang_uv.append((s_ * 1.3, 1.0 - 0.5 * (0.22 + 0.77 * t)))
+for j in range(NB_EL - 1):
+    for i in range(NB_AZ - 1):
+        a0 = j * NB_AZ + i; bang_f.append((a0, a0 + NB_AZ, a0 + 1 + NB_AZ, a0 + 1))      # outward winding
+base_ = len(cards.v)
+cards.v += bang_v; cards.uv += bang_uv; cards.n += bang_n
+cards.f += [tuple(base_ + k for k in f) for f in bang_f]
+for sgn in (-1, 1):                                # face-framing locks in front of the ears
+    for k, (az_r, az_t, el_t, w) in enumerate(((52, 57, -26, 0.018),)[:int(os.environ.get("SIDE_LOCKS", "0"))]):
+        strand(sgn * az_r, 44, sgn * az_t, el_t, n=11, w0=w + 0.006, w1=w * 0.7, lift=0.010, tip_off=0.012, wisp_w=0.2, hang=0.010)
 hair = cards.build("akari_hair", "hair")
 
 # tie (small elastic)

@@ -217,7 +217,10 @@ for m in side["materials"]:
         t = nt.nodes.new("ShaderNodeTexImage"); t.image = bpy.data.images.load(tex_path(m["texture"]))
         nt.links.new(t.outputs["Color"], col.inputs[6])
         if m["kind"] in ("hair", "cutout"):
-            nt.links.new(t.outputs["Alpha"], b.inputs["Alpha"]); mm.blend_method = 'HASHED'
+            # emulate the engine: alpha TEST at 0.42 (no blending)
+            thr = nt.nodes.new("ShaderNodeMath"); thr.operation = 'GREATER_THAN'; thr.inputs[1].default_value = 0.42
+            nt.links.new(t.outputs["Alpha"], thr.inputs[0]); nt.links.new(thr.outputs[0], b.inputs["Alpha"])
+            mm.blend_method = 'CLIP'
     else:
         col.inputs[6].default_value = (1, 1, 1, 1)
     nt.links.new(col.outputs[2], mul2.inputs[6]); nt.links.new(vcn.outputs["Color"], mul2.inputs[7])
