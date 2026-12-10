@@ -294,7 +294,7 @@ export class MissionRun {
     respawn(eng);
     try { eng.setOverride({ steer: null, brake: 0 }); eng.command('signal', 'off'); } catch { /* optional */ }
     const savedTime = parseFloat(store.get(K.time, ''));
-    eng.setTimeOfDay(m.tod ?? (Number.isFinite(savedTime) ? savedTime : 14));
+    eng.setTimeOfDay(m.tod ?? (Number.isFinite(savedTime) ? savedTime : 12));
     const dest = m.kind === 'checkpoints' ? m.cps[0] : m.poi || null;
     try { eng.setDestination(dest); } catch { /* unknown id on an old map */ }
     let st = {}; try { st = eng.getState(); } catch { /* not ready */ }

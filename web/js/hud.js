@@ -32,22 +32,6 @@ export const ICON = {
   x: P('<path d="M6 6l12 12M18 6 6 18"/>'),
 };
 
-/** Quick command pad: [command, arg, i18n key, icon, key hint, css class] */
-export const PAD = [
-  ['turn_left', undefined, 'c_left', 'left', '←', ''],
-  ['go_straight', undefined, 'c_straight', 'straight', 'W', ''],
-  ['turn_right', undefined, 'c_right', 'right', '→', ''],
-  ['u_turn', undefined, 'c_uturn', 'uturn', 'U', ''],
-  ['start', undefined, 'c_start', 'go', '↑', 'go'],
-  ['stop', undefined, 'c_stop', 'stop', '↓', 'stop'],
-  ['slower', undefined, 'c_slower', 'slower', 'Q', ''],
-  ['faster', undefined, 'c_faster', 'faster', 'E', ''],
-  ['pull_over', undefined, 'c_pullover', 'pullover', 'P', ''],
-  ['reverse', 5, 'c_reverse', 'reverse', 'R', ''],
-  ['horn', undefined, 'c_horn', 'horn', 'H', ''],
-  ['signal', 'hazard', 'c_hazard', 'hazard', 'Z', ''],
-];
-
 /** Microphone language choices, named in their own language (Settings). */
 const MIC_LANG_NAMES = { 'ja-JP': '日本語 (ja-JP)', 'en-US': 'English (en-US)', 'zh-CN': '中文 (zh-CN)', 'ko-KR': '한국어 (ko-KR)', 'vi-VN': 'Tiếng Việt (vi-VN)' };
 
@@ -65,7 +49,6 @@ export const GAME_HTML = `
     </div>
   </div>
   <div class="tc">
-    <div class="glass lightbox" id="lightbox" role="img" data-light="none"><span class="lamp r"></span><span class="lamp y"></span><span class="lamp g"></span><b id="light-dist"></b></div>
     <div class="glass turnbox" id="turnbox" role="img" hidden><span id="turn-ico"></span><b id="turn-dist"></b></div>
   </div>
   <div class="tr">
@@ -113,22 +96,6 @@ export const GAME_HTML = `
       <button type="submit" class="hbtn" data-i18n-aria="send">${ICON.send}</button>
     </form>
     <span class="vh" id="cap-sr" role="log" aria-live="polite"></span>
-  </div>
-  <div class="br">
-    <div class="pad" id="pad" role="group" data-i18n-aria="pad">
-      <div class="grab" role="group" data-i18n-aria="wheel">
-        <button type="button" class="glass pbtn hold" id="wheel-l" data-i18n-aria="wheel_l" data-i18n-title="wheel_l">${ICON.chevL}${ICON.wheel}<kbd>A</kbd></button>
-        <button type="button" class="glass pbtn hold brake" id="hbrake" data-i18n-aria="handbrake" data-i18n-title="handbrake">${ICON.brake}<span data-i18n="handbrake_s"></span><kbd>Space</kbd></button>
-        <button type="button" class="glass pbtn hold" id="wheel-r" data-i18n-aria="wheel_r" data-i18n-title="wheel_r">${ICON.wheel}${ICON.chevR}<kbd>D</kbd></button>
-      </div>
-      <div class="cmds">
-        ${PAD.map(([cmd, arg, key, icon, kbd, cls]) => `<button type="button" class="glass pbtn ${cls}" data-cmd="${cmd}"${arg !== undefined ? ` data-arg="${arg}"` : ''}>${ICON[icon]}<span data-i18n="${key}"></span><kbd>${kbd}</kbd></button>`).join('')}
-      </div>
-    </div>
-    <div class="br-row">
-      <button type="button" class="glass hbtn" id="say-toggle" aria-expanded="false" aria-controls="say" data-i18n-aria="say_label" data-i18n-title="say_label">${ICON.key}</button>
-      <button type="button" class="glass hbtn" id="pad-toggle" aria-expanded="true" aria-controls="pad" data-i18n-aria="pad_toggle" data-i18n-title="pad_toggle">${ICON.pad}</button>
-    </div>
   </div>
 </div>
 <button type="button" class="glass fsp" id="fs-prompt" hidden>${ICON.fs}<span data-i18n="fs_prompt"></span></button>
@@ -226,7 +193,7 @@ const $ = (id) => document.getElementById(id);
 export class Hud {
   constructor(eng, assetsBase) {
     this.eng = eng;
-    this.el = Object.fromEntries(['score', 'street', 'dest-name', 'dest-dist', 'lightbox', 'light-dist', 'turnbox', 'turn-ico', 'turn-dist', 'sp-val', 'sp-num',
+    this.el = Object.fromEntries(['score', 'street', 'dest-name', 'dest-dist', 'turnbox', 'turn-ico', 'turn-dist', 'sp-val', 'sp-num',
       'sp-limit', 'sp-gear', 'sig-l', 'sig-r', 'limit', 'limit-n', 'speedo', 'mm', 'toasts', 'cap-you', 'cap-akari', 'cap-sr', 'speed-sr', 'mic-btn', 'mic-state', 'mic-ring', 'hint'].map((k) => [k, $(k)]));
     this.prev = {};
     this.capTimers = {};
@@ -258,14 +225,9 @@ export class Hud {
     this.set('gear', st.gear, (v) => { e['sp-gear'].textContent = v; });
     this.set('signal', st.signal, (v) => {
       e['sig-l'].classList.toggle('on', v === 'left' || v === 'hazard'); e['sig-r'].classList.toggle('on', v === 'right' || v === 'hazard');
-      document.querySelector('#pad [data-cmd=signal]')?.setAttribute('aria-pressed', String(v === 'hazard'));
     });
     this.set('street', pickName(st.street) || t('hud_unnamed'), (v) => { e.street.textContent = v; });
     this.set('score', Math.round(st.score || 0), (v) => { e.score.textContent = v.toLocaleString(); });
-    const light = st.light || 'none';
-    this.set('light', light, (v) => { e.lightbox.dataset.light = v; });
-    const ld = light === 'none' ? '' : `${Math.round(st.lightDistance / 5) * 5} m`;
-    this.set('ld', ld, (v) => { e['light-dist'].textContent = v; e.lightbox.setAttribute('aria-label', `${t('light_' + light)} ${v}`); });
     const turn = st.nextTurn || null;
     this.set('turn', turn, (v) => {
       e.turnbox.hidden = !v;

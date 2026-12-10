@@ -268,7 +268,7 @@ async function build(canvas, opts, gpu) {
   const S = () => new Float32Array(wasm.memory.buffer, wasm.state_ptr(), 40);
   let running = false, raf = 0, last = 0, simTime = 0, disposed = false;
   let camMode = 'passenger', lookYaw = -0.16, lookPitch = -0.04, lookIdle = 0;
-  let timeOfDay = opts.timeOfDay ?? 15.5, voice = 0, voiceSm = 0;
+  let timeOfDay = opts.timeOfDay ?? 12, voice = 0, voiceSm = 0;
   let chase = null, fps = 60, slowT = 0, orbitA = 0.6;
   let headYaw = 0, headPitch = 0, glanceT = 0, glanceDir = 0, mirrorT = 4, jaw = 0, blinkSeed = Math.random() * 10;
   let destId = null;

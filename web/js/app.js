@@ -158,7 +158,7 @@ export async function startGame(boot) {
     try {
       g.eng = await mod.createEngine($('cv'), {
         assetsBase: ASSETS,
-        quality: store.get(K.quality, 'auto'),
+        quality: store.get(K.quality, 'high'),
         onProgress: progress,
         onEvent: (ev) => (g.akari ? onEvent(g, ev) : queued.push(ev)),
       });
@@ -183,12 +183,12 @@ export async function startGame(boot) {
 function run(g, on) {
   const { eng, game } = g;
   const hud = g.hud = new Hud(eng, ASSETS);
-  const akari = g.akari = new Akari({ eng, hud, onNeedText: () => { if (!coarse()) toggleSay(true, false); } });
+  const akari = g.akari = new Akari({ eng, hud, onNeedText: () => toggleSay(true, false) });
   akari.onCommand = (cmd, arg, source, res) => g.mission?.onCommand(cmd, arg, source, res);
   $('hud').hidden = false;
   // Effective graphics quality: the stored choice, or what the engine picked / dropped to while on "auto".
   g.syncQuality = () => {
-    const q = store.get(K.quality, 'auto'); let eff = q;
+    const q = store.get(K.quality, 'high'); let eff = q;
     if (q === 'auto') { try { eff = eng.getState().quality || g.autoQuality || 'auto'; } catch { eff = g.autoQuality || 'auto'; } }
     game.classList.toggle('noblur', eff === 'low'); // no backdrop blur on low quality
     for (const r of game.querySelectorAll('input[name=quality]')) r.checked = r.value === q;
@@ -200,7 +200,7 @@ function run(g, on) {
   const volume = Number.isFinite(savedVol) ? Math.max(0, Math.min(1, savedVol)) : 0.6; // engine default
   try { eng.setVolume?.(volume); } catch { /* optional (mock engine has no cabin audio) */ }
   const savedTime = parseFloat(store.get(K.time, ''));
-  if (!Number.isNaN(savedTime)) eng.setTimeOfDay(savedTime);
+  eng.setTimeOfDay(Number.isFinite(savedTime) ? savedTime : 12);
   eng.start();
   progressDone();
   g.screen.layout(); g.screen.checkFs();
@@ -232,55 +232,30 @@ function run(g, on) {
   on(window, 'online', () => { if (akari.voiceEnabled && akari.liveState === 'error') akari.toggleMic(); });
   on(window, 'offline', () => akari.warn('voice_offline'));
 
-  // ── quick command pad ──
-  const cmdFromBtn = (b) => {
-    const a = b.dataset.arg;
-    akari.command(b.dataset.cmd, a === undefined ? undefined : Number.isNaN(Number(a)) ? a : Number(a), 'pad');
-    b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 180);
-  };
-  $('pad').addEventListener('click', (e) => { const b = e.target.closest('[data-cmd]'); if (b) cmdFromBtn(b); });
-  const setPad = (open) => { $('pad').hidden = !open; $('pad-toggle').setAttribute('aria-expanded', String(open)); store.set(K.pad, open ? '1' : '0'); };
-  setPad(store.get(K.pad, '1') !== '0');
-  $('pad-toggle').onclick = () => setPad($('pad').hidden);
-
   // ── hold controls: grab the wheel / handbrake ──
   const held = { steer: 0, brake: false };
   const setSteer = (v) => {
     if (held.steer === v) return;
     if (v && !held.steer) akari.narrate({ type: 'override_steer' });
     held.steer = v; eng.setOverride({ steer: v || null });
-    $('wheel-l').classList.toggle('held', v < 0); $('wheel-r').classList.toggle('held', v > 0);
   };
   const setBrake = (v) => {
     if (held.brake === v) return;
     if (v) akari.narrate({ type: 'override_brake' });
-    held.brake = v; eng.setOverride({ brake: v ? 1 : 0 }); $('hbrake').classList.toggle('held', v);
+    held.brake = v; eng.setOverride({ brake: v ? 1 : 0 });
   };
-  const hold = (el, down, up) => {
-    el.addEventListener('pointerdown', (e) => { e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch { /* synthetic */ } down(); });
-    for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(ev, up);
-    el.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); e.stopPropagation(); down(); } });
-    el.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); up(); } });
-    el.addEventListener('blur', up);
-    el.addEventListener('contextmenu', (e) => e.preventDefault());
-  };
-  hold($('wheel-l'), () => setSteer(-1), () => setSteer(0));
-  hold($('wheel-r'), () => setSteer(1), () => setSteer(0));
-  hold($('hbrake'), () => setBrake(true), () => setBrake(false));
-
   // ── text input ──
   function toggleSay(open, focus = true) {
-    $('say').hidden = !open; $('say-toggle').setAttribute('aria-expanded', String(open));
+    $('say').hidden = !open;
     if (open && focus) { releaseLock(); $('say-in').focus(); }
   }
   g.toggleSay = toggleSay;
-  $('say-toggle').onclick = () => toggleSay($('say').hidden);
   $('say').addEventListener('submit', (e) => {
     e.preventDefault();
     const v = $('say-in').value; $('say-in').value = '';
     akari.say(v);
   });
-  if (!coarse() && !akari.voiceEnabled) toggleSay(true, false);
+  if (!akari.voiceEnabled) toggleSay(true, false);
 
   // ── keyboard ──
   const KEYS = {
@@ -316,7 +291,6 @@ function run(g, on) {
     if (KEYS[k]) {
       if (k.startsWith('Arrow') && e.target.closest?.('[role=listbox]')) return;
       akari.command(KEYS[k][0], KEYS[k][1], 'key');
-      const b = game.querySelector(`#pad [data-cmd="${KEYS[k][0]}"]`); if (b) { b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 180); }
       e.preventDefault();
     } else if (k === 'c') cycleCam();
     else if (k === 'm') akari.toggleMic();
@@ -467,7 +441,7 @@ function run(g, on) {
     const el = e.target;
     if (el.name === 'theme') g.boot.setTheme(el.value);
     else if (el.name === 'quality') { store.set(K.quality, el.value); eng.setQuality(el.value); g.syncQuality(); }
-    else if (el.id === 'voice-on') { el.checked ? akari.enableVoice() : akari.disableVoice(); if (!el.checked && !coarse()) toggleSay(true, false); }
+    else if (el.id === 'voice-on') { el.checked ? akari.enableVoice() : akari.disableVoice(); if (!el.checked) toggleSay(true, false); }
     else if (el.id === 'live-voice') {
       const v = LIVE_VOICES.some((x) => x.id === el.value) ? el.value : null;
       if ((v || '') !== store.get(K.liveVoice, '')) { store.set(K.liveVoice, v); akari.refreshSession(); hud.toast(t('voice_changed', { voice: v || liveVoice() }), 'good'); }
