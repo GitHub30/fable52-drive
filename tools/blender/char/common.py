@@ -5,7 +5,7 @@ from mathutils import Vector, Matrix
 WORK = os.environ.get("CHAR_WORK", "/tmp/char/work")
 PREV = os.environ.get("CHAR_PREV", "/tmp/char/prev")
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
-USERDATA = os.path.expanduser("~/.config/blender/4.2/extensions/.user/user_default/mpfb/data")
+USERDATA = os.environ.get("MPFB_DATA", os.path.expanduser("~/.config/blender/4.2/extensions/.user/user_default/mpfb/data"))
 
 
 def look_at(obj, target):

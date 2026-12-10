@@ -41,7 +41,9 @@ for s, sel in (("L", co[:, 0] > 0), ("R", co[:, 0] <= 0)):
     t_fore[sel] = ((co[sel] - elbow[s]) @ ax) / L
 is_armish = (w_arm > 0.5) | (np.abs(co[:, 0]) > 0.23)
 # collar plane (front low, back high): crew neck sitting at the base of the neck
-F = np.array([0.0, -0.067, 1.404]); Bk = np.array([0.0, 0.03, 1.456])
+NECK_Z = bh("neck01")[2]          # base of the neck (top of spine01)
+F = np.array([0.0, -0.067, NECK_Z - float(os.environ.get("COLLAR_FRONT", "0.04"))])
+Bk = np.array([0.0, 0.03, NECK_Z + float(os.environ.get("COLLAR_BACK", "0.03"))])
 d = Bk - F; n_col = np.array([0.0, -d[2], d[1]]); n_col /= np.linalg.norm(n_col)
 h_col = (co - F) @ n_col
 sleeve_planes = {}

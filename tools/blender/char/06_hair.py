@@ -18,7 +18,7 @@ def sstep(a, b, x):
 M = {}
 M["skin_face"] = ux.make_material("skin_face", kind="skin", color=(1, 1, 1, 1), roughness=0.5, texture="chr_skin_face")
 M["skin_body"] = ux.make_material("skin_body", kind="skin", color=(1, 1, 1, 1), roughness=0.52, texture="chr_skin_body")
-M["eye"] = ux.make_material("eye", kind="opaque", color=(1, 1, 1, 1), roughness=0.08, texture="chr_skin_face")
+M["eye"] = ux.make_material("eye", kind="opaque", color=(1, 1, 1, 1), roughness=0.2, texture="chr_skin_face")
 M["mouth"] = ux.make_material("mouth", kind="opaque", color=(1, 1, 1, 1), roughness=0.3, texture="chr_skin_face")
 M["hair"] = ux.make_material("hair", kind="hair", color=(1, 1, 1, 1), roughness=0.55, texture="chr_hair", double_sided=True)
 M["hair_cap"] = ux.make_material("hair_cap", kind="hair", color=(1, 1, 1, 1), roughness=0.55, texture="chr_hair")
@@ -62,11 +62,18 @@ a[:, 0] = 0.75 + a[:, 0] * 0.25; a[:, 1] = a[:, 1] * 0.5; uv.foreach_set("uv", a
 # ------------------------------------------------------------------ head measurements
 dg = bpy.context.evaluated_depsgraph_get()
 bvh = BVHTree.FromObject(body, dg)
-C = Vector((0.0, -0.02, 1.60))
-def surf(direction, origin=C):
+def surf(direction, origin=None):
+    origin = C if origin is None else origin
     d = Vector(direction).normalized()
     hit = bvh.ray_cast(origin + d * 0.5, -d)
     return hit[0] if hit[0] is not None else origin + d * 0.1
+# head centre for the hair layout, derived from the skull (the layout was tuned with top - C.z = 0.0925 and
+# C.y = 0.0215 in front of the mid point between forehead and occiput)
+hb = rig.data.bones["head"]
+C = Vector((0.0, hb.head_local.y, (hb.head_local.z + hb.tail_local.z) / 2))
+C.z = surf((0, 0, 1)).z - 0.0925
+C.y = (surf((0, -1, 0)).y + surf((0, 1, 0)).y) / 2 + 0.0215
+print("HAIR centre", C)
 def sph(az_deg, el_deg):
     """direction from azimuth (0 = front(-Y), + toward her left(+X)) and elevation"""
     a, e = math.radians(az_deg), math.radians(el_deg)
@@ -234,7 +241,7 @@ for k in range(16): tail_ribbon(2 * math.pi * k / 16 + rng.uniform(-0.15, 0.15),
 for k in range(8): tail_ribbon(rng.uniform(0, 6.28), 1.2, rng.uniform(0.6, 1.0), 0.013, wob=0.013, u=WISP(0.09), start=1)
 
 # gathered hair between scalp and tie: short ribbons converging on the tie
-for k in range(18):
+for k in range(int(os.environ.get("GATHER_RIBBONS", "0"))):          # (off: they read as spikes at the temples)
     a = 2 * math.pi * k / 18
     r_ = Vector((math.cos(a), 0, 0)) * 1.0 + (axis.cross(Vector((1, 0, 0)))).normalized() * math.sin(a)
     r_ = (r_ - axis * r_.dot(axis)).normalized()

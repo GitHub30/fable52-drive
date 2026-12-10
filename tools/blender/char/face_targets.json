@@ -1,3 +1,5 @@
 {
- "_comment": "MakeHuman detail targets applied on top of the asian/female/young macro. 'lr-' = both sides."
+ "_comment": "MakeHuman detail targets applied on top of the asian/female/young macro. 'lr-' = both sides. The arm-length targets bring the MakeHuman arm (shoulder joint to wrist 0.47 m at 1.68 m, short of the ~0.53 m anthropometric average) closer to a realistic reach for the 9-and-3 grip.",
+ "measure-upperarm-length-incr": 0.8,
+ "measure-lowerarm-length-incr": 0.45
 }

@@ -12,7 +12,10 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 import addon_utils
 addon_utils.enable("bl_ext.user_default.mpfb")
 
-macro = {"gender": 1.0, "age": 0.5, "muscle": 0.38, "weight": 0.30, "proportions": 0.72, "height": 0.55,
+# NB: MakeHuman gender 0.0 = female, 1.0 = male. weight/muscle 0.45 on the 1.68 m young female give a slim model
+# build of BMI ~17 (see the volume estimate printed below).
+macro = {"gender": float(os.environ.get("MH_GENDER", "0.0")), "age": 0.5, "muscle": float(os.environ.get("MH_MUSCLE", "0.45")),
+         "weight": float(os.environ.get("MH_WEIGHT", "0.45")), "proportions": 0.75, "height": 0.6,
          "cupsize": 0.42, "firmness": 0.62, "race": {"asian": 1.0, "caucasian": 0.0, "african": 0.0}}
 base = HumanService.create_human(mask_helpers=False, detailed_helpers=True, extra_vertex_groups=True,
                                  feet_on_ground=True, scale=0.1, macro_detail_dict=macro)
@@ -84,6 +87,20 @@ for o in bpy.data.objects:
 bpy.context.view_layer.objects.active = rig
 # apply scale on rig & children
 bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+import bmesh
+masks = [m for m in base.modifiers if m.type == 'MASK']
+for m in masks: m.show_viewport = False
+bm = bmesh.new(); bm.from_object(base, bpy.context.evaluated_depsgraph_get())
+for m in masks: m.show_viewport = True
+gi = base.vertex_groups["body"].index
+keep = [v for v in base.data.vertices if any(g.group == gi for g in v.groups)]
+keep = set(v.index for v in keep); bm.verts.ensure_lookup_table()
+bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.index not in keep], context='VERTS')
+bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary], sides=0)
+bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+bm.transform(base.matrix_world)
+vol = abs(bm.calc_volume(signed=True)); bm.free()
+print("BODY volume %.4f m3 -> mass ~%.1f kg, BMI ~%.1f" % (vol, vol * 1010, vol * 1010 / 1.68 ** 2))
 print("OBJECTS", [(o.name, o.type, len(o.data.vertices) if o.type == 'MESH' else 0) for o in bpy.data.objects])
 bpy.ops.file.pack_all()
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(WORK, "01_base.blend"))

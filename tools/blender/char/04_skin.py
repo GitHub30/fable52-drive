@@ -59,7 +59,7 @@ from mathutils.bvhtree import BVHTree
 dg = bpy.context.evaluated_depsgraph_get()
 bvh = BVHTree.FromObject(body, dg)
 la = bpy.data.objects["akari_lashes"]
-LASH = float(os.environ.get("LASH_SCALE", "0.34"))
+LASH = float(os.environ.get("LASH_SCALE", "0.26"))
 for v in la.data.vertices:
     loc, nor, idx, dist = bvh.find_nearest(v.co)
     v.co = loc + (v.co - loc) * LASH

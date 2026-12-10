@@ -71,6 +71,12 @@ for k in ("mouth", "socket"):
     red = np.clip((reg[..., 2] - reg[..., 1] * 1.6) / 60.0, 0, 1)[..., None]
     reg[:] = reg * (1 - red) + (reg * np.array([0.55, 0.5, 0.62], np.float32)) * red
 
+# MakeHuman's head texture has fairly strong forehead creases / pores: soften them (only where the portrait
+# does not cover the face) so the forehead reads as young, smooth skin
+SOFT = float(os.environ.get("HEAD_SOFTEN", "0.65"))
+x0h, y0h, x1h, y1h = box_px(BOX["head"])
+reg = face[y0h:y1h, x0h:x1h]
+reg[:] = reg * (1 - SOFT) + cv2.GaussianBlur(reg, (0, 0), 3.0) * SOFT
 m = pm[..., None]
 face = face * (1 - m) + prgb * m
 
@@ -79,7 +85,7 @@ eye = cv2.imread(os.path.join(U, "eyes/materials/brown_eye.png"), cv2.IMREAD_UNC
 # darker, less red iris (dark-brown Japanese eyes) while keeping the sclera: darken where saturation is high
 hsv = cv2.cvtColor(eye.astype(np.uint8), cv2.COLOR_BGR2HSV).astype(np.float32)
 sat = np.clip((hsv[..., 1] - 60) / 80, 0, 1)[..., None]
-dark = eye * np.array([0.42, 0.40, 0.36], np.float32)
+dark = eye * np.array([0.30, 0.29, 0.27], np.float32)
 eye = eye * (1 - sat) + dark * sat
 eye = eye * np.array([1.0, 0.985, 0.97], np.float32)      # slightly less pink sclera
 sample_affine(face, BOX["eye"], (0, 0, 1, 1), eye, pad=0)
