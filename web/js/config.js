@@ -33,7 +33,7 @@ export const DRIVER_NAME_MAX = 12; // characters of a custom driver name (Settin
 export const K = {
   theme: 'kd.theme', lang: 'kd.lang', quality: 'kd.quality', voice: 'kd.voice', apiKey: 'kd.geminiKey',
   profile: 'kd.profile', scores: 'kd.scores', pad: 'kd.pad', time: 'kd.time', volume: 'kd.volume',
-  micLang: 'kd.micLang', driverName: 'kd.driverName',
+  micLang: 'kd.micLang', driverName: 'kd.driverName', mouseSens: 'kd.mouseSens',
 };
 
 export const store = {

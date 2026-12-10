@@ -157,6 +157,7 @@ export default {
   q_high: '高',
   set_time: '時間帯',
   set_volume: '車の効果音の音量',
+  set_mouse_sens: 'マウス感度',
   set_voice: '{name}と音声で会話',
   set_voice_d: 'マイクとスピーカーを使います（Gemini Live）',
   set_mic_lang: 'マイクの言語',
@@ -176,7 +177,7 @@ export default {
   sc_drive: '↑ 発進　↓ 止まれ　← 左折　→ 右折　W 直進',
   sc_speed: 'E 速く　Q ゆっくり　X 急ブレーキ　P 路肩へ　R バック　U Uターン',
   sc_misc: 'H クラクション　Z ハザード　C カメラ　M マイク　T テキスト　Esc ポーズ',
-  sc_grab: 'A / D ハンドルを掴む　Space サイドブレーキ　ドラッグで見回す',
+  sc_grab: 'A / D ハンドルを掴む　Space サイドブレーキ　画面クリックでマウス視点',
   quit: 'タイトルに戻る',
   close: '閉じる',
   // ── destination
@@ -213,6 +214,7 @@ export default {
   // ── screen
   fs_prompt: 'タップして全画面に戻る',
   fs_enter: '全画面',
+  lock_hint: 'クリックで視点操作 / Esc で解除',
   paused_hidden: '一時停止中',
   update_ready: '新しいバージョンがあります。再読み込みで更新されます。',
 };

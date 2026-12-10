@@ -119,7 +119,7 @@ eng.start(); eng.pause(); eng.resume(); eng.dispose();
 eng.resize();                        // call after canvas CSS size changes (engine also observes)
 eng.command(name, arg)               // coach instruction to the AI driver -> { ok:boolean, message:string }
 eng.setOverride({ steer, brake })    // player grabs wheel (steer −1..1 or null) / pulls handbrake (0..1)
-eng.look(dxPixels, dyPixels)         // look around from the passenger seat (drag)
+eng.look(dxPixels, dyPixels)         // look around from the passenger seat (drag, or pointer-lock mouse movement)
 eng.setCamera('passenger'|'chase'|'hood'|'orbit')
 eng.setTimeOfDay(hours)              // 0..24
 eng.setQuality(q)

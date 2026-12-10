@@ -81,9 +81,18 @@ function makeScreen(game) {
   };
 }
 
+// ── pointer lock (mouse look) ──────────────────────────────────────────────────────
+const lockEl = () => d.pointerLockElement || d.mozPointerLockElement || null;
+/** Leave pointer lock (never touches fullscreen). Remembers that the exit was ours, not the player's Esc. */
+function releaseLock() {
+  if (!lockEl()) return;
+  if (G?.lock) G.lock.selfAt = performance.now();
+  try { (d.exitPointerLock || d.mozExitPointerLock)?.call(d); } catch { /* unsupported */ }
+}
+
 // ── overlays ────────────────────────────────────────────────────────────────────
 function showMessage(titleKey, bodyHtml, { retry } = {}) {
-  $('loading').hidden = true;
+  $('loading').hidden = true; releaseLock();
   $('msg-title').textContent = t(titleKey); $('msg-body').innerHTML = bodyHtml;
   $('msg-retry').hidden = !retry; $('msg').hidden = false; $('hud').hidden = true;
   $('msg-retry').onclick = retry || null;
@@ -193,6 +202,7 @@ function run(g, on) {
   // ── frame loop ──
   const frame = (now) => {
     g.raf = requestAnimationFrame(frame);
+    g.syncLock();
     if (g.paused) return;
     const st = eng.getState();
     g.state = st;
@@ -247,7 +257,7 @@ function run(g, on) {
   // ── text input ──
   function toggleSay(open, focus = true) {
     $('say').hidden = !open; $('say-toggle').setAttribute('aria-expanded', String(open));
-    if (open && focus) $('say-in').focus();
+    if (open && focus) { releaseLock(); $('say-in').focus(); }
   }
   g.toggleSay = toggleSay;
   $('say-toggle').onclick = () => toggleSay($('say').hidden);
@@ -272,6 +282,9 @@ function run(g, on) {
     let onControl = typing;
     try { onControl ||= !!ae?.matches?.('button,a[href],[role=listbox],[role=option],[role=switch]') && ae.matches(':focus-visible'); } catch { /* old engine */ }
     if (g.lost) return;
+    // While the mouse is locked the browser spends Esc on releasing it; never let that same press open the pause
+    // sheet (a press that arrives just after the release counts too). A second Esc, or the pause button, pauses.
+    if (k === 'Escape' && (g.lock?.on || performance.now() - (g.lock?.userExitAt || -1e9) < 300)) { releaseLock(); e.preventDefault(); return; }
     if (k === 'Escape') {
       if (!$('msg').hidden) return;
       if (!$('dest-sheet').hidden) closeDest();
@@ -300,20 +313,82 @@ function run(g, on) {
     if ((k === 'a' && held.steer < 0) || (k === 'd' && held.steer > 0)) setSteer(0);
     if (k === ' ' && held.brake) { setBrake(false); e.preventDefault(); } // only swallow the Space we used as the handbrake
   });
-  on(window, 'blur', () => { setSteer(0); setBrake(false); });
+  on(window, 'blur', () => { setSteer(0); setBrake(false); releaseLock(); });
 
-  // ── look around by dragging the canvas ──
+  // ── look around: mouse → pointer lock (FPS style); touch / pen / no Pointer Lock → drag the canvas ──
+  const SENS_MIN = 0.2, SENS_MAX = 3;
+  const clampSens = (v) => (Number.isFinite(v) ? Math.max(SENS_MIN, Math.min(SENS_MAX, v)) : 1);
+  const finePointer = matchMedia('(pointer:fine)'), anyFine = matchMedia('(any-pointer:fine)');
+  // ok: Pointer Lock usable (turns false for good after repeated failures, e.g. a sandboxed iframe) · on: locked
+  const lk = g.lock = { ok: typeof HTMLCanvasElement.prototype.requestPointerLock === 'function', on: false, ever: false, fails: 0,
+    pending: 0, seq: 0, viaPromise: false, warm: 0, selfAt: -1e9, userExitAt: -1e9, hint: null, sens: clampSens(parseFloat(store.get(K.mouseSens, ''))) };
   {
     const cv = $('cv'); let drag = null;
-    cv.addEventListener('pointerdown', (e) => { drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; try { cv.setPointerCapture(e.pointerId); } catch { /* noop */ } });
+    // The engine turns 0.0035 rad per pixel: ×0.9 makes ~1000 px of mouse travel ≈ 180° at sensitivity 1.
+    const BASE = 0.9, SPIKE = 400, MAX_STEP = 150, WARM_JUMP = 50;
+    const lockFail = (id) => {
+      if (lk.pending !== id) return;
+      lk.pending = 0;
+      if (!lk.ever && ++lk.fails >= 2) lk.ok = false; // never worked here: drag from now on
+    };
+    const requestLock = () => {
+      if (lk.pending || lk.on || G !== g) return;
+      const id = lk.pending = ++lk.seq, fail = () => lockFail(id);
+      let p;
+      try { p = cv.requestPointerLock({ unadjustedMovement: true }); } catch { try { p = cv.requestPointerLock(); } catch { return fail(); } }
+      lk.viaPromise = typeof p?.then === 'function';
+      // Raw (unaccelerated) movement is not available everywhere: retry with a plain request (still inside the gesture).
+      if (lk.viaPromise) {
+        p.catch(() => {
+          if (lk.pending !== id || G !== g) return;
+          let q; try { q = cv.requestPointerLock(); } catch { return fail(); }
+          if (typeof q?.then === 'function') q.catch(fail); else lk.viaPromise = false;
+        });
+      }
+      setTimeout(() => { if (lk.pending === id) lk.pending = 0; }, 2000); // no answer at all: allow a new request
+    };
+    on(d, 'pointerlockchange', () => {
+      const was = lk.on; lk.on = lockEl() === cv;
+      if (lk.on) { lk.ever = true; lk.fails = 0; lk.pending = 0; lk.warm = 3; drag = null; }
+      else if (was && performance.now() - lk.selfAt > 500) lk.userExitAt = performance.now(); // Esc / browser, not us
+    });
+    on(d, 'pointerlockerror', () => { if (!lk.viaPromise) lockFail(lk.pending); });
+    on(d, 'mousemove', (e) => {
+      if (!lk.on) return;
+      let mx = e.movementX || 0, my = e.movementY || 0;
+      const big = Math.max(Math.abs(mx), Math.abs(my));
+      // Some browsers report one huge jump right after locking (or now and then): drop it instead of spinning the view.
+      if (lk.warm > 0) { lk.warm--; if (big > WARM_JUMP) return; }
+      if (big > SPIKE) return;
+      mx = Math.max(-MAX_STEP, Math.min(MAX_STEP, mx)); my = Math.max(-MAX_STEP, Math.min(MAX_STEP, my));
+      const [dx, dy] = g.screen.toUi(mx * BASE * lk.sens, my * BASE * lk.sens);
+      if (dx || dy) eng.look(dx, dy);
+    });
+    cv.addEventListener('pointerdown', (e) => {
+      if (lk.on) return; // locked: the mouse only looks
+      if (e.pointerType === 'mouse' && lk.ok) {
+        if (e.button !== 0) return;
+        requestLock(); // until (unless) the lock is granted, this press still drags as before
+      }
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; try { cv.setPointerCapture(e.pointerId); } catch { /* noop */ }
+    });
     cv.addEventListener('pointermove', (e) => {
-      if (!drag || drag.id !== e.pointerId) return;
+      if (!drag || drag.id !== e.pointerId || lk.on) return;
       const [dx, dy] = g.screen.toUi(e.clientX - drag.x, e.clientY - drag.y);
       drag.x = e.clientX; drag.y = e.clientY;
       if (dx || dy) eng.look(dx, dy);
     });
     for (const ev of ['pointerup', 'pointercancel']) cv.addEventListener(ev, () => { drag = null; });
+    // Typing somewhere (say box, settings fields) needs the cursor back.
+    on(d, 'focusin', (e) => { if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName)) releaseLock(); });
   }
+  /** Hint + cursor: shown while Pointer Lock is usable with a mouse, the game runs and the view is not locked. */
+  g.syncLock = () => {
+    const mouse = lk.ok && finePointer.matches;
+    const show = mouse && !lk.on && !g.paused && !g.sheetOpen && $('dest-sheet').hidden && $('msg').hidden && $('loading').hidden;
+    if (show === lk.hint) return;
+    lk.hint = show; $('lock-hint').hidden = !show; game.classList.toggle('plock', mouse);
+  };
 
   // ── camera ──
   g.cam = 0;
@@ -329,7 +404,7 @@ function run(g, on) {
   };
   function openSheet() {
     if (g.sheetOpen) return;
-    g.sheetOpen = true; g.lastFocus = d.activeElement; setPaused(true);
+    g.sheetOpen = true; g.lastFocus = d.activeElement; setPaused(true); releaseLock();
     refreshSheet(); $('sheet').hidden = false; $('hud').inert = true; g.screen.fsPrompt(false);
     $('resume').focus();
   }
@@ -348,6 +423,7 @@ function run(g, on) {
     for (const r of game.querySelectorAll('input[name=theme]')) r.checked = r.value === g.boot.getTheme();
     g.syncQuality();
     $('vol').value = Math.round(volNow * 100); volOut(volNow);
+    $('sens-field').hidden = !(lk.ok && anyFine.matches); $('sens').value = lk.sens; sensOut(lk.sens);
     const tod = eng.getState().timeOfDay ?? 14;
     $('tod').value = tod; todOut(tod);
     $('voice-on').checked = akari.voiceEnabled;
@@ -370,6 +446,8 @@ function run(g, on) {
     volNow = Math.max(0, Math.min(1, Number(e.target.value) / 100)); volOut(volNow); store.set(K.volume, String(volNow));
     try { eng.setVolume?.(volNow); } catch { /* optional */ }
   });
+  const sensOut = (v) => { $('sens-out').textContent = `${v.toFixed(1)}×`; };
+  $('sens').addEventListener('input', (e) => { lk.sens = clampSens(Number(e.target.value)); sensOut(lk.sens); store.set(K.mouseSens, String(lk.sens)); });
   $('sheet').addEventListener('change', (e) => {
     const el = e.target;
     if (el.name === 'theme') g.boot.setTheme(el.value);
@@ -427,7 +505,7 @@ function run(g, on) {
       const n = d.createElement('span'); n.textContent = it.label; const m = d.createElement('b'); m.textContent = it.dist;
       b.append(n, m); list.append(b);
     }
-    g.destFocus = d.activeElement; g.destWasPaused = g.paused;
+    g.destFocus = d.activeElement; g.destWasPaused = g.paused; releaseLock();
     $('dest-sheet').hidden = false; $('hud').inert = true; $('sheet').inert = true;
     (list.querySelector('[aria-pressed=true]') || list.firstChild).focus();
   }
@@ -450,7 +528,7 @@ function run(g, on) {
 
   // ── lifecycle ──
   on(d, 'visibilitychange', () => {
-    if (d.hidden) setPaused(true); else { if (!g.sheetOpen) setPaused(false); g.screen.acquireWake(); }
+    if (d.hidden) { setPaused(true); releaseLock(); } else { if (!g.sheetOpen) setPaused(false); g.screen.acquireWake(); }
     akari.setHidden(d.hidden); // a long stay in the background releases the Live socket; it resumes on return
   });
   on(window, 'pagehide', () => saveScore(g));
@@ -531,6 +609,7 @@ function saveScore(g) {
 export function quit({ restart = false } = {}) {
   const g = G; if (!g) return;
   if (!g.lost) saveScore(g);
+  releaseLock();
   G = null;
   clearInterval(g.tipTimer);
   cancelAnimationFrame(g.raf);

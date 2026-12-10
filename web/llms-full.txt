@@ -28,7 +28,7 @@ start, stop, emergency stop, set a specific speed (km/h), faster, slower, turn l
 - Quick-command pad (touch or mouse): Go, Stop, Left, Right, Straight, U-turn, Faster, Slower, Pull over, Reverse, Horn, Hazard.
 - Keyboard: ↑ go, ↓ stop, ← left, → right, W straight, E faster, Q slower, X emergency brake, P pull over, R reverse, U U-turn, H horn, Z hazard, A / D grab the wheel, Space handbrake, C camera, M microphone, T text input, Esc pause/settings.
 - Text box: type an instruction instead of speaking.
-- Drag on the 3D view to look around from the passenger seat. Cameras: passenger seat, chase, hood, orbit.
+- Look around from the passenger seat: with a mouse, click the 3D view (pointer lock, Esc releases); on touch screens, drag. Cameras: passenger seat, chase, hood, orbit.
 
 ## HUD
 
