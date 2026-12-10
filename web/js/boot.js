@@ -128,8 +128,9 @@ d.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !pop.hidden) { 
 // ── start ─────────────────────────────────────────────────────────────────────
 const startBtn = $('start');
 let starting = false;
-async function start() {
+async function start(mission = null) {
   if (starting) return;
+  if (typeof mission !== 'string') mission = null; // click events
   starting = true; startBtn.setAttribute('aria-busy', 'true');
   // Fullscreen + orientation lock must be requested synchronously inside the user gesture.
   const fs = root.requestFullscreen || root.webkitRequestFullscreen;
@@ -138,7 +139,7 @@ async function start() {
   let app;
   try {
     app = await import('./app.js');
-    await app.startGame({ mock: params.get('mock') === '1', setTheme, getTheme, mountLangPicker });
+    await app.startGame({ mock: params.get('mock') === '1', setTheme, getTheme, mountLangPicker, mission, play: start });
   } catch (err) {
     console.warn('[boot] failed to start', err);
     // Tear the half-started game down (app keeps a live instance otherwise and every later Start would be ignored).
@@ -147,7 +148,12 @@ async function start() {
     try { if (d.fullscreenElement || d.webkitFullscreenElement) Promise.resolve((d.exitFullscreen || d.webkitExitFullscreen)?.call(d)).catch(() => {}); } catch { /* noop */ }
   } finally { starting = false; startBtn.removeAttribute('aria-busy'); }
 }
-startBtn.addEventListener('click', start);
+startBtn.addEventListener('click', () => start());
+// Missions / ranking (missions.js is only fetched when one of these is used).
+const loadMissions = () => import('./missions.js');
+$('missions-btn').addEventListener('click', () => loadMissions().then((m) => m.openMenu({ play: start })).catch((err) => console.warn('[boot] missions failed', err)));
+$('ranking-btn').addEventListener('click', () => loadMissions().then((m) => m.openRanking()).catch((err) => console.warn('[boot] ranking failed', err)));
+for (const b of [$('missions-btn'), $('ranking-btn')]) b.addEventListener('pointerenter', () => { loadMissions().then((m) => m.loadCss()).catch(() => {}); }, { once: true });
 d.addEventListener('kd:title', () => renderBest());
 // Warm the HTTP cache for the game shell when the player shows intent.
 startBtn.addEventListener('pointerenter', () => {
@@ -180,4 +186,4 @@ onLangChange(() => { renderAccount(authMod ? store.json(K.profile) : store.json(
   const l = root.dataset.lang;
   setLang(LOCALES.includes(l) ? l : 'en', { persist: params.has('lang') });
 }
-if (params.get('autostart') === '1' && params.get('mock') === '1') start();
+if (params.get('autostart') === '1' && params.get('mock') === '1') start(/^[a-z0-9_]{1,32}$/.test(params.get('mission') || '') ? params.get('mission') : null);

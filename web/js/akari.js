@@ -1,6 +1,6 @@
 // Akari's "brain" bridge: routes instructions and engine events either to Gemini Live (voice) or to the
 // offline canned-line fallback, and keeps the mic/voice status shown in the HUD in sync.
-import { K, store, getApiKey } from './config.js';
+import { K, store, getApiKey, liveVoice } from './config.js';
 import { t, getLang, BCP47, micLang, customDriverName } from './i18n.js';
 import { offlineLine, speak, stopSpeaking, offlineVoiceLevel, parseInstruction } from './akari-offline.js';
 import { functionDeclarations, systemInstruction, toCommand, stateSummary, stateLine, eventText } from './persona.js';
@@ -10,7 +10,7 @@ import { getProfile } from './auth.js';
 const EVENTS = {
   collision: [9, 4000], arrived: [9, 0], red_light_run: [8, 4000], wrong_way: [7, 12000], near_miss: [6, 8000],
   speeding: [5, 20000], red_light_ahead: [5, 10000], destination: [4, 0], button: [4, 0], override_steer: [3, 15000],
-  override_brake: [3, 15000], stalled: [2, 30000], need_direction: [6, 5000], turn_done: [1, 20000],
+  override_brake: [3, 15000], stalled: [2, 30000], need_direction: [6, 5000], turn_done: [1, 20000], mission: [10, 0],
 };
 const MIN_GAP = 3000;         // between two narrated events
 const STATE_EVERY = 6000;     // silent state line period (only when changed)
@@ -25,6 +25,8 @@ export class Akari {
     this.lastSent = {}; this.lastEventAt = 0; this.pending = null; this.lastState = ''; this.lastStateAt = 0;
     this.speaking = false; this.greeted = false; this.warned = {};
     this.disposed = false; this.hiddenTimer = 0;
+    this.missionContext = ''; // Japanese description of the running mission (missions.js), part of the system prompt
+    this.onCommand = null;    // (cmd, arg, source, result) observer (missions.js)
     this.renderStatus();
   }
 
@@ -34,10 +36,10 @@ export class Akari {
   sessionOptions() {
     const lang = getLang();
     return {
-      apiKey: getApiKey(), lang: BCP47[lang], micLang: micLang(),
+      apiKey: getApiKey(), lang: BCP47[lang], micLang: micLang(), voiceName: liveVoice(),
       systemInstruction: systemInstruction(lang, {
         pois: this.eng.pois || [], playerName: getProfile()?.given_name || '',
-        driverName: customDriverName(), localName: t('akari'), micLang: micLang(),
+        driverName: customDriverName(), localName: t('akari'), micLang: micLang(), mission: this.missionContext,
       }),
       functionDeclarations: functionDeclarations(this.eng.pois || []),
     };
@@ -113,13 +115,13 @@ export class Akari {
       this.lastState = '';
       if (!info.resumed && !this.greeted) {
         this.greeted = true;
-        this.live.sendEvent('[イベント: 教官が助手席に乗り込んでシートベルトを締めた。レッスン開始。まだ車は停まっている]');
+        this.live.sendEvent('[イベント: お兄ちゃんが助手席に乗り込んでシートベルトを締めた。運転の練習スタート。まだ車は停まっている]');
         this.lastEventAt = performance.now();
       } else if (!info.resumed) {
         // Fresh session in the middle of a drive (language / key change, lost handle): tell her where things stand.
         let line = '';
         try { line = stateLine(this.eng.getState(), this.eng.pois || []); } catch { /* engine not ready */ }
-        if (line) { this.live.sendContext(`[状況] レッスンの途中で通信がつながり直した。挨拶はやり直さず、そのまま運転を続ける。\n${line}`); this.lastState = line; this.lastStateAt = performance.now(); }
+        if (line) { this.live.sendContext(`[状況] 練習の途中で通信がつながり直した。挨拶はやり直さず、そのまま運転を続ける。\n${line}`); this.lastState = line; this.lastStateAt = performance.now(); }
       }
       if (!this.warned.connected) { this.warned.connected = true; this.hud.toast(t('voice_connected'), 'good'); }
     } else if (state === 'error') this.fail(info.reason);
@@ -149,6 +151,7 @@ export class Akari {
     try { res = this.eng.command(cmd, arg) || { ok: true, message: '' }; }
     catch (err) { res = { ok: false, message: String(err?.message || err) }; }
     if (source !== 'model') this.narrate({ type: 'button', cmd, ok: res.ok });
+    try { this.onCommand?.(cmd, arg, source, res); } catch (err) { console.warn('[akari] command observer', err); }
     return res;
   }
 
@@ -195,9 +198,10 @@ export class Akari {
     } else if (ev.type === 'red_light_ahead' && ev.noticed === false) {
       // She has not seen the light: no line from her (the HUD toast tells the instructor to warn her).
     } else {
-      const key = ev.type === 'button' ? ev.cmd : ev.type === 'destination' && !ev.poiId ? 'free' : ev.type;
+      const key = ev.type === 'button' ? ev.cmd : ev.type === 'mission' ? ev.key : ev.type === 'destination' && !ev.poiId ? 'free' : ev.type;
       this.offlineSay(ev.type === 'button' && ev.ok === false ? 'unknown' : key);
-      if (EMOTE[ev.type]) try { this.eng.command('emote', EMOTE[ev.type]); } catch { /* optional */ }
+      const emo = ev.emote || EMOTE[ev.type];
+      if (emo) try { this.eng.command('emote', emo); } catch { /* optional */ }
     }
   }
 
@@ -208,6 +212,9 @@ export class Akari {
     speak(line, { enabled: this.voiceEnabled });
     this.offlineBusyUntil = performance.now() + 1500 + line.length * 80;
   }
+
+  /** Mission context (missions.js): kept in the system prompt so that a session restart still knows it. */
+  setMission(text) { this.missionContext = text || ''; }
 
   greetOffline() { if (!this.greeted && !this.liveReady) { this.greeted = true; this.offlineSay('hello'); } }
 

@@ -18,7 +18,23 @@ export const LIVE_MODELS = [
   'models/gemini-3.1-flash-live-preview',
   'models/gemini-2.5-flash-native-audio-latest',
 ];
-export const LIVE_VOICE = 'Leda'; // bright, youthful female preset voice
+export const LIVE_VOICE = 'Leda'; // default: youthful female preset voice
+// Prebuilt Live voices the player can pick (Settings). All verified with gemini-4-live. `f` = female-sounding (listed
+// first: the driver is a woman), `d` = descriptor key suffix in the locales (voice_d_<d>).
+export const LIVE_VOICES = [
+  { id: 'Leda', f: 1, d: 'youthful' }, { id: 'Zephyr', f: 1, d: 'bright' }, { id: 'Kore', f: 1, d: 'firm' },
+  { id: 'Aoede', f: 1, d: 'breezy' }, { id: 'Callirrhoe', f: 1, d: 'easygoing' }, { id: 'Autonoe', f: 1, d: 'bright' },
+  { id: 'Despina', f: 1, d: 'smooth' }, { id: 'Erinome', f: 1, d: 'clear' }, { id: 'Laomedeia', f: 1, d: 'upbeat' },
+  { id: 'Achernar', f: 1, d: 'soft' }, { id: 'Pulcherrima', f: 1, d: 'forward' }, { id: 'Sulafat', f: 1, d: 'warm' },
+  { id: 'Vindemiatrix', f: 1, d: 'gentle' }, { id: 'Gacrux', f: 1, d: 'mature' },
+  { id: 'Puck', f: 0, d: 'upbeat' }, { id: 'Charon', f: 0, d: 'informative' }, { id: 'Fenrir', f: 0, d: 'excitable' },
+  { id: 'Orus', f: 0, d: 'firm' }, { id: 'Schedar', f: 0, d: 'even' }, { id: 'Achird', f: 0, d: 'friendly' },
+];
+export const liveVoice = () => { const v = store.get(K.liveVoice, ''); return LIVE_VOICES.some((x) => x.id === v) ? v : LIVE_VOICE; };
+
+// Online leaderboard (Cloudflare Worker). GET /scores?mission=<id>&limit=50, POST /scores. The game never waits on it.
+export const SCORES_API = 'https://kd-live-proxy.6j.workers.dev';
+export const NICK_MAX = 16;
 
 export const GOOGLE_CLIENT_ID = '628607829305-vaq4a7km6nbpht6jgoll3h6m8t5uhe21.apps.googleusercontent.com';
 export const GIS_SRC = 'https://accounts.google.com/gsi/client';
@@ -34,6 +50,7 @@ export const K = {
   theme: 'kd.theme', lang: 'kd.lang', quality: 'kd.quality', voice: 'kd.voice', apiKey: 'kd.geminiKey',
   profile: 'kd.profile', scores: 'kd.scores', pad: 'kd.pad', time: 'kd.time', volume: 'kd.volume',
   micLang: 'kd.micLang', driverName: 'kd.driverName', mouseSens: 'kd.mouseSens',
+  liveVoice: 'kd.liveVoice', missions: 'kd.missions', nick: 'kd.nick', freeSubmitted: 'kd.freeSubmitted',
 };
 
 export const store = {

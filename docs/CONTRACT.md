@@ -124,6 +124,7 @@ eng.setCamera('passenger'|'chase'|'hood'|'orbit')
 eng.setTimeOfDay(hours)              // 0..24
 eng.setQuality(q)
 eng.setDestination(poiId | null)     // route guidance target
+eng.respawn(x?, z?, headingDeg?)     // car back to the map spawn (or given point), parked, destination cleared
 eng.setVoiceLevel(0..1)              // current TTS loudness → mouth / head animation
 eng.getState()  // { speedKmh, limitKmh, gear:'P'|'D'|'R', signal:'off'|'left'|'right'|'hazard', steer,
                 //   pos:[x,z], headingDeg (0 = north, clockwise), street:{ja,en,..}|null,

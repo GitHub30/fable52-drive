@@ -169,12 +169,12 @@ export class LiveSession {
   setState(s, info) { this.state = s; this.o.onState?.(s, info || {}); }
 
   buildSetup() {
-    const { lang, micLang, systemInstruction, functionDeclarations } = this.o;
+    const { lang, micLang, systemInstruction, functionDeclarations, voiceName } = this.o;
     const setup = {
       model: this.model,
       generationConfig: {
         responseModalities: ['AUDIO'],
-        speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: LIVE_VOICE } }, ...(this.minimal ? {} : { languageCode: lang }) },
+        speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voiceName || LIVE_VOICE } }, ...(this.minimal ? {} : { languageCode: lang }) },
       },
       systemInstruction: { parts: [{ text: systemInstruction }] },
       tools: [{ functionDeclarations }],

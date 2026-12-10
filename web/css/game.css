@@ -180,10 +180,10 @@ input[type=range]{width:100%;height:48px;margin:0;accent-color:#c2183f;touch-act
 .switch input:focus-visible+.knob{outline:3px solid var(--focus);outline-offset:2px}
 .switch b{display:block}
 #key-form .row,#name-form .row{margin-top:0;flex-wrap:nowrap}
-#api-key,#driver-name,#mic-lang{flex:1;min-width:0;height:48px;padding:0 14px;border-radius:14px;border:1px solid var(--hud-ink2);background:transparent;color:inherit;font:inherit;font-size:16px}
-#mic-lang{flex:none;width:100%;cursor:pointer}
-#mic-lang option{background:#fff;color:#12131b}
-[data-theme=dark] #mic-lang option{background:#1c2030;color:#fff}
+#api-key,#driver-name,#mic-lang,#live-voice{flex:1;min-width:0;height:48px;padding:0 14px;border-radius:14px;border:1px solid var(--hud-ink2);background:transparent;color:inherit;font:inherit;font-size:16px}
+#mic-lang,#live-voice{flex:none;width:100%;cursor:pointer}
+#mic-lang option,#live-voice option,#live-voice optgroup{background:#fff;color:#12131b}
+[data-theme=dark] #mic-lang option,[data-theme=dark] #live-voice option,[data-theme=dark] #live-voice optgroup{background:#1c2030;color:#fff}
 .acct .row{margin-top:2px}
 .stat{font-size:.9rem;color:var(--hud-ink2)}
 .stat b{color:var(--hud-ink)}

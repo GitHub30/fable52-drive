@@ -792,6 +792,15 @@ async function build(canvas, opts, gpu) {
       destId = id; wasm.set_dest(p.x, p.z);
       return true;
     },
+    /** Put the player car back at the map spawn (or x/z/heading), parked, with no destination. */
+    respawn(x, z, headingDeg) {
+      const sp = mapInfo.spawn || { x: 0, z: 0, headingDeg: 0 };
+      const ok = Number.isFinite(x) && Number.isFinite(z);
+      destId = null; wasm.clear_dest();
+      wasm.spawn(ok ? x : sp.x, ok ? z : sp.z, ok && Number.isFinite(headingDeg) ? headingDeg : sp.headingDeg);
+      chase = null; acc = 0;
+      return true;
+    },
     setVoiceLevel(v) { voice = clamp(Number(v) || 0, 0, 1); },
     getState,
     /** Debug / testing hooks (not part of the public contract). */

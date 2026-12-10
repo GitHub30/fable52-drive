@@ -1,10 +1,11 @@
 // Game shell: loaded only after the player presses Start. Imports the engine lazily, wires the HUD,
 // controls, voice (Akari), settings and screen handling (fullscreen / landscape / wake lock).
-import { K, store, ROOT, MIC_LANGS, DRIVER_NAME_MAX } from './config.js';
+import { K, store, ROOT, MIC_LANGS, DRIVER_NAME_MAX, LIVE_VOICES, liveVoice } from './config.js';
 import { t, getLang, applyI18n, onLangChange, pickName, customDriverName } from './i18n.js';
 import { cleanName } from './persona.js';
 import { GAME_HTML, Hud } from './hud.js';
 import { Akari } from './akari.js';
+import { offlineLine } from './akari-offline.js';
 import * as auth from './auth.js';
 
 const d = document, root = d.documentElement, $ = (id) => d.getElementById(id);
@@ -144,6 +145,8 @@ export async function startGame(boot) {
   };
   const load = async () => {
     let mod;
+    // Missions mode: its module loads in parallel with the engine (never on the free-drive path).
+    const missionsP = boot.mission ? import('./missions.js').catch((err) => { console.warn('[app] missions.js failed', err); return null; }) : null;
     try { mod = await importEngine(boot.mock); }
     catch (err) {
       if (G !== g) return;
@@ -168,6 +171,8 @@ export async function startGame(boot) {
       return showMessage('err_title', `<p>${esc(t('err_engine'))}</p><p class="hint">${esc(err?.message || '')}</p>`, { retry });
     }
     if (G !== g) { g.eng.dispose(); return; }
+    g.M = missionsP ? await missionsP : null;
+    if (G !== g) { g.eng.dispose(); return; }
     stopTips();
     run(g, on);
     for (const ev of queued) onEvent(g, ev);
@@ -179,6 +184,7 @@ function run(g, on) {
   const { eng, game } = g;
   const hud = g.hud = new Hud(eng, ASSETS);
   const akari = g.akari = new Akari({ eng, hud, onNeedText: () => { if (!coarse()) toggleSay(true, false); } });
+  akari.onCommand = (cmd, arg, source, res) => g.mission?.onCommand(cmd, arg, source, res);
   $('hud').hidden = false;
   // Effective graphics quality: the stored choice, or what the engine picked / dropped to while on "auto".
   g.syncQuality = () => {
@@ -200,16 +206,24 @@ function run(g, on) {
   g.screen.layout(); g.screen.checkFs();
 
   // ── frame loop ──
+  let lastNow = performance.now();
   const frame = (now) => {
     g.raf = requestAnimationFrame(frame);
     g.syncLock();
+    const dt = Math.min(0.1, Math.max(0, (now - lastNow) / 1000)); lastNow = now;
     if (g.paused) return;
     const st = eng.getState();
     g.state = st;
     hud.update(st, now);
     akari.tick(now, st);
+    g.mission?.tick(st, dt);
   };
   g.raf = requestAnimationFrame(frame);
+
+  // ── missions ──
+  if (g.M && g.boot.mission) startMission(g, g.boot.mission, { brief: true });
+  $('s-mretry').hidden = !g.mission;
+  $('s-mretry').onclick = () => { if (!g.mission) return; closeSheet(); missionRetry(g, g.mission.m.id); };
 
   // ── voice ──
   if (akari.voiceEnabled) akari.enableVoice(); else { akari.renderStatus(); }
@@ -286,14 +300,14 @@ function run(g, on) {
     // sheet (a press that arrives just after the release counts too). A second Esc, or the pause button, pauses.
     if (k === 'Escape' && (g.lock?.on || performance.now() - (g.lock?.userExitAt || -1e9) < 300)) { releaseLock(); e.preventDefault(); return; }
     if (k === 'Escape') {
-      if (!$('msg').hidden) return;
+      if (!$('msg').hidden || g.mission?.modalOpen) return;
       if (!$('dest-sheet').hidden) closeDest();
       else if (g.sheetOpen) closeSheet();
       else if (onControl) ae.blur();
       else openSheet();
       e.preventDefault(); return;
     }
-    const modal = g.sheetOpen || !$('msg').hidden || !$('dest-sheet').hidden || !$('loading').hidden || !!game.querySelector('[role=listbox]:not([hidden])');
+    const modal = g.sheetOpen || !$('msg').hidden || !$('dest-sheet').hidden || !$('loading').hidden || !!g.mission?.modalOpen || !!game.querySelector('[role=listbox]:not([hidden])');
     if (onControl || modal) return;
     if (k === 'a' || k === 'd') { setSteer(k === 'a' ? -1 : 1); e.preventDefault(); return; }
     // Space is the handbrake while driving, unless a control has keyboard focus or a dialog is open (handled above).
@@ -385,7 +399,7 @@ function run(g, on) {
   /** Hint + cursor: shown while Pointer Lock is usable with a mouse, the game runs and the view is not locked. */
   g.syncLock = () => {
     const mouse = lk.ok && finePointer.matches;
-    const show = mouse && !lk.on && !g.paused && !g.sheetOpen && $('dest-sheet').hidden && $('msg').hidden && $('loading').hidden;
+    const show = mouse && !lk.on && !g.paused && !g.sheetOpen && !g.mission?.modalOpen && $('dest-sheet').hidden && $('msg').hidden && $('loading').hidden;
     if (show === lk.hint) return;
     lk.hint = show; $('lock-hint').hidden = !show; game.classList.toggle('plock', mouse);
   };
@@ -432,6 +446,7 @@ function run(g, on) {
     const ml = store.get(K.micLang, '');
     $('mic-lang').value = MIC_LANGS.includes(ml) ? ml : '';
     $('driver-name').value = customDriverName(); $('driver-name').placeholder = t('akari');
+    renderVoices();
     $('name-help').textContent = t('set_name_help');
     const dest = g.state?.dest?.id, p = eng.pois?.find((x) => x.id === dest);
     $('s-dest-name').textContent = dest ? pickName(p?.name) || dest : t('hud_free');
@@ -453,11 +468,23 @@ function run(g, on) {
     if (el.name === 'theme') g.boot.setTheme(el.value);
     else if (el.name === 'quality') { store.set(K.quality, el.value); eng.setQuality(el.value); g.syncQuality(); }
     else if (el.id === 'voice-on') { el.checked ? akari.enableVoice() : akari.disableVoice(); if (!el.checked && !coarse()) toggleSay(true, false); }
+    else if (el.id === 'live-voice') {
+      const v = LIVE_VOICES.some((x) => x.id === el.value) ? el.value : null;
+      if ((v || '') !== store.get(K.liveVoice, '')) { store.set(K.liveVoice, v); akari.refreshSession(); hud.toast(t('voice_changed', { voice: v || liveVoice() }), 'good'); }
+    }
     else if (el.id === 'mic-lang') {
       const v = MIC_LANGS.includes(el.value) ? el.value : '';
       if (v !== store.get(K.micLang, '')) { store.set(K.micLang, v || null); akari.refreshSession(); } // transcription language is fixed at setup
     }
   });
+  // Her Live voice: female-sounding presets first (she is a woman), every verified preset selectable.
+  function renderVoices() {
+    const sel = $('live-voice'), cur = liveVoice();
+    const opt = (v) => `<option value="${v.id}"${v.id === cur ? ' selected' : ''}>${v.id} – ${esc(t('voice_d_' + v.d))}</option>`;
+    sel.innerHTML = `<optgroup label="${esc(t('voice_g_f'))}">${LIVE_VOICES.filter((v) => v.f).map(opt).join('')}</optgroup>`
+      + `<optgroup label="${esc(t('voice_g_m'))}">${LIVE_VOICES.filter((v) => !v.f).map(opt).join('')}</optgroup>`;
+    sel.value = cur;
+  }
   // Driver name: sanitised like the names that go into the prompt; empty = the default (あかり / Akari / 明里…).
   $('name-form').addEventListener('submit', (e) => {
     e.preventDefault();
@@ -585,6 +612,7 @@ function onEvent(g, ev) {
     default: break;
   }
   g.akari.onEngineEvent(ev);
+  g.mission?.onEvent(ev);
 }
 
 /** The WebGPU device is gone (driver reset, GPU process crash…): stop everything and offer a clean restart. */
@@ -606,9 +634,46 @@ function saveScore(g) {
   try { const s = g.eng?.getState().score; if (s > 0) auth.recordScore(s); } catch { /* engine gone */ }
 }
 
+/** Free drive → the "free" online board (fire-and-forget; only a new device best, only with a name). */
+function submitFree(g) {
+  if (g.boot.mission || g.lost) return;
+  let s = 0; try { s = g.eng?.getState().score || 0; } catch { return; }
+  if (s > 0) import('./scores.js').then((m) => m.submitFreeBest(s)).catch(() => {});
+}
+
+// ── missions ────────────────────────────────────────────────────────────────────
+function startMission(g, id, { brief = true } = {}) {
+  g.mission?.dispose();
+  g.boot = { ...g.boot, mission: id };
+  const app = {
+    get eng() { return g.eng; }, get hud() { return g.hud; }, get akari() { return g.akari; }, get state() { return g.state; },
+    game: g.game, offlineLine,
+    retry: (mid) => missionRetry(g, mid),
+    toMenu: (mid) => { const boot = g.boot; quit(); import('./missions.js').then((m) => m.openMenu({ play: (x) => boot.play?.(x), focusId: mid })); },
+    toTitle: () => quit(),
+  };
+  const run = g.mission = new g.M.MissionRun(app, id);
+  if (brief) run.begin(); else { run.begin(); run.restart(); }
+}
+
+/** Retry (same id: straight back to the start) or next mission (briefing first). Without an in-place respawn the game reloads. */
+function missionRetry(g, id) {
+  if (G !== g || !g.M) return;
+  if (!g.M.canRespawn(g.eng)) {
+    const boot = { ...g.boot, mission: id };
+    quit({ restart: true });
+    startGame(boot).catch((err) => { console.warn('[app] restart failed', err); quit(); });
+    return;
+  }
+  if (g.mission && g.mission.m.id === id) g.mission.restart();
+  else startMission(g, id, { brief: true });
+  $('s-mretry').hidden = false;
+}
+
 export function quit({ restart = false } = {}) {
   const g = G; if (!g) return;
-  if (!g.lost) saveScore(g);
+  if (!g.lost) { saveScore(g); submitFree(g); }
+  try { g.mission?.dispose(); } catch { /* noop */ }
   releaseLock();
   G = null;
   clearInterval(g.tipTimer);

@@ -13,6 +13,12 @@ const POIS = [
   { id: 'umeda_sky', kind: 'landmark', x: -480, z: -360, name: { ja: '梅田スカイビル', en: 'Umeda Sky Building', zh: '梅田蓝天大厦', ko: '우메다 스카이 빌딩', vi: 'Umeda Sky Building' } },
   { id: 'osaka_station', kind: 'station', x: 0, z: 0, name: { ja: '大阪駅', en: 'Osaka Station', zh: '大阪站', ko: '오사카역', vi: 'Ga Osaka' } },
   { id: 'ohatsu_tenjin', kind: 'shrine', x: 360, z: 360, name: { ja: 'お初天神', en: 'Ohatsu Tenjin Shrine', zh: '露天神社', ko: '오하쓰 텐진', vi: 'Đền Ohatsu Tenjin' } },
+  // ids used by the missions (js/missions.js), laid out on the mock street grid
+  { id: 'herbis_plaza', kind: 'shopping', x: -120, z: -240, name: { ja: 'ハービスPLAZA', en: 'Herbis Plaza', zh: 'Herbis PLAZA', ko: '허비스 PLAZA', vi: 'Herbis Plaza' } },
+  { id: 'kitashinchi', kind: 'landmark', x: 240, z: 240, name: { ja: '北新地', en: 'Kitashinchi', zh: '北新地', ko: '기타신치', vi: 'Kitashinchi' } },
+  { id: 'hankyu_dept', kind: 'shopping', x: 120, z: -120, name: { ja: '阪急うめだ本店', en: 'Hankyu Umeda Main Store', zh: '阪急梅田总店', ko: '한큐 우메다 본점', vi: 'Hankyu Umeda' } },
+  { id: 'chayamachi_nu', kind: 'shopping', x: 240, z: -360, name: { ja: '茶屋町・NU茶屋町', en: 'Chayamachi / NU Chayamachi', zh: '茶屋町', ko: '차야마치', vi: 'Chayamachi' } },
+  { id: 'grand_front', kind: 'shopping', x: -120, z: -360, name: { ja: 'グランフロント大阪', en: 'Grand Front Osaka', zh: '大阪 Grand Front', ko: '그랜드 프론트 오사카', vi: 'Grand Front Osaka' } },
 ];
 const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]]; // N E S W (x east, z south)
 
@@ -39,7 +45,7 @@ export async function createEngine(canvas, opts = {}) {
   const emit = (ev) => { try { opts.onEvent?.(ev); } catch (e) { console.error(e); } };
   // Test hooks (tools/web/shots.mjs): inject engine events / extra getState() fields the mock does not simulate
   // itself (gpu_lost, quality, needsDirection, mode…).
-  const hook = window.__kdMock = { emit, state: {} };
+  const hook = window.__kdMock = { emit, state: {}, teleport: null };
   const mm = makeMinimap();
   const S = {
     x: 0, z: 60, dir: 0, heading: 0, speed: 0, target: 0, gear: 'P', signal: 'off', pending: null, steerO: null, brakeO: 0,
@@ -198,6 +204,8 @@ export async function createEngine(canvas, opts = {}) {
         default: return { ok: false, message: `unknown command ${name}` };
       }
     },
+    /** Back to the spawn point, parked (used by missions for an in-place retry). */
+    respawn() { Object.assign(S, { x: 0, z: 60, dir: 0, heading: 0, speed: 0, target: 0, gear: 'P', signal: 'off', pending: null, reverseLeft: 0, stoppedFor: 0, wasMoving: false }); },
     setOverride({ steer, brake } = {}) { if (steer !== undefined) S.steerO = steer; if (brake !== undefined) S.brakeO = brake || 0; },
     look(dx, dy) { S.lookX = Math.max(-300, Math.min(300, S.lookX + dx)); S.lookY += dy; },
     setCamera(c) { S.cam = c; },
@@ -216,5 +224,7 @@ export async function createEngine(canvas, opts = {}) {
       };
     },
   };
+  // test hook: put the car somewhere on the grid (x, z on a street line; dir 0..3 = N E S W)
+  hook.teleport = (x, z, dir = S.dir) => { Object.assign(S, { x, z, dir, heading: dir * 90 }); };
   return eng;
 }

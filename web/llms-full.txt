@@ -5,7 +5,7 @@ Other names: 教关西美女开车 (zh), 간사이 미녀에게 운전 가르치
 
 ## What it is
 
-"Teach a Kansai Beauty to Drive" is a free, original, single-player browser game. The player is a driving instructor sitting in the passenger seat (left seat — Japan drives on the left with right-hand-drive cars). The driver is Akari (あかり), an original fictional character: 22 years old, born and raised in Tennoji, Osaka, cheerful, funny, a bit of a scaredy-cat, and the holder of a driving licence that is only a week old. She speaks warm Kansai dialect (Osaka-ben). In small talk she may mention her home turf of Tennoji, her favourite food (Yang Guo Fu Malatang, 楊国福麻辣湯) and badminton, which she plays at Hannan University (阪南大学). Players can give her a different name in Settings.
+"Teach a Kansai Beauty to Drive" is a free, original, single-player browser game. The player sits in the passenger seat (left seat — Japan drives on the left with right-hand-drive cars) as "big bro" (お兄ちゃん): the neighbour from Tennoji she has known since childhood (not a relative), who is helping her practise. The driver is Akari (あかり), an original fictional adult character: 22 years old, born and raised in Tennoji, Osaka, cheerful, overconfident, easily distracted, a bit of a scaredy-cat, and the holder of a driving licence that is only a week old. The tone is wholesome, teasing banter. She speaks warm Kansai dialect (Osaka-ben). In small talk she may mention her home turf of Tennoji, her favourite food (Yang Guo Fu Malatang, 楊国福麻辣湯) and badminton, which she plays at Hannan University (阪南大学). Players can give her a different name in Settings.
 
 The player talks to Akari with their real voice. Akari is driven by the Gemini Live API (real-time speech-to-speech AI): she hears the instruction, calls the matching driving function in the game engine, and answers in one or two short spoken sentences — because she is busy driving. You can interrupt her mid-sentence (barge-in).
 
@@ -13,7 +13,7 @@ The setting is the real Osaka Station / Umeda area (about 1.6 km × 1.6 km) rebu
 
 ## How to play
 
-1. Open the page and press Start. Allow the microphone (optional).
+1. Open the page and press Free drive or Missions. Allow the microphone (optional).
 2. Tell Akari what to do in natural language: "発進して" / "start driving", "次の交差点を左" / "turn left at the next intersection", "もうちょいゆっくり" / "a bit slower", "止まって" / "stop", "路肩に寄せて" / "pull over".
 3. Pick a destination (for example HEP FIVE, Umeda Sky Building, Osaka Station) or just free-drive.
 4. Watch the traffic lights and speed limit shown in the HUD and warn her in time.
@@ -21,7 +21,7 @@ The setting is the real Osaka Station / Umeda area (about 1.6 km × 1.6 km) rebu
 
 ## Instructions Akari understands
 
-start, stop, emergency stop, set a specific speed (km/h), faster, slower, turn left / turn right / go straight at the next intersection, U-turn, pull over, reverse a few metres, turn signals and hazard lights, horn, headlights, drive to a named destination by herself, look at the instructor or the road. She asks back when an instruction is vague, may mix up left and right when she panics, and refuses dangerous requests at first.
+start, stop, emergency stop, set a specific speed (km/h), faster, slower, turn left / turn right / go straight at the next intersection, U-turn, pull over, reverse a few metres, turn signals and hazard lights, horn, headlights, drive to a named destination by herself, look at the player or the road. Precise instructions are always executed exactly, and "stop" always works immediately. Vague ones ("a bit right", "do it nicely") get confident, liberal and sometimes wrong interpretations; she starts chatting about her own life at the worst moments, makes excuses and cheeky comebacks when scolded, panics loudly in near misses and celebrates small wins far too much. She may mix up left and right when she panics, and refuses dangerous requests at first.
 
 ## Controls without a microphone
 
@@ -34,9 +34,13 @@ start, stop, emergency stop, set a specific speed (km/h), faster, slower, turn l
 
 Speedometer with speed-limit badge, gear and turn-signal indicators, next traffic light with distance, current street name, heading-up minimap with destination marker, score, coaching toasts (+ smooth stop, − red light run …), live captions for both Akari and the player.
 
+## Missions
+
+Nine original missions on the real Umeda map, unlocked one by one: Exactly 100 m (stop at the 100 m mark; the distance readout goes blank after 60 m), Tea at Herbis (no red-light runs), Signal Master (4 signalised junctions cleanly), Left-Right-Right-Left (called turn sequence), Catch the Ferris Wheel (HEP FIVE within 3:30), Kitashinchi by Night (21:00, headlights), Late for the Sky Garden (Akari speeds up on her own; keep total speeding under 25 s), Park at Ohatsu Tenjin (pull over within 30 m), Umeda Grand Tour (5 checkpoints). Each has a briefing card, live goal tracker, fail conditions (heavy crash, too many collisions or red lights, wrong way, time limit), a result screen with score, time and 1–3 stars, retry / next, and an online leaderboard.
+
 ## Scoring
 
-Points for safe driving, signalling before turns, stopping at red lights and arriving at the destination. Penalties for collisions, near misses, running red lights, speeding and wrong-way driving. Best scores are stored locally (per Google account if signed in, otherwise as guest).
+Points for safe driving, signalling before turns, stopping at red lights and arriving at the destination. Penalties for collisions, near misses, running red lights, speeding and wrong-way driving. Best scores are stored locally (per Google account if signed in, otherwise as guest). Mission results and the free-drive best also go to online leaderboards.
 
 ## Technology
 
@@ -65,7 +69,7 @@ Q: Can I play on a phone?
 A: Yes. The game goes fullscreen landscape on Start; on iPhone it rotates itself.
 
 Q: What happens to my voice?
-A: Audio is streamed from your browser directly to Google's Gemini Live API for the conversation. The site itself has no server-side storage. Scores and settings are kept in your browser's localStorage. You may enter your own Gemini API key in Settings; it is stored only in your browser.
+A: Audio is streamed to Google's Gemini Live API for the conversation (through the game's relay when you have not entered your own key). The site does not store audio. Leaderboard entries (name, score, time, stars) are stored online. Scores and settings are kept in your browser's localStorage. You may enter your own Gemini API key in Settings; it is stored only in your browser.
 
 Q: Is this related to any other game or real person?
 A: No. It is an original work; the character, car and art are fictional and original. The city geometry comes from open data.

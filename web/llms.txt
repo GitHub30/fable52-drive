@@ -1,6 +1,6 @@
 # 関西美女に運転を教える (Teach a Kansai Beauty to Drive)
 
-> A free, original browser game. The player sits in the passenger seat and coaches Akari — a cheerful 22-year-old from Tennoji, Osaka with a brand-new driving licence who speaks Kansai dialect — by live voice through a 3D recreation of the real Osaka Station / Umeda district. Voice conversation uses the Gemini Live API; rendering uses a custom WebGPU engine. No install, no account, works without a microphone.
+> A free, original browser game. The player sits in the passenger seat as "big bro" (お兄ちゃん — the neighbour she grew up with, not a relative) and coaches Akari — an overconfident, easily distracted 22-year-old from Tennoji, Osaka with a brand-new driving licence who speaks Kansai dialect — by live voice through a 3D recreation of the real Osaka Station / Umeda district. Voice conversation uses the Gemini Live API; rendering uses a custom WebGPU engine. No install, no account, works without a microphone.
 
 - URL: https://github30.github.io/fable52-drive/
 - Languages: Japanese (default), English (`?lang=en`), Simplified Chinese (`?lang=zh`), Korean (`?lang=ko`), Vietnamese (`?lang=vi`)
@@ -12,10 +12,11 @@
 - You do not drive. You instruct: "start", "turn left at the next intersection", "slow down", "pull over". Akari (the AI driver) performs the manoeuvre and answers out loud in Kansai dialect.
 - Akari is an original fictional character (from Tennoji in Osaka; loves Yang Guo Fu Malatang; plays badminton at Hannan University). Players can rename her in Settings. In non-Japanese UI languages she speaks that language but keeps a few Kansai interjections ("honma?", "akan!").
 - The map is built from open data: OpenStreetMap (ODbL), MLIT Project PLATEAU 3D city models, and GSI Japan. Landmarks include Osaka Station, HEP FIVE and the Umeda Sky Building.
+- Missions mode: 9 original challenges on the real Umeda map (stop at exactly 100 m, reach a landmark without running a red, clear 4 traffic lights, a called turn sequence, a timed run to HEP FIVE, a night drive to Kitashinchi, keep a late-and-hurrying Akari under the limit, pull over at Ohatsu Tenjin, a checkpoint tour of Umeda). 1–3 stars, unlocks, online leaderboards per mission and for free drive.
 - Score rises with safe driving (stopping at red lights, using turn signals, reaching the destination) and falls with collisions, red-light running and speeding.
 - Emergency controls: hold A / D to grab the steering wheel, Space for the handbrake.
 - Fully playable without voice: on-screen quick-command buttons, keyboard shortcuts and a text box give the same instructions; offline, Akari answers with canned lines.
-- Privacy: microphone audio goes directly from the browser to Google's Gemini Live API. The site has no backend; scores and settings stay in localStorage. Optional Google sign-in only labels local scores.
+- Privacy: microphone audio goes directly from the browser to Google's Gemini Live API. Settings and progress stay in localStorage. Cleared mission results (name, score, time, stars) and the free-drive best are sent to the online leaderboard; the name is the Google given name when signed in, otherwise a nickname the player chooses.
 
 ## Docs
 

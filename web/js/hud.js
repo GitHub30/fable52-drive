@@ -189,6 +189,10 @@ export const GAME_HTML = `
         <select id="mic-lang"><option value="" data-i18n="mic_lang_auto"></option>${MIC_LANGS.map((c) => `<option value="${c}" lang="${c.slice(0, 2) === 'zh' ? 'zh-Hans' : c.slice(0, 2)}">${MIC_LANG_NAMES[c]}</option>`).join('')}</select>
         <small data-i18n="set_mic_lang_help"></small>
       </div>
+      <div class="field"><label class="lab" for="live-voice" data-i18n="set_live_voice"></label>
+        <select id="live-voice"></select>
+        <small data-i18n="set_live_voice_help"></small>
+      </div>
       <form class="field" id="name-form" autocomplete="off"><label class="lab" for="driver-name" data-i18n="set_name"></label>
         <div class="row"><input type="text" id="driver-name" maxlength="${DRIVER_NAME_MAX}" spellcheck="false" autocomplete="off" enterkeyhint="done"><button type="submit" class="btn" data-i18n="save"></button></div>
         <small id="name-help" data-i18n="set_name_help"></small>
@@ -205,7 +209,7 @@ export const GAME_HTML = `
         <p data-i18n="sc_drive"></p><p data-i18n="sc_speed"></p><p data-i18n="sc_grab"></p><p data-i18n="sc_misc"></p>
       </div>
     </div>
-    <div class="row end"><button type="button" class="btn" id="s-fs">${ICON.fs}<span data-i18n="fs_enter"></span></button><button type="button" class="btn danger" id="quit" data-i18n="quit"></button></div>
+    <div class="row end"><button type="button" class="btn" id="s-mretry" data-i18n="m_retry" hidden></button><button type="button" class="btn" id="s-fs">${ICON.fs}<span data-i18n="fs_enter"></span></button><button type="button" class="btn danger" id="quit" data-i18n="quit"></button></div>
     <p class="attr" id="attr"></p>
   </div>
 </div>
