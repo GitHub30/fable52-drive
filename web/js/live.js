@@ -11,7 +11,7 @@
 //   ← {toolCall:{functionCalls:[{id,name,args}]}}  → {toolResponse:{functionResponses:[{id,name,response:{result},scheduling?:'SILENT'}]}}
 //   ← {toolCallCancellation:{ids}}, {goAway:{timeLeft}}, {sessionResumptionUpdate:{newHandle,resumable}}, {voiceActivity}, {usageMetadata}
 // Failures are reported through the close frame: 1007 "API key not valid…", 1008 "models/x is not found…", 1011 quota/internal.
-import { LIVE_ENDPOINT, LIVE_MODELS, LIVE_VOICE, MIC_SAMPLE_RATE, OUT_SAMPLE_RATE } from './config.js';
+import { LIVE_ENDPOINT, LIVE_PROXY, LIVE_MODELS, LIVE_VOICE, MIC_SAMPLE_RATE, OUT_SAMPLE_RATE } from './config.js';
 
 const STABLE_MS = 10000;        // a session counts as stable after this long (or at its first serverContent)
 const MAX_RETRIES_PER_MIN = 6;  // hard cap on automatic re-opens, whatever the reason
@@ -232,7 +232,7 @@ export class LiveSession {
     this.dropSocket(); // never two sockets: a pending backoff timer or a previous socket is cancelled first
     this.model = LIVE_MODELS[this.modelIdx];
     let ws, ready = false;
-    try { ws = new WebSocket(`${LIVE_ENDPOINT}?key=${encodeURIComponent(this.o.apiKey)}`); }
+    try { ws = new WebSocket(this.o.apiKey ? `${LIVE_ENDPOINT}?key=${encodeURIComponent(this.o.apiKey)}` : LIVE_PROXY); }
     catch (err) { this.setState('error', { reason: 'failed', message: String(err) }); return; }
     ws.binaryType = 'arraybuffer';
     this.ws = ws;

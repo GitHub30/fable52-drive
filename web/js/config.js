@@ -4,8 +4,9 @@ export const SITE_URL = 'https://github30.github.io/fable52-drive/';
 // here, never relative to the document, because the per-language entry pages live one level down (en/, zh/, …).
 export const ROOT = new URL('../', import.meta.url).href;
 
-// Shared free-tier key shipped with the game (the player can override it in Settings).
-export const FREE_GEMINI_API_KEY = 'AIzaSyDpQXf5FHrNYF6xRIJ3RVJd0iZeywK0YcE';
+// No key ships with the game. Without a player key (Settings), Live goes through the Cloudflare Worker relay in
+// workers/live-proxy/, which holds the shared key as a secret.
+export const LIVE_PROXY = 'wss://kd-live-proxy.6j.workers.dev/live';
 
 export const LIVE_ENDPOINT =
   'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent';
@@ -38,4 +39,4 @@ export const store = {
   setJson(k, v) { this.set(k, JSON.stringify(v)); },
 };
 
-export const getApiKey = () => (store.get(K.apiKey, '') || '').trim() || FREE_GEMINI_API_KEY;
+export const getApiKey = () => (store.get(K.apiKey, '') || '').trim(); // '' = use LIVE_PROXY

@@ -6,7 +6,7 @@
 
 | | |
 |---|---|
-| 会話 | Gemini Live API (`gemini-4-live`) と WebSocket で直接双方向音声。あかりは関数呼び出しで実際に車を操作する |
+| 会話 | Gemini Live API (`gemini-4-live`) と WebSocket で双方向音声(設定で自分のキーを入れると直接接続、未設定なら Cloudflare Worker 経由)。あかりは関数呼び出しで実際に車を操作する |
 | 描画 | 素の **WebGPU + WGSL**(Three.js 等のライブラリなし)。PBR、2段カスケードシャドウ、解析的な空と雲、HDR + ブルーム、スキニング + 腕IK |
 | シミュレーション | **Rust → WebAssembly**(依存クレートなし, 約100 KB)。道路グラフ、初心者ドライバーAI、信号、交通流、衝突、採点 |
 | マップ | 国土交通省 **PLATEAU**(大阪市 LOD2/LOD1 実測建物)+ **OpenStreetMap**(道路網・信号・横断歩道)+ **国土地理院** 標高タイル(検証用) |
@@ -52,6 +52,17 @@ node tools/web/serve.mjs 8765 --gzip --prefix=/fable52-drive/
 `main` への push で `.github/workflows/pages.yml` がテスト → WASM ビルド → Pages デプロイを行います。
 
 **公開時の注意 (robots.txt / llms.txt):** プロジェクトページ (`/fable52-drive/`) 配下の `web/robots.txt` と `web/llms.txt` は、クローラーが読むホスト直下 (`https://github30.github.io/robots.txt`, `/llms.txt`) にはなりません。AI クローラーの許可と `Sitemap:` 行を有効にするには、ユーザーサイト用リポジトリ `github30.github.io` のルートに同じ内容(または `Sitemap: https://github30.github.io/fable52-drive/sitemap.xml` と llms.txt へのリンク)を置くか、カスタムドメインを使ってください。サイトマップは Search Console に直接送信もできます(各ページの `<link rel="sitemap">` でも参照しています)。
+
+## 音声中継 (Cloudflare Worker)
+
+リポジトリとサイトには API キーを一切含めません。プレイヤーが設定画面でキーを入れていない場合、Gemini Live には
+`workers/live-proxy/worker.js` (`wss://kd-live-proxy.6j.workers.dev/live`) 経由で接続します。共有キーは Worker の
+シークレット `GEMINI_API_KEY` にだけ保存され、ゲームの配信元 (github30.github.io / localhost) 以外からの接続は拒否します。
+
+```bash
+npx wrangler deploy workers/live-proxy/worker.js --name kd-live-proxy --compatibility-date 2025-01-01
+npx wrangler secret put GEMINI_API_KEY --name kd-live-proxy
+```
 
 ## データと精度について
 
