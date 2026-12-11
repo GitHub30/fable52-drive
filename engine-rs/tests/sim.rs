@@ -89,6 +89,8 @@ fn stops_for_red_and_needs_direction_at_t_junction() {
     let ev = run(&mut w, 20.0);
     assert!(ev.iter().any(|e| e[0] == EV_TURN_DONE && e[1] == 2.0));
     // too fast for a U-turn
+    // (traffic ahead can hold the car back for a moment: wait until it is clearly above U-turn speed)
+    for _ in 0..60 { if w.v > 9.0 { break; } run(&mut w, 0.5); }
     assert_eq!(w.command(10, 0.0), 5);
     // emergency stop
     w.command(3, 0.0);
@@ -161,7 +163,10 @@ fn traffic_kinds() {
             let o = &w.npc_out[i * NPC_STRIDE..(i + 1) * NPC_STRIDE];
             assert!(o[23] >= last, "instances grouped by kind");
             last = o[23];
-            assert_eq!(o[19], NPC_TINT_ALPHA);
+            let st = ((o[19] - NPC_TINT_ALPHA) * 50.0).round();
+            assert!((o[19] - NPC_TINT_ALPHA - st * 0.02).abs() < 1e-4 && (0.0..=7.0).contains(&st), "tint.a packs braking + indicator: {}", o[19]);
+            assert_eq!(st as u32 & 1, o[20] as u32, "braking bit");
+            assert_eq!(st as u32 >> 1, o[21] as u32, "indicator bits");
             seen[o[23] as usize] += 1;
             if o[23] as u32 >= NPC_POLICE {
                 assert_eq!(&o[16..19], &[1.0, 1.0, 1.0], "emergency vehicles are untinted");

@@ -66,7 +66,7 @@ struct VIn {
 struct VOut {
   @builtin(position) clip: vec4f,
   @location(0) wpos: vec3f, @location(1) nrm: vec3f, @location(2) uv: vec2f, @location(3) col: vec4f,
-  @location(4) tint: vec4f,
+  @location(4) tint: vec4f, @location(5) lpos: vec3f,
 };
 fn finish(v: VIn, lp: vec4f, ln: vec3f) -> VOut {
   let model = mat4x4f(v.m0, v.m1, v.m2, v.m3);
@@ -75,7 +75,7 @@ fn finish(v: VIn, lp: vec4f, ln: vec3f) -> VOut {
   o.clip = F.viewProj * wp;
   o.wpos = wp.xyz;
   o.nrm = (model * vec4f(ln, 0.0)).xyz;
-  o.uv = v.uv; o.col = v.col; o.tint = v.tint;
+  o.uv = v.uv; o.col = v.col; o.tint = v.tint; o.lpos = lp.xyz;
   return o;
 }
 @vertex fn vs(v: VIn) -> VOut { return finish(v, vec4f(v.pos, 1.0), v.nrm); }
@@ -84,18 +84,9 @@ fn finish(v: VIn, lp: vec4f, ln: vec3f) -> VOut {
   return finish(v, s * vec4f(v.pos, 1.0), (s * vec4f(v.nrm, 0.0)).xyz);
 }
 
-fn shadowAt(wp: vec3f, n: vec3f, ndl: f32) -> f32 {
-  var layer = 0;
-  var p = F.shadowMat[0] * vec4f(wp + n * 0.012, 1.0);
-  var texel = F.misc.x;
-  var bias = 0.0012;
-  if (max(abs(p.x), abs(p.y)) > 0.96 || p.z < 0.0 || p.z > 1.0) {
-    p = F.shadowMat[1] * vec4f(wp + n * (0.35 + 0.6 * (1.0 - ndl)), 1.0);
-    layer = 1;
-    bias = 0.0009;
-    if (max(abs(p.x), abs(p.y)) > 0.99 || p.z < 0.0 || p.z > 1.0) { return 1.0; }
-  }
+fn shadowPcf(p: vec4f, layer: i32, bias: f32) -> f32 {
   let uv = p.xy * vec2f(0.5, -0.5) + 0.5;
+  let texel = F.misc.x;
   var s = 0.0;
   for (var y = -1; y <= 1; y++) {
     for (var x = -1; x <= 1; x++) {
@@ -103,6 +94,19 @@ fn shadowAt(wp: vec3f, n: vec3f, ndl: f32) -> f32 {
     }
   }
   return s / 9.0;
+}
+// The near cascade only holds the player's car (fine detail); the far cascade holds the whole world. Inside the
+// near box both apply, or buildings / overpasses would cast no shadow in a square around the car.
+fn shadowAt(wp: vec3f, n: vec3f, ndl: f32) -> f32 {
+  var vis = 1.0;
+  let pf = F.shadowMat[1] * vec4f(wp + n * (0.35 + 0.6 * (1.0 - ndl)), 1.0);
+  let inFar = max(abs(pf.x), abs(pf.y)) <= 0.99 && pf.z >= 0.0 && pf.z <= 1.0;
+  let pn = F.shadowMat[0] * vec4f(wp + n * 0.012, 1.0);
+  let inNear = max(abs(pn.x), abs(pn.y)) <= 0.96 && pn.z >= 0.0 && pn.z <= 1.0;
+  // textureSampleCompareLevel is allowed in non-uniform control flow, so only sample the cascades that apply
+  if (inFar) { vis = shadowPcf(pf, 1, 0.0009); }
+  if (inNear && vis > 0.001) { vis = min(vis, shadowPcf(pn, 0, 0.0012)); }
+  return vis;
 }
 fn dGGX(nh: f32, a: f32) -> f32 { let a2 = a * a; let d = nh * nh * (a2 - 1.0) + 1.0; return a2 / (3.14159 * d * d + 1e-6); }
 fn vSmith(nv: f32, nl: f32, a: f32) -> f32 { let k = a * 0.5 + 0.0001; return 0.25 / ((nv * (1.0 - k) + k) * (nl * (1.0 - k) + k)); }
@@ -128,7 +132,25 @@ struct FOut { @location(0) color: vec4f };
   let night = F.sunDir.w;
   var ao = i.col.rgb;
 
-  if (kind == 3) { if (i.tint.a > 1.5) { emissive = i.tint.rgb * (i.tint.a - 2.0); base = i.tint.rgb * 0.06 + 0.015; } }
+  if (kind == 3) {
+    if (i.tint.a > 1.5) { emissive = i.tint.rgb * (i.tint.a - 2.0); base = i.tint.rgb * 0.06 + 0.015; }
+    else if (i.tint.a > 1.1) {
+      // NPC lamps: the sim packs braking (bit 0) and the indicator (bits 1-2: 1 left, 2 right, 3 hazard) into
+      // tint.a = 1.25 + 0.02 * state. Model space: +X = the vehicle's left, +Z = forward.
+      let st = u32(round((i.tint.a - 1.25) * 50.0));
+      let e = M.emissive.rgb;
+      let amber = e.r > 0.05 && e.g > e.r * 0.2 && e.g < e.r * 0.75 && e.b < e.r * 0.15;
+      let red = e.r > 0.05 && e.g < e.r * 0.15 && e.b < e.r * 0.15;
+      if (amber) {
+        let sig = (st >> 1u) & 3u;
+        let side = (sig == 1u && i.lpos.x > 0.0) || (sig == 2u && i.lpos.x < 0.0) || sig == 3u;
+        let blink = step(0.5, fract(F.camPos.w * 1.5));
+        emissive = select(e * 0.04, e * 3.0 * blink, side);
+      } else if (red && i.lpos.z < -1.2) {
+        emissive = e * select(0.55, 2.6, (st & 1u) == 1u);
+      }
+    }
+  }
   // per-instance colour: alpha 1 tints every material (trees ...); NPC cars send alpha 1.25 = tint only the paint (7)
   else if (kind == 7 || i.tint.a < 1.1) { base *= i.tint.rgb; }
   if (kind == 6 || kind == 5) { alpha = t.a * M.color.a; if (alpha < 0.42) { discard; } }

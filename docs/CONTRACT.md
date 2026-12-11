@@ -136,9 +136,15 @@ eng.mapInfo      // parsed map.json
 ```
 Commands (`eng.command`): `start`, `stop`, `emergency_stop`, `set_speed` (km/h number), `faster`, `slower`,
 `turn_left`, `turn_right`, `go_straight` (apply at the next intersection), `u_turn`, `pull_over`,
-`reverse` (metres, default 5), `signal` ('left'|'right'|'hazard'|'off'), `horn`, `lights` (true/false),
+`reverse` (metres, default 5), `signal` ('left'|'right'|'hazard'|'off' — 'off' returns to automatic indicators), `horn`, `lights` (true/false),
 `navigate_to` (poiId — she follows the route by herself), `look_at` ('player'|'road'),
 `emote` ('happy'|'scared'|'angry'|'neutral'|'proud').
+
+Traffic is solid: NPCs never drive through each other or the player's car (they queue, yield at junctions,
+and a car stuck in a deadlock is removed out of the player's sight). `score` is not clamped at 0, so a
+penalty always shows up in a mission's score delta. `respawn()` also resets the driver state (pending turn,
+set speed, indicators, three-point turn). `setDestination()` with a new target keeps navigation running.
+NPC instance tint.a = 1.25 + 0.02 × (braking + 2 × indicator), indicator 0 off / 1 left / 2 right.
 
 Events (`onEvent`): `{type:'ready'}`, `{type:'collision', severity:0..1, with:'building'|'car'}`,
 `{type:'near_miss'}`, `{type:'red_light_ahead', distance}`, `{type:'red_light_run'}`,

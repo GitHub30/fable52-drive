@@ -546,10 +546,10 @@ async function build(canvas, opts, gpu) {
     const nod = talking ? Math.sin(t * 5.3) * 0.02 * Math.min(1, voiceSm * 3) : 0;
     const set = (name, m) => { if (J[name] !== undefined) rg.rot.set(J[name], m); };
     set('neck', m4.mul(m4.rotY(headYaw * 0.4), m4.rotX(-headPitch * 0.4)));
-    set('head', m4.mul(m4.rotY(headYaw * 0.6), m4.mul(m4.rotX(-headPitch * 0.6 + nod), m4.rotZ(s[7] * 1.5))));
+    set('head', m4.mul(m4.rotY(headYaw * 0.6), m4.mul(m4.rotX(-headPitch * 0.6 + nod), m4.rotZ(-s[7] * 1.5))));
     jaw = lerp(jaw, clamp(voiceSm * 1.6, 0, 1) * (0.55 + 0.45 * Math.sin(t * 23)), 0.5);
     set('jaw', m4.rotX(jaw * 0.2));
-    const lean = m4.mul(m4.rotZ(-s[7] * 2.2), m4.rotX(clamp(s[32] * 0.006, -0.05, 0.05) + Math.sin(t * 1.1) * 0.004));
+    const lean = m4.mul(m4.rotZ(s[7] * 2.2), m4.rotX(clamp(s[32] * 0.006, -0.05, 0.05) + Math.sin(t * 1.1) * 0.004));
     set('spine', lean);
     fk(rg);
     // arms: two-bone IK keeping the hands on the turning rim
@@ -798,7 +798,7 @@ async function build(canvas, opts, gpu) {
       const ok = Number.isFinite(x) && Number.isFinite(z);
       destId = null; wasm.clear_dest();
       wasm.spawn(ok ? x : sp.x, ok ? z : sp.z, ok && Number.isFinite(headingDeg) ? headingDeg : sp.headingDeg);
-      chase = null; acc = 0;
+      chase = null;
       return true;
     },
     setVoiceLevel(v) { voice = clamp(Number(v) || 0, 0, 1); },

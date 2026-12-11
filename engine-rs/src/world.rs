@@ -57,6 +57,9 @@ pub struct Node {
     pub radius: f32,
     pub phase: f32,
     pub ax: (f32, f32),
+    /// signal group: the signal nodes of one intersection (a divided road gives two or more nodes a few
+    /// tens of metres apart) share one controller, so a car never meets green then red inside one junction
+    pub grp: u32,
     /// false for nodes inside one-way stubs / map-edge dead ends that traffic cannot legally leave
     pub escapable: bool,
 }
@@ -122,6 +125,8 @@ struct Npc {
     color: [f32; 3],
     ghost: f32,
     blocked: f32,
+    /// what refused this car's last step: -1 = the player car, j >= 0 = NPC j, -2 = nothing (debug only)
+    bby: i32,
     braking: bool,
     p: P,
 }
@@ -201,6 +206,9 @@ pub struct World {
     wrong_cd: f32,
     idle_t: f32,
     stalled_sent: f32,
+    /// signal group of the last junction entered and when (red-light grace inside one intersection)
+    last_grp: u32,
+    last_grp_t: f32,
     was_moving: bool,
     last_name: u32,
     uturn: bool,
@@ -254,6 +262,68 @@ fn wrap_pi(mut a: f32) -> f32 {
     }
     a
 }
+/// A vehicle footprint as a capsule: centre, unit heading, half length of the core segment, radius.
+#[derive(Clone, Copy)]
+struct Cap {
+    x: f32,
+    z: f32,
+    tx: f32,
+    tz: f32,
+    h: f32,
+    r: f32,
+}
+
+/// Closest points of two capsule cores; returns (distance, point on a, point on b).
+fn cap_closest(a: Cap, b: Cap) -> (f32, (f32, f32), (f32, f32)) {
+    // segments p1 + s*d1, p2 + t*d2 with s, t in [0, 1] (Ericson, Real-Time Collision Detection 5.1.9)
+    let p1 = (a.x - a.tx * a.h, a.z - a.tz * a.h);
+    let d1 = (a.tx * 2.0 * a.h, a.tz * 2.0 * a.h);
+    let p2 = (b.x - b.tx * b.h, b.z - b.tz * b.h);
+    let d2 = (b.tx * 2.0 * b.h, b.tz * 2.0 * b.h);
+    let r = (p1.0 - p2.0, p1.1 - p2.1);
+    let aa = d1.0 * d1.0 + d1.1 * d1.1;
+    let ee = d2.0 * d2.0 + d2.1 * d2.1;
+    let f = d2.0 * r.0 + d2.1 * r.1;
+    let (mut s, mut t);
+    if aa <= 1e-8 && ee <= 1e-8 {
+        s = 0.0;
+        t = 0.0;
+    } else if aa <= 1e-8 {
+        s = 0.0;
+        t = (f / ee).clamp(0.0, 1.0);
+    } else {
+        let c = d1.0 * r.0 + d1.1 * r.1;
+        if ee <= 1e-8 {
+            t = 0.0;
+            s = (-c / aa).clamp(0.0, 1.0);
+        } else {
+            let bb = d1.0 * d2.0 + d1.1 * d2.1;
+            let den = aa * ee - bb * bb;
+            s = if den > 1e-8 { ((bb * f - c * ee) / den).clamp(0.0, 1.0) } else { 0.0 };
+            t = (bb * s + f) / ee;
+            if t < 0.0 {
+                t = 0.0;
+                s = (-c / aa).clamp(0.0, 1.0);
+            } else if t > 1.0 {
+                t = 1.0;
+                s = ((bb - c) / aa).clamp(0.0, 1.0);
+            }
+        }
+    }
+    let ca = (p1.0 + d1.0 * s, p1.1 + d1.1 * s);
+    let cb = (p2.0 + d2.0 * t, p2.1 + d2.1 * t);
+    (((ca.0 - cb.0).powi(2) + (ca.1 - cb.1).powi(2)).sqrt(), ca, cb)
+}
+
+/// Penetration depth of two capsules (> 0 = overlapping).
+fn cap_pen(a: Cap, b: Cap) -> f32 {
+    let reach = a.h + a.r + b.h + b.r;
+    if (a.x - b.x).powi(2) + (a.z - b.z).powi(2) > reach * reach {
+        return -1.0;
+    }
+    a.r + b.r - cap_closest(a, b).0
+}
+
 fn seg_closest(px: f32, pz: f32, a: (f32, f32), b: (f32, f32)) -> (f32, f32, f32, f32) {
     let (dx, dz) = (b.0 - a.0, b.1 - a.1);
     let l2 = dx * dx + dz * dz;
@@ -324,6 +394,8 @@ impl World {
             wrong_cd: 0.0,
             idle_t: 0.0,
             stalled_sent: 0.0,
+            last_grp: u32::MAX,
+            last_grp_t: -1e9,
             was_moving: false,
             last_name: 0,
             uturn: false,
@@ -373,6 +445,7 @@ impl World {
                 radius: 4.0,
                 phase: (hash(i as u32) % 5000) as f32 / 100.0,
                 ax: (1.0, 0.0),
+                grp: i as u32,
                 escapable: true,
             });
             o += 12;
@@ -444,6 +517,34 @@ impl World {
             let n = &mut self.nodes[ni];
             n.radius = if n.edges.len() <= 2 { 1.5 } else { (wmax * 0.5 + 2.0).clamp(4.0, 16.0) };
             n.ax = ax;
+        }
+        // group signal nodes joined by short roads into one controller (shared phase and axis)
+        let nn = self.nodes.len();
+        let mut par: Vec<u32> = (0..nn as u32).collect();
+        fn find(par: &mut Vec<u32>, mut x: u32) -> u32 {
+            while par[x as usize] != x {
+                par[x as usize] = par[par[x as usize] as usize];
+                x = par[x as usize];
+            }
+            x
+        }
+        for e in &self.edges {
+            if e.len <= 45.0 && self.nodes[e.a as usize].signal && self.nodes[e.b as usize].signal {
+                let (ra, rb) = (find(&mut par, e.a), find(&mut par, e.b));
+                if ra != rb {
+                    par[ra.max(rb) as usize] = ra.min(rb);
+                }
+            }
+        }
+        for i in 0..nn {
+            let r = find(&mut par, i as u32);
+            let (ph, ax) = (self.nodes[r as usize].phase, self.nodes[r as usize].ax);
+            let n = &mut self.nodes[i];
+            n.grp = r;
+            if n.signal {
+                n.phase = ph;
+                n.ax = ax;
+            }
         }
         self.mark_escapable();
         true
@@ -639,6 +740,12 @@ impl World {
             // keep at least ~1.7 m between the lane centre and the road edge on narrow streets
             (ed.width * 0.5 - lw * (k + 0.5)).min((ed.width * 0.5 - 1.7).max(0.0))
         }
+    }
+    /// Two-way street too narrow for two cars side by side (both lanes collapse onto the centre line): NPC
+    /// traffic stays off it, so the player never meets a car head-on that neither can pass.
+    fn narrow(&self, e: u32) -> bool {
+        let ed = &self.edges[e as usize];
+        !ed.oneway && ed.width < 5.4
     }
     fn n_dir(&self, e: u32) -> u32 {
         let ed = &self.edges[e as usize];
@@ -888,6 +995,36 @@ impl World {
         self.v = 0.0;
         self.delta = 0.0;
         self.mode = Mode::Parked;
+        // a fresh start: nothing of the previous drive (pending turn, set speed, three-point turn, latched
+        // indicator / brake, red-light bookkeeping ...) carries over to the new spot
+        self.instr = 0;
+        self.instr_at = None;
+        self.need_dir = false;
+        self.need_dir_sent = false;
+        self.desired = None;
+        self.creep = 0.0;
+        self.off_bias = 0.0;
+        self.reverse_left = 0.0;
+        self.signal_manual = None;
+        self.signal = 0;
+        self.horn = 0.0;
+        self.brake = 0.0;
+        self.throttle = 0.0;
+        self.accel = 0.0;
+        self.pitch = 0.0;
+        self.roll = 0.0;
+        self.ov_steer = None;
+        self.ov_brake = 0.0;
+        self.ov_time = 0.0;
+        self.notice_node = -1;
+        self.red_ev_node = -1;
+        self.noticed = true;
+        self.was_moving = false;
+        self.uturn = false;
+        self.kturn = 0.0;
+        self.idle_t = 0.0;
+        self.stalled_sent = 0.0;
+        self.stress = 0.15;
         self.replan();
     }
 
@@ -965,7 +1102,10 @@ impl World {
         self.dest = d;
         self.dest_odo = self.odo;
         self.arrived = false;
-        self.navigating = false;
+        // retargeting (next checkpoint) keeps following the route; only clearing the destination stops navigation
+        if d.is_none() {
+            self.navigating = false;
+        }
         if let Some((x, z)) = d {
             if let Some((de, s, _)) = self.nearest_edge(x, z, None) {
                 self.dest_edge = de.e;
@@ -1014,7 +1154,8 @@ impl World {
         }
     }
     fn add_score(&mut self, delta: f32, reason: f32) {
-        self.score = (self.score + delta).max(0.0);
+        // not clamped at 0: a penalty must always cost something (mission results are score deltas)
+        self.score += delta;
         let total = self.score;
         self.ev(EV_SCORE, delta, reason, total);
     }
@@ -1113,7 +1254,8 @@ impl World {
             }
             13 => {
                 let a = arg as i32;
-                self.signal_manual = if a <= 0 { Some(0) } else { Some(a.min(3) as u8) };
+                // 0 = "off": back to automatic indicators (a latched Some(0) would silence them for the rest of the drive)
+                self.signal_manual = if a <= 0 { None } else { Some(a.min(3) as u8) };
                 self.signal = self.signal_manual.unwrap_or(0);
             }
             14 => self.horn = 0.7,
@@ -1274,7 +1416,11 @@ impl World {
                 // entering the junction
                 let p = self.point(cur, self.len(cur), 0.0);
                 let n = self.end_node(cur);
-                if self.light(n, p.tx, p.tz) == 3 && self.v > 1.5 {
+                let g = self.nodes[n as usize].grp;
+                let same_junction = g == self.last_grp && self.time - self.last_grp_t < 15.0;
+                self.last_grp = g;
+                self.last_grp_t = self.time;
+                if !same_junction && self.light(n, p.tx, p.tz) == 3 && self.v > 1.5 {
                     self.ev(EV_RED_RUN, 0.0, 0.0, 0.0);
                     self.add_score(-150.0, 2.0);
                     self.stress = (self.stress + 0.25).min(1.0);
@@ -1321,6 +1467,7 @@ impl World {
         let mut turn_set = false;
         let mut stop_min = 1e9f32;
         let mut do_kturn = false;
+        let mut prev_grp = u32::MAX;
         for i in start_i..self.plan.len() {
             let de = self.plan[i];
             dist += self.len(de);
@@ -1333,8 +1480,13 @@ impl World {
             let n = self.end_node(de);
             let pe = self.point(de, self.len(de), 0.0);
             let stop_d = dist - self.r_end(de) - 4.0;
-            // traffic light
-            if self.light_col == 0 {
+            // traffic light (the second stop line of an intersection already entered does not count)
+            let g = self.nodes[n as usize].grp;
+            let inside = self.nodes[n as usize].signal && (g == prev_grp || (i == start_i && g == self.last_grp && self.time - self.last_grp_t < 15.0 && self.nodes[self.start_node(de) as usize].grp == g));
+            if self.nodes[n as usize].signal {
+                prev_grp = g;
+            }
+            if self.light_col == 0 && !inside {
                 let col = self.light(n, pe.tx, pe.tz);
                 if col != 0 {
                     self.light_col = col;
@@ -1420,10 +1572,17 @@ impl World {
             if f < 0.5 {
                 continue;
             }
+            // a car going my way that I am already ahead of (along its heading) waits for me
+            if n.p.tx * fwd.0 + n.p.tz * fwd.1 > 0.5 && -(rx * n.p.tx + rz * n.p.tz) > 0.3 * Self::veh_len(n.typ) {
+                continue;
+            }
             let (pp, ..) = self.walk(&self.plan, &self.offs, 0, self.in_turn, self.s, d);
             let off = ((pp.x - n.p.x).powi(2) + (pp.z - n.p.z).powi(2)).sqrt();
             let half = Self::veh_len(n.typ) * 0.5;
-            if off < 1.0 + Self::veh_half_w(n.typ) {
+            // a car that is itself waiting for me only matters when my path would really touch it
+            let waits_for_me = n.v < 0.2 && (n.bby == -1 || n.bby == 999);
+            let reach = if waits_for_me { 0.92 + Self::veh_half_w(n.typ) } else { 1.0 + Self::veh_half_w(n.typ) };
+            if off < reach {
                 let along = (n.p.tx * fwd.0 + n.p.tz * fwd.1).max(0.0) * n.v;
                 let gap = d - half - 2.2 - 3.0;
                 lead_cap = lead_cap.min((2.0 * 2.4 * gap.max(0.0)).sqrt() + along * 0.9);
@@ -1596,7 +1755,7 @@ impl World {
         self.z += -self.v * self.psi.cos() * dt;
         let lat_acc = self.v * yaw_rate;
         self.pitch += ((-self.accel * 0.011) - self.pitch) * (dt * 5.0).min(1.0);
-        self.roll += ((lat_acc * 0.012) - self.roll) * (dt * 5.0).min(1.0);
+        self.roll += ((-lat_acc * 0.012) - self.roll) * (dt * 5.0).min(1.0); // body leans out of the turn
         self.wheel_spin = (self.wheel_spin + self.v * dt / 0.31) % (2.0 * PI);
         let moved = self.v.abs() * dt;
         self.odo += moved;
@@ -1623,58 +1782,67 @@ impl World {
                 }
             }
         }
-        let mut hit: Option<(usize, f32, f32)> = None;
+        // Player vs NPC: solid bodies. Every overlap pushes the player car out (NPCs are on rails and never move
+        // into the player, see step_npcs); a hit at speed is a crash and the other car stops for a while.
+        let me = self.player_cap();
         let mut near_miss = false;
-        for (i, n) in self.npcs.iter().enumerate() {
-            if n.ghost > 0.0 {
-                continue;
-            }
+        let mut worst: Option<(usize, f32)> = None;
+        for i in 0..self.npcs.len() {
+            let n = &self.npcs[i];
             let (rx, rz) = (n.p.x - self.x, n.p.z - self.z);
-            if rx * rx + rz * rz > 14.0 * 14.0 {
+            if rx * rx + rz * rz > 16.0 * 16.0 {
                 continue;
             }
-            let r_n = Self::veh_half_w(n.typ);
-            let hl = Self::veh_len(n.typ) * 0.5 - r_n;
-            let cnt = ((2.0 * hl / 1.9).ceil() as usize + 1).max(3);
-            let mut mind = 1e9f32;
-            for a in 0..cnt {
-                let t = -hl + 2.0 * hl * a as f32 / (cnt - 1) as f32;
-                let (nx, nz) = (n.p.x + n.p.tx * t, n.p.z + n.p.tz * t);
-                for k in [-1.25f32, 0.0, 1.25] {
-                    let (cx, cz) = (self.x + fwd.0 * k, self.z + fwd.1 * k);
-                    let (dx, dz) = (cx - nx, cz - nz);
-                    let d = (dx * dx + dz * dz).sqrt();
-                    mind = mind.min(d - r_n - 0.88);
-                    if d < r_n + 0.88 && hit.is_none() {
-                        let pen = r_n + 0.88 - d;
-                        hit = Some((i, dx / d.max(1e-4) * pen, dz / d.max(1e-4) * pen));
+            let o = Self::npc_cap(n);
+            let (d, ca, cb) = cap_closest(me, o);
+            let gap = d - me.r - o.r;
+            if gap < 0.0 {
+                // push the player out along the contact normal
+                let (mut nx, mut nz) = (ca.0 - cb.0, ca.1 - cb.1);
+                let l = (nx * nx + nz * nz).sqrt();
+                if l > 1e-4 {
+                    nx /= l;
+                    nz /= l;
+                } else {
+                    let l2 = (me.x - o.x).hypot(me.z - o.z).max(1e-4);
+                    nx = (me.x - o.x) / l2;
+                    nz = (me.z - o.z) / l2;
+                }
+                self.x += nx * (-gap + 0.005);
+                self.z += nz * (-gap + 0.005);
+                let n = &self.npcs[i];
+                let rel = ((self.v * fwd.0 - n.v * n.p.tx).powi(2) + (self.v * fwd.1 - n.v * n.p.tz).powi(2)).sqrt();
+                // only the closing part of the player's own speed matters for the bounce
+                let vn = self.v * (fwd.0 * nx + fwd.1 * nz);
+                if vn < 0.0 {
+                    if worst.map_or(true, |w| rel > w.1) {
+                        worst = Some((i, rel));
+                    }
+                    if self.v.abs() < 1.2 {
+                        self.v = 0.0;
                     }
                 }
-            }
-            let rel = ((self.v * fwd.0 - n.v * n.p.tx).powi(2) + (self.v * fwd.1 - n.v * n.p.tz).powi(2)).sqrt();
-            if mind > 0.0 && mind < 0.55 && rel > 4.0 && self.miss_cd <= 0.0 && self.col_cd <= 0.0 {
-                near_miss = true;
+            } else {
+                let rel = ((self.v * fwd.0 - n.v * n.p.tx).powi(2) + (self.v * fwd.1 - n.v * n.p.tz).powi(2)).sqrt();
+                if gap < 0.55 && rel > 4.0 && self.miss_cd <= 0.0 && self.col_cd <= 0.0 {
+                    near_miss = true;
+                }
             }
         }
-        if near_miss && hit.is_none() {
+        if near_miss && worst.is_none() {
             self.miss_cd = 5.0;
             self.ev(EV_NEAR_MISS, 0.0, 0.0, 0.0);
             self.add_score(-30.0, 3.0);
             self.stress = (self.stress + 0.15).min(1.0);
         }
-        if let Some((i, px, pz)) = hit {
-            let n = &mut self.npcs[i];
-            if self.v.abs() < 0.8 {
-                // we are (nearly) stationary: the other driver stops and eventually squeezes past — not our fault
-                n.v = 0.0;
-                n.blocked += dt * 4.0;
-            } else {
-                self.x += px;
-                self.z += pz;
-                let rel = ((self.v * fwd.0 - n.v * n.p.tx).powi(2) + (self.v * fwd.1 - n.v * n.p.tz).powi(2)).sqrt();
+        if let Some((i, rel)) = worst {
+            if rel > 1.2 {
+                let n = &mut self.npcs[i];
                 n.v = 0.0;
                 n.blocked = 0.0;
-                n.ghost = 9.0;
+                n.ghost = 4.0; // shaken: stays put for a few seconds (no longer passes through anything)
+                self.crash(rel, 1.0);
+            } else {
                 self.crash(rel, 1.0);
             }
         }
@@ -1787,6 +1955,41 @@ impl World {
         [0.9, 0.74, 0.9, 1.25, 0.93, 1.13, 1.12, 1.25, 0.9, 0.96, 1.03][(t as usize).min(NPC_TYPES - 1)]
     }
 
+    fn npc_cap(n: &Npc) -> Cap {
+        let r = Self::veh_half_w(n.typ);
+        Cap { x: n.p.x, z: n.p.z, tx: n.p.tx, tz: n.p.tz, h: (Self::veh_len(n.typ) * 0.5 - r).max(0.0), r }
+    }
+
+    /// The player car's footprint (4.3 m x 1.76 m).
+    fn player_cap(&self) -> Cap {
+        Cap { x: self.x, z: self.z, tx: self.psi.sin(), tz: -self.psi.cos(), h: 1.27, r: 0.88 }
+    }
+
+    /// Deepest overlap of a capsule with every other vehicle (NPC `skip` excluded) and the player car.
+    /// Returns (depth, blocker: -1 = player / j = NPC, blocker centre).
+    fn overlap_at(&self, c: Cap, skip: usize) -> (f32, i32, (f32, f32)) {
+        let mut pen = (cap_pen(c, self.player_cap()), -1, (self.x, self.z));
+        for (j, o) in self.npcs.iter().enumerate() {
+            if j != skip {
+                let q = cap_pen(c, Self::npc_cap(o));
+                if q > pen.0 {
+                    pen = (q, j as i32, (o.p.x, o.p.z));
+                }
+            }
+        }
+        pen
+    }
+
+    /// Manoeuvre from `src` into `dst`: (0 straight, 1 left, 2 right, 3 U-turn; heading at the end of `src`).
+    fn turn_kind(&self, src: DE, dst: DE) -> (u32, (f32, f32)) {
+        let pe = self.point(src, self.len(src), 0.0);
+        let pn = self.point(dst, 0.0, 0.0);
+        let dot = pe.tx * pn.tx + pe.tz * pn.tz;
+        let sn = pn.tx * pe.tz - pn.tz * pe.tx;
+        let k = if dot > 0.7 { 0 } else if dot < -0.7 { 3 } else if sn > 0.0 { 1 } else { 2 };
+        (k, (pe.tx, pe.tz))
+    }
+
     /// Buses and trucks: slower, keep to the bigger roads.
     pub fn veh_big(t: u32) -> bool {
         matches!(t, NPC_BUS | NPC_EVBUS | NPC_TRUCK_M | NPC_TRUCK_L | NPC_FIRETRUCK | NPC_ST162)
@@ -1798,11 +2001,14 @@ impl World {
             for _ in 0..3 {
                 let e = self.rng.next() % self.edges.len() as u32;
                 let ed = &self.edges[e as usize];
-                if ed.len < 24.0 {
+                if ed.len < 24.0 || self.narrow(e) {
                     continue;
                 }
                 let f = if ed.oneway { true } else { self.rng.next() & 1 == 0 };
                 let de = DE { e, f };
+                if !self.candidates(de).iter().any(|(_, a)| a.abs() < 3.0) {
+                    continue; // never start a car on a road with no way on but a U-turn
+                }
                 let lo = self.r_start(de) + 3.0;
                 let hi = ed.len - self.r_end(de) - 6.0;
                 if hi <= lo {
@@ -1815,6 +2021,11 @@ impl World {
                 let d = ((p.x - self.x).powi(2) + (p.z - self.z).powi(2)).sqrt();
                 let min_d = if self.odo < 1.0 { 45.0 } else { 95.0 };
                 if d < min_d || d > 430.0 {
+                    continue;
+                }
+                // once driving, new cars appear behind the player or far away, never popping up in plain view ahead
+                let fw = (self.psi.sin(), -self.psi.cos());
+                if self.odo >= 1.0 && d < 250.0 && (p.x - self.x) * fw.0 + (p.z - self.z) * fw.1 > -0.3 * d {
                     continue;
                 }
                 if self.npcs.iter().any(|n| (n.p.x - p.x).powi(2) + (n.p.z - p.z).powi(2) < 15.0 * 15.0) {
@@ -1883,6 +2094,7 @@ impl World {
                     color,
                     ghost: 0.0,
                     blocked: 0.0,
+                    bby: -2,
                     braking: false,
                     p,
                 };
@@ -1894,6 +2106,26 @@ impl World {
         let fwd = (self.psi.sin(), -self.psi.cos());
         let snapshot: Vec<(f32, f32, f32, f32, f32, f32)> =
             self.npcs.iter().map(|n| (n.p.x, n.p.z, n.p.tx, n.p.tz, n.v, Self::veh_len(n.typ))).collect();
+        // cars inside a junction: (index, source edge, source lane offset, target edge, target lane offset)
+        let turning: Vec<(usize, DE, f32, DE, f32)> = self
+            .npcs
+            .iter()
+            .enumerate()
+            .filter_map(|(j, n)| if n.in_turn { n.next.map(|nx| (j, n.de, n.off, nx, n.noff)) } else { None })
+            .collect();
+        // cars on a road (not in a junction): (index, edge, s from its start, lane offset, half length)
+        let mut on_road: Vec<(usize, DE, f32, f32, f32)> = self
+            .npcs
+            .iter()
+            .enumerate()
+            .filter(|(_, n)| !n.in_turn)
+            .map(|(j, n)| (j, n.de, n.s, n.off, Self::veh_len(n.typ) * 0.5))
+            .collect();
+        if !self.in_turn && !self.plan.is_empty() {
+            on_road.push((usize::MAX, self.plan[0], self.s, self.offs.first().copied().unwrap_or(0.0), 2.15));
+        }
+        let pfwd = (self.psi.sin(), -self.psi.cos());
+        let player_turn = if self.in_turn && self.plan.len() >= 2 { Some((self.plan[0], self.plan[1])) } else { None };
         let mut i = 0;
         while i < self.npcs.len() {
             let mut n = self.npcs[i].clone();
@@ -1907,11 +2139,52 @@ impl World {
             if !n.in_turn {
                 let stop_d = l - self.r_end(n.de) - 2.0 - half - n.s;
                 let pe = self.point(n.de, l, 0.0);
-                let col = self.light(self.end_node(n.de), pe.tx, pe.tz);
+                let en = self.end_node(n.de);
+                let inside = self.nodes[self.start_node(n.de) as usize].signal && self.nodes[self.start_node(n.de) as usize].grp == self.nodes[en as usize].grp;
+                let col = if inside { 0 } else { self.light(en, pe.tx, pe.tz) };
                 if (col == 3 || (col == 2 && stop_d > n.v * 1.3)) && stop_d > -1.5 {
                     target = target.min((2.0 * 2.6 * stop_d.max(0.0)).sqrt());
                     if stop_d < 0.7 {
                         target = 0.0;
+                    }
+                }
+                // merge: another car is already turning into my lane of the next road from a different approach (or
+                // from another lane): wait at the line until it has cleared the junction
+                if let Some(nx) = n.next {
+                    let node = self.end_node(n.de);
+                    let conflict = |src: DE, soff: f32, dst: DE, doff: f32| -> bool {
+                        if self.end_node(src) != node {
+                            return false;
+                        }
+                        if src == n.de {
+                            // same approach: only a car from another lane cutting into mine
+                            return dst == nx && (doff - n.noff).abs() < 2.6 && (n.off - soff).abs() > 0.5;
+                        }
+                        if dst == nx {
+                            return (doff - n.noff).abs() < 2.6;
+                        }
+                        let (mk, mt) = self.turn_kind(n.de, nx);
+                        let (ok, ot) = self.turn_kind(src, dst);
+                        // left turns hug the kerb (left-hand traffic): they only meet cars bound for the same road
+                        if mk == 1 || ok == 1 {
+                            return false;
+                        }
+                        // two cars going straight from opposite sides pass each other
+                        !(mk == 0 && ok == 0 && mt.0 * ot.0 + mt.1 * ot.1 < -0.7)
+                    };
+                    let busy = turning.iter().any(|&(j, src, soff, dst, doff)| j != i && conflict(src, soff, dst, doff))
+                        || player_turn.map_or(false, |(src, dst)| conflict(src, self.offs.first().copied().unwrap_or(0.0), dst, self.offs.get(1).copied().unwrap_or(0.0)));
+                    let _ = pfwd;
+                    // don't block the box: enter only when the exit lane has room for this car
+                    let full = n.v < 4.0
+                        && on_road.iter().any(|&(j, de, os, ooff, oh)| j != i && de == nx && (ooff - n.noff).abs() < 1.6 && os - oh < 2.0 * half + 2.5);
+                    let busy = busy || full;
+                    if stop_d < 9.0 && busy {
+                        n.bby = 2000;
+                        target = target.min((2.0 * 2.6 * stop_d.max(0.0)).sqrt());
+                        if stop_d < 0.7 {
+                            target = 0.0;
+                        }
                     }
                 }
                 if n.next.is_none() {
@@ -1927,43 +2200,46 @@ impl World {
             }
             // vehicles ahead (other NPCs + the player)
             let mut gap_cap = 1e9f32;
+            let mut gap_by = -2i32;
             let reach = 9.0 + n.v * 2.2 + half;
-            let mut check = |ox: f32, oz: f32, otx: f32, otz: f32, ov: f32, olen: f32, is_player: bool| {
+            let mut check = |ox: f32, oz: f32, otx: f32, otz: f32, ov: f32, olen: f32, is_player: bool, who: i32| {
                 let (rx, rz) = (ox - n.p.x, oz - n.p.z);
                 let f = rx * n.p.tx + rz * n.p.tz;
                 if f <= 0.2 || f > reach + olen * 0.5 {
+                    return;
+                }
+                // it is behind me along its own heading (side by side in a turn ...): it waits for me, not I for it
+                if rx * otx + rz * otz < -0.3 * olen {
                     return;
                 }
                 let lat = (rx * n.p.tz - rz * n.p.tx).abs();
                 let same = otx * n.p.tx + otz * n.p.tz;
                 if lat < 1.55 && (is_player || same > -0.2) {
                     let gap = f - half - olen * 0.5 - 2.4;
-                    gap_cap = gap_cap.min((2.0 * 3.0 * gap.max(0.0)).sqrt() + ov.max(0.0) * same.max(0.0) * 0.8);
-                }
-            };
-            if n.ghost <= 0.0 {
-                for (j, o) in snapshot.iter().enumerate() {
-                    if j != i {
-                        check(o.0, o.1, o.2, o.3, o.4, o.5, false);
+                    let c = (2.0 * 3.0 * gap.max(0.0)).sqrt() + ov.max(0.0) * same.max(0.0) * 0.8;
+                    if c < gap_cap {
+                        gap_cap = c;
+                        gap_by = who;
                     }
                 }
-                check(self.x, self.z, fwd.0, fwd.1, self.v, 4.0, true);
+            };
+            for (j, o) in snapshot.iter().enumerate() {
+                if j != i {
+                    check(o.0, o.1, o.2, o.3, o.4, o.5, false, 1000 + j as i32);
+                }
             }
+            check(self.x, self.z, fwd.0, fwd.1, self.v, 4.3, true, 999);
             target = target.min(gap_cap);
+            n.bby = if gap_cap < 0.5 { gap_by } else { -2 };
+            if n.ghost > 0.0 {
+                target = 0.0; // shaken after a collision
+            }
             let a = ((target - n.v) * 1.4).clamp(-5.5, 1.7);
             n.braking = a < -0.6 || (target < 0.3 && n.v < 0.3);
             n.v = (n.v + a * dt).max(0.0);
             if n.v < 0.2 && gap_cap < 0.5 {
                 n.blocked += dt;
-                if n.blocked > 16.0 {
-                    n.ghost = 7.0;
-                    n.blocked = 0.0;
-                }
             } else if n.v > 1.0 {
-                n.blocked = 0.0;
-            }
-            if n.blocked > 16.0 {
-                n.ghost = 7.0;
                 n.blocked = 0.0;
             }
             n.ghost = (n.ghost - dt).max(0.0);
@@ -1973,6 +2249,63 @@ impl World {
             let offs = [n.off, n.noff];
             let plen = if n.next.is_some() { 2 } else { 1 };
             let (p, idx, in_turn, s) = self.walk(&plan[..plen], &offs[..plen], 0, n.in_turn, n.s, n.v * dt);
+            // Solid traffic: a step that would push this car into another vehicle (or deeper into one it already
+            // touches) is refused, so cars queue or wait instead of driving through each other.
+            let mut moved = n.v * dt > 0.0;
+            if moved {
+                let r = Self::veh_half_w(n.typ);
+                let h = (Self::veh_len(n.typ) * 0.5 - r).max(0.0);
+                let now = self.overlap_at(Self::npc_cap(&n), i).0;
+                let (next, by, bc) = self.overlap_at(Cap { x: p.x, z: p.z, tx: p.tx, tz: p.tz, h, r }, i);
+                // Of two touching cars the one in front drives on and the one behind waits (this breaks the
+                // mutual wait of two cars merging into one lane); sliding along a car without getting deeper is fine.
+                // (an NPC never pushes into the player car). Two cars still waiting on each other: the lower index goes.
+                let behind = by >= 0 && (n.p.x - bc.0) * n.p.tx + (n.p.z - bc.1) * n.p.tz > 0.3 * (h + r);
+                let mutual = by >= 0 && (by as usize) < self.npcs.len() && self.npcs[by as usize].bby == i as i32 && n.blocked > 1.0 && {
+                    // the car already inside the junction clears it first; otherwise the lower index goes
+                    let o = &self.npcs[by as usize];
+                    if n.in_turn != o.in_turn { n.in_turn } else { (i as i32) < by }
+                };
+                let deeper = if now > 0.0 { next > now + 1e-4 } else { next > 0.0 };
+                if deeper && !((behind || mutual) && next < 0.15) {
+                    n.bby = by;
+                    moved = false;
+                    n.v = 0.0;
+                    n.braking = true;
+                    n.blocked += dt;
+                }
+            }
+            // A deadlock (two cars nose to nose at a junction, ...) is cleared by removing a stuck car, but
+            // only well away from the player so nobody sees it vanish; the spawner replaces it out of sight.
+            let pd2 = (n.p.x - self.x).powi(2) + (n.p.z - self.z).powi(2);
+            // how visible this car is to the player (smaller = more visible): distance, plus a lot if behind the car
+            let vis = |x: f32, z: f32| -> f32 {
+                let (rx, rz) = (x - self.x, z - self.z);
+                (rx * rx + rz * rz).sqrt() + if rx * pfwd.0 + rz * pfwd.1 < -6.0 { 100.0 } else { 0.0 }
+            };
+            let my_vis = vis(n.p.x, n.p.z);
+            // last resort for a stand-off with the player car (head-on in a single lane ...): the other car gives up
+            if n.blocked > 14.0 && pd2 > 70.0 * 70.0 || n.blocked > 25.0 && my_vis > 45.0 || n.blocked > 40.0 && my_vis > 15.0 || n.blocked > 90.0 || n.blocked > 20.0 && (n.bby == -1 || n.bby == 999) {
+                alive = false;
+            }
+            // two cars waiting on each other (directly, or one following the other that waits for it): the less
+            // visible one is taken away after a few seconds
+            if n.blocked > 6.0 && (0..2).contains(&((n.bby >= 1000) as i32)) {
+                let j = if n.bby >= 1000 && n.bby < 2000 { n.bby - 1000 } else { n.bby };
+                if j >= 0 && (j as usize) < self.npcs.len() && j as usize != i {
+                    let o = &self.npcs[j as usize];
+                    let back = o.bby == i as i32 || o.bby == 1000 + i as i32;
+                    if back && o.blocked > 6.0 {
+                        let ov = vis(o.p.x, o.p.z);
+                        if my_vis > ov || (my_vis == ov && i > j as usize) {
+                            alive = false;
+                        }
+                    }
+                }
+            }
+            if !moved {
+                // keep the old position / edge
+            } else {
             n.p = p;
             n.in_turn = in_turn;
             n.s = s;
@@ -1980,8 +2313,10 @@ impl World {
                 n.de = plan[1];
                 n.off = n.noff;
                 self.npc_pick_next(&mut n);
-            } else if n.next.is_none() && n.s >= l - self.r_end(n.de) - half - 4.5 && n.v < 0.3 {
-                alive = false;
+            }
+            }
+            if n.next.is_none() && n.s >= l - self.r_end(n.de) - half - 4.5 && n.v < 0.3 && (my_vis > 60.0 || n.blocked > 8.0 || pd2 > 30.0 * 30.0) {
+                alive = false; // parked at a dead end: it goes once out of sight (or if it is in the way)
             }
             let d2 = (n.p.x - self.x).powi(2) + (n.p.z - self.z).powi(2);
             if d2 > 500.0 * 500.0 {
@@ -1994,14 +2329,30 @@ impl World {
                 self.npcs.swap_remove(i);
             }
         }
+        // fewer cars wanted (quality drop ...): take away the least visible ones first, never the car in front
+        let fw = (self.psi.sin(), -self.psi.cos());
         while self.npcs.len() > self.traffic_target {
-            self.npcs.pop();
+            let (px, pz) = (self.x, self.z);
+            let vis = |n: &Npc| {
+                let (rx, rz) = (n.p.x - px, n.p.z - pz);
+                (rx * rx + rz * rz).sqrt() + if rx * fw.0 + rz * fw.1 < -6.0 { 1000.0 } else { 0.0 }
+            };
+            let k = (0..self.npcs.len()).max_by(|&a, &b| vis(&self.npcs[a]).partial_cmp(&vis(&self.npcs[b])).unwrap_or(core::cmp::Ordering::Equal)).unwrap_or(0);
+            self.npcs.swap_remove(k);
         }
     }
 
     fn npc_pick_next(&mut self, n: &mut Npc) {
         let c = self.candidates(n.de);
         let mut pool: Vec<(DE, f32)> = c.into_iter().filter(|(_, a)| a.abs() < 3.0).collect();
+        if pool.iter().any(|(d, _)| !self.narrow(d.e)) {
+            pool.retain(|(d, _)| !self.narrow(d.e));
+        }
+        // nor into a dead end, where it would have to park (the player turns round there)
+        let open = |d: &DE| self.candidates(*d).iter().any(|(_, a)| a.abs() < 3.0);
+        if pool.iter().any(|(d, _)| open(d)) {
+            pool.retain(|(d, _)| open(d));
+        }
         if Self::veh_big(n.typ) {
             let big: Vec<(DE, f32)> = pool.iter().copied().filter(|(d, _)| self.edges[d.e as usize].klass <= 2).collect();
             if !big.is_empty() {
@@ -2031,7 +2382,16 @@ impl World {
             }
             r -= w;
         }
-        let lane = self.rng.next() % self.n_dir(pick.e);
+        // keep the lane index (counted from the kerb) through the junction, so the turning paths of cars side by
+        // side never cross; a random lane only when there is no current lane to keep
+        let nd = self.n_dir(pick.e);
+        let cur = (0..self.n_dir(n.de.e)).min_by(|&a, &b| {
+            (self.lane_off(n.de.e, a) - n.off).abs().partial_cmp(&(self.lane_off(n.de.e, b) - n.off).abs()).unwrap_or(core::cmp::Ordering::Equal)
+        });
+        let lane = match cur {
+            Some(k) => k.min(nd - 1),
+            None => self.rng.next() % nd,
+        };
         n.noff = self.lane_off(pick.e, lane);
         n.next = Some(pick);
     }
@@ -2122,7 +2482,7 @@ impl World {
                     _ => 0.0,
                 };
                 self.npc_out.extend_from_slice(&[
-                    tz, 0.0, -tx, 0.0, 0.0, 1.0, 0.0, 0.0, tx, 0.0, tz, 0.0, n.p.x, 0.0, n.p.z, 1.0, n.color[0], n.color[1], n.color[2], NPC_TINT_ALPHA,
+                    tz, 0.0, -tx, 0.0, 0.0, 1.0, 0.0, 0.0, tx, 0.0, tz, 0.0, n.p.x, 0.0, n.p.z, 1.0, n.color[0], n.color[1], n.color[2], NPC_TINT_ALPHA + 0.02 * ((n.braking as u32) + 2 * sig as u32) as f32,
                     if n.braking { 1.0 } else { 0.0 },
                     sig,
                     n.v,
@@ -2154,7 +2514,7 @@ impl World {
         for n in &self.npcs {
             let d = ((n.p.x - self.x).powi(2) + (n.p.z - self.z).powi(2)).sqrt();
             if d < 25.0 {
-                out += &format!("[npc d {:.1} v {:.1} typ {} ghost {:.1} blocked {:.1} in_turn {} s {:.1} de {:?} next {:?}] ", d, n.v, n.typ, n.ghost, n.blocked, n.in_turn, n.s, n.de, n.next);
+                out += &format!("[#{} d {:.1} v {:.1} typ {} blocked {:.1} by {} in_turn {} s {:.1} off {:.1} de {:?} next {:?}] ", self.npcs.iter().position(|m| std::ptr::eq(m, n)).unwrap_or(0), d, n.v, n.typ, n.blocked, n.bby, n.in_turn, n.s, n.off, n.de, n.next);
             }
         }
         out

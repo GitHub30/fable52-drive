@@ -43,5 +43,75 @@ fn soak_real_map() {
         }
         println!("seed {seed}: dist {:.0} m, building hits {col_b}, car hits {col_c}, red runs {red}, need_dir {need}, stalled {stalled}, turns {turns}, wrong {wrong}, max still {:.0}s, npcs {}", dist, max_still, w.npc_out.len() / NPC_STRIDE);
         assert!(dist > 2500.0, "barely moved: {dist}");
+        assert!(max_still < 150.0, "stuck for {max_still:.0} s (traffic deadlock?)");
+    }
+}
+
+/// Cars are solid: no NPC drives through another NPC or the player car (the old "ghost" pass-through is gone).
+#[test]
+fn traffic_is_solid() {
+    let roads = match fs::read("../web/assets/map/roads.bin") { Ok(d) => d, Err(_) => return };
+    let col = fs::read("../web/assets/map/colliders.bin").unwrap_or_default();
+    fn seg(ax: f32, az: f32, tx: f32, tz: f32, h: f32, bx: f32, bz: f32, ux: f32, uz: f32, g: f32) -> f32 {
+        // brute-force closest distance between two segments (fine sampling is plenty for a test)
+        let mut best = f32::MAX;
+        for i in 0..=24 {
+            let s = -h + 2.0 * h * i as f32 / 24.0;
+            for j in 0..=24 {
+                let t = -g + 2.0 * g * j as f32 / 24.0;
+                let d = ((ax + tx * s) - (bx + ux * t)).hypot((az + tz * s) - (bz + uz * t));
+                best = best.min(d);
+            }
+        }
+        best
+    }
+    for seed in 1..=3u32 {
+        let mut w = World::new();
+        assert!(w.load_roads(&roads));
+        if !col.is_empty() { assert!(w.load_colliders(&col)); }
+        w.init(seed * 104729, 90);
+        w.spawn(51.8, 177.0, 239f32.to_radians());
+        w.command(1, 0.0);
+        let (mut worst, mut bad, mut worst_p, mut checks) = (0.0f32, 0, 0.0f32, 0);
+        for step in 0..(60 * 60 * 6) {
+            w.step(1.0 / 60.0);
+            let evs: Vec<f32> = w.events.drain(..).collect();
+            for c in evs.chunks(4) {
+                match c[0] as u32 {
+                    1 => { w.command(12, 4.0); }
+                    12 | 13 => { w.command(7 + (step % 2) as u32, 0.0); w.command(1, 0.0); }
+                    _ => {}
+                }
+            }
+            if step % 600 == 0 { w.command(1, 0.0); }
+            if w.mode == Mode::Hold && w.v.abs() < 0.1 { w.command(1, 0.0); }
+            if step % 20 != 0 { continue; }
+            let o = &w.npc_out;
+            let n = o.len() / NPC_STRIDE;
+            let cars: Vec<(f32, f32, f32, f32, f32, f32)> = (0..n).map(|i| {
+                let b = &o[i * NPC_STRIDE..];
+                let t = b[23] as u32;
+                let r = World::veh_half_w(t);
+                (b[12], b[14], b[8], b[10], World::veh_len(t) * 0.5 - r, r)
+            }).collect();
+            for a in 0..n {
+                let c = cars[a];
+                for d in cars.iter().skip(a + 1) {
+                    if (c.0 - d.0).hypot(c.1 - d.1) > c.4 + c.5 + d.4 + d.5 { continue; }
+                    checks += 1;
+                    let pen = c.5 + d.5 - seg(c.0, c.1, c.2, c.3, c.4, d.0, d.1, d.2, d.3, d.4);
+                    worst = worst.max(pen);
+                    if pen > 0.2 { bad += 1; }
+                }
+                let (px, pz, ptx, ptz) = (w.x, w.z, w.psi.sin(), -w.psi.cos());
+                if (c.0 - px).hypot(c.1 - pz) < c.4 + c.5 + 2.2 {
+                    let pen = c.5 + 0.88 - seg(c.0, c.1, c.2, c.3, c.4, px, pz, ptx, ptz, 1.27);
+                    worst_p = worst_p.max(pen);
+                }
+            }
+        }
+        println!("seed {seed}: npc-npc worst overlap {worst:.2} m ({bad} samples > 0.2 m of {checks} close pairs), player worst {worst_p:.2} m, npcs {}", w.npc_out.len() / NPC_STRIDE);
+        assert!(bad == 0, "NPCs overlapped {bad} times (worst {worst:.2} m)");
+        assert!(worst_p < 0.25, "NPC overlapped the player car by {worst_p:.2} m");
     }
 }
