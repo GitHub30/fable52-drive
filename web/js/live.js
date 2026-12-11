@@ -16,6 +16,7 @@ import { LIVE_ENDPOINT, LIVE_PROXY, LIVE_MODELS, LIVE_VOICE, MIC_SAMPLE_RATE, OU
 
 const STABLE_MS = 10000;        // a session counts as stable after this long (or at its first serverContent)
 const MAX_RETRIES_PER_MIN = 6;  // hard cap on automatic re-opens, whatever the reason
+const VOICE_BOOST = 2.4;       // output gain before the compressor (x the Settings voice volume)
 /** Close reasons that no retry can fix. */
 const closeKind = (reason) => (/api key|API_KEY|permission|unauthenticated/i.test(reason) ? 'badkey'
   : /quota|exhaust|billing|rate limit/i.test(reason) ? 'quota' : null);
@@ -40,6 +41,7 @@ export class LiveSession {
     this.modelIdx = 0; this.minimal = false; this.model = null;
     this.handle = null; this.retries = 0; this.closedByUser = false;
     this.ctx = null; this.gain = null; this.analyser = null; this.levelBuf = null;
+    this.voiceVol = Number.isFinite(opts.voiceVolume) ? opts.voiceVolume : 1;
     this.nextTime = 0; this.sources = new Set();
     this.micStream = null; this.micNode = null; this.micMuted = false; this.micOk = false; this.micLevel = 0;
     this.outText = ''; this.inText = ''; this.inTimer = 0;
@@ -55,10 +57,17 @@ export class LiveSession {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
     this.ctx = new AC({ latencyHint: 'interactive' });
-    this.gain = this.ctx.createGain();
+    // Gemini's 24 kHz voice arrives quiet (peaks around -12 dBFS) and phones play it at in-call volume while the
+    // mic is open: boost it, then a compressor + limiter keep the louder words from clipping.
+    this.gain = this.ctx.createGain(); this.gain.gain.value = VOICE_BOOST * this.voiceVol;
+    const comp = this.ctx.createDynamicsCompressor();
+    comp.threshold.value = -20; comp.knee.value = 8; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.2;
+    const makeup = this.ctx.createGain(); makeup.gain.value = 1.6;
+    const limit = this.ctx.createDynamicsCompressor();
+    limit.threshold.value = -1.5; limit.knee.value = 0; limit.ratio.value = 20; limit.attack.value = 0.001; limit.release.value = 0.08;
     this.analyser = this.ctx.createAnalyser(); this.analyser.fftSize = 512; this.analyser.smoothingTimeConstant = 0.5;
     this.levelBuf = new Float32Array(this.analyser.fftSize);
-    this.gain.connect(this.analyser); this.analyser.connect(this.ctx.destination);
+    this.gain.connect(comp); comp.connect(makeup); makeup.connect(limit); limit.connect(this.analyser); this.analyser.connect(this.ctx.destination);
     return this.ctx;
   }
 
@@ -67,7 +76,13 @@ export class LiveSession {
     if (!this.analyser || !this.sources.size) return 0;
     this.analyser.getFloatTimeDomainData(this.levelBuf);
     let s = 0; for (let i = 0; i < this.levelBuf.length; i++) s += this.levelBuf[i] * this.levelBuf[i];
-    return Math.min(1, Math.sqrt(s / this.levelBuf.length) * 4.5);
+    return Math.min(1, Math.sqrt(s / this.levelBuf.length) * 2.2); // measured after the boost / compressor
+  }
+
+  /** Akari's voice volume, 0..1.5 (Settings). */
+  setVoiceVolume(v) {
+    this.voiceVol = Math.max(0, Math.min(1.5, Number(v) || 0));
+    if (this.gain) this.gain.gain.setTargetAtTime(VOICE_BOOST * this.voiceVol, this.ctx.currentTime, 0.05);
   }
 
   playPcm(b64) {
@@ -184,7 +199,8 @@ export class LiveSession {
       outputAudioTranscription: {},
     };
     if (!this.minimal) {
-      setup.realtimeInputConfig = { automaticActivityDetection: { silenceDurationMs: 500, prefixPaddingMs: 100 } };
+      // 100 ms of lead-in clipped the first syllable and 500 ms of silence cut sentences at a breath: both hurt recognition
+      setup.realtimeInputConfig = { automaticActivityDetection: { silenceDurationMs: 800, prefixPaddingMs: 300 } };
       setup.sessionResumption = this.handle ? { handle: this.handle } : {};
       setup.contextWindowCompression = { slidingWindow: {} };
     }

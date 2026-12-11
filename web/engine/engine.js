@@ -717,6 +717,9 @@ async function build(canvas, opts, gpu) {
     const rpm = 0.22 + Math.min(1, ((v * 3.6) % 38) / 38 * 0.5 + v / 40) + s[20] * 0.25;
     a.o1.frequency.setTargetAtTime(38 + rpm * 62, now, 0.08);
     a.o2.frequency.setTargetAtTime(76 + rpm * 124, now, 0.08);
+    // duck the cabin (engine, road noise, ticks) under Akari's voice so she is easy to hear
+    a.duck = voiceSm > 0.03 ? 0.3 : Math.min(1, (a.duck ?? 1) + 0.02);
+    a.master.gain.setTargetAtTime(a.vol * a.duck, now, voiceSm > 0.03 ? 0.05 : 0.25);
     a.eg.gain.setTargetAtTime(running ? 0.035 + s[20] * 0.05 : 0, now, 0.1);
     a.ng.gain.setTargetAtTime(running ? Math.min(0.16, v * 0.008) : 0, now, 0.15);
     const blinkOn = (s[9] | 0) !== 0 && (t * 1.5) % 1 < 0.5;
@@ -750,7 +753,7 @@ async function build(canvas, opts, gpu) {
     start() { running = true; last = performance.now(); audioInit(); audio.ctx && audio.ctx.resume().catch(() => {}); },
     pause() { running = false; audio.ctx && audio.ctx.suspend().catch(() => {}); },
     resume() { running = true; last = performance.now(); audio.ctx && audio.ctx.resume().catch(() => {}); },
-    setVolume(v) { audio.vol = clamp(Number(v) || 0, 0, 1); if (audio.master) audio.master.gain.value = audio.vol; },
+    setVolume(v) { audio.vol = clamp(Number(v) || 0, 0, 1); if (audio.master) audio.master.gain.value = audio.vol * (audio.duck ?? 1); },
     dispose() { disposed = true; running = false; cancelAnimationFrame(raf); document.removeEventListener('visibilitychange', onVis); ro && ro.disconnect(); try { audio.ctx && audio.ctx.close(); } catch { /* ignore */ } try { R.device.destroy(); } catch { /* ignore */ } },
     resize() { R.size = null; },
     command(name, arg) {
