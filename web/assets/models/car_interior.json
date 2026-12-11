@@ -182,7 +182,7 @@
   },
   {
    "name": "mirror_in",
-   "kind": "opaque",
+   "kind": "mirror",
    "color": [
     0.62,
     0.64,

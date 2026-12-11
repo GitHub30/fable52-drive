@@ -145,6 +145,41 @@ async function build(canvas, opts, gpu) {
   const akari = meshes.akari;
   const rig = akari ? buildRig(akari.json, A) : null;
 
+  // ---------------------------------------------------------------- mirrors
+  // Car-local glass rectangles (left wing, right wing, rear-view). Each glass is aimed at whoever looks at it, the
+  // way a driver sets a mirror: its normal halves the angle between the eye and the direction it should show
+  // (back, a little outward). The glass mesh itself does not turn; only the reflected image follows the viewer.
+  // `wide` widens the view like convex wing glass (and a rear-view mirror larger than the modelled one).
+  const mirrorDefs = [[A.mirror_l, 0.085, 0.055, 1, 1.9], [A.mirror_r, 0.085, 0.055, -1, 1.9], [A.mirror_in, 0.095, 0.05, 0, 1.4]]
+    .map(([c, hw, hh, side, wide]) => (c ? { c, hw: hw * 1.3, hh: hh * 1.3, wide, look: v3.norm([side * 0.16, side ? -0.035 : -0.015, -1]) } : null));
+  /** One camera per mirror: the viewer's eye reflected in the glass plane, framing the glass with an off-axis frustum. */
+  function mirrorCams(carM, eye) {
+    if (!mirrorDefs.some(Boolean)) return null;
+    const eyeL = m4.point(m4.inv(carM), eye);
+    return mirrorDefs.map((md) => {
+      if (!md) return null;
+      const nl = v3.norm(v3.add(v3.norm(v3.sub(eyeL, md.c)), md.look));
+      const ul = v3.norm(v3.cross([0, 1, 0], nl)), vl = v3.cross(nl, ul);
+      const c = m4.point(carM, md.c), n = v3.norm(m4.dir(carM, nl)), u = m4.dir(carM, v3.mul(ul, md.hw)), v = m4.dir(carM, v3.mul(vl, md.hh));
+      const dd = v3.dot(v3.sub(eye, c), n);
+      if (dd < 0.02) return null; // looking at the back of the glass
+      const e2 = v3.sub(eye, v3.mul(n, 2 * dd));
+      const view = m4.lookAt(e2, c, m4.dir(carM, [0, 1, 0]));
+      let l = 1e9, r = -1e9, b = 1e9, t = -1e9, zmin = 1e9;
+      for (const [su, sv] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+        const q = m4.point(view, v3.add(c, v3.add(v3.mul(u, su), v3.mul(v, sv))));
+        const z = Math.max(-q[2], 1e-3);
+        l = Math.min(l, q[0] / z); r = Math.max(r, q[0] / z); b = Math.min(b, q[1] / z); t = Math.max(t, q[1] / z); zmin = Math.min(zmin, z);
+      }
+      const cx = (l + r) / 2, cy = (b + t) / 2, wx = (r - l) / 2 * md.wide, wy = (t - b) / 2 * md.wide;
+      l = cx - wx; r = cx + wx; b = cy - wy; t = cy + wy;
+      const near = Math.max(0.02, zmin * 0.5);
+      // reversed-Z infinite off-axis perspective (same depth convention as m4.persp)
+      const proj = new Float32Array([2 / (r - l), 0, 0, 0, 0, 2 / (t - b), 0, 0, (r + l) / (r - l), (t + b) / (t - b), 0, -1, 0, 0, near, 0]);
+      return { view, proj, camPos: e2, center: c, plane: [n[0], n[1], n[2], -v3.dot(n, c)] };
+    });
+  }
+
   const inst = () => R.inst;
   const setInst = (i, m, tint) => { const a = inst(); a.set(m, i * INST_FLOATS); a.set(tint || [1, 1, 1, 1], i * INST_FLOATS + 16); };
   setInst(0, m4.ident());
@@ -496,6 +531,8 @@ async function build(canvas, opts, gpu) {
       shadowCenterNear: [s[0], 0.8, s[1]], shadowRadiusNear: 4.2,
       shadowCenterFar: [camPos[0] + fwd[0] * 90, 0, camPos[2] + fwd[2] * 90], shadowRadiusFar: 210,
       joints: rig ? rig.out : null, objects,
+      // mirror images only matter close to the car (cabin, or a debug camera next to it)
+      mirrors: (camPos[0] - s[0]) ** 2 + (camPos[2] - s[1]) ** 2 < 16 ? mirrorCams(carM, camPos) : null,
     };
     R.render(lastScene);
   }

@@ -15,6 +15,9 @@ struct Frame {
   carPos: vec4f,      // w = headlights on
   carDir: vec4f,      // w = brake light
   misc: vec4f,        // x = shadow texel, y = lit-window probability, z = street-light glow, w = unused
+  mirrorVP: array<mat4x4f, 3>, // view-projection of each mirror camera (left wing, right wing, rear-view)
+  mirrorC: array<vec4f, 3>,    // main pass: mirror centres in world space, mirrorC[0].w = 1 when the images are valid
+                               // mirror pass: mirrorC[1].w = 1 and mirrorC[2] = plane (n, d) clipping what lies behind the glass
 };
 struct Mat {
   color: vec4f,
@@ -26,6 +29,7 @@ struct Mat {
 @group(0) @binding(2) var shadowSamp: sampler_comparison;
 @group(0) @binding(3) var albedoTex: texture_2d_array<f32>;
 @group(0) @binding(4) var albedoSamp: sampler;
+@group(0) @binding(5) var mirrorTex: texture_2d_array<f32>;
 @group(1) @binding(0) var<uniform> M: Mat;
 
 fn hash21(p: vec2f) -> f32 {
@@ -118,6 +122,7 @@ struct FOut { @location(0) color: vec4f };
   let layer = i32(max(M.params.z, 0.0) + 0.5);
   let tex = textureSample(albedoTex, albedoSamp, i.uv, layer);
   let hasTex = step(-0.5, M.params.z);
+  if (F.mirrorC[1].w > 0.5 && dot(F.mirrorC[2].xyz, i.wpos) + F.mirrorC[2].w < 0.0) { discard; }
   let t = mix(vec4f(1.0), tex, hasTex);
   var base = M.color.rgb * t.rgb;
   var alpha = M.color.a;
@@ -207,6 +212,20 @@ struct FOut { @location(0) color: vec4f };
   if (kind == 7) {       // clear coat
     let fc = 0.04 + 0.96 * pow(1.0 - nv, 5.0);
     col = col * (1.0 - fc * 0.5) + env * fc * occ + F.sunColor.rgb * sh * nl * dGGX(nh, 0.002) * 0.02;
+  }
+  if (kind == 8 && F.mirrorC[0].w > 0.5) {
+    // mirror glass: the mirror camera sits at the eye reflected in the mirror plane, so projecting this fragment
+    // with it gives the reflected view along the eye ray (see Renderer.render / engine mirrorCams)
+    var k = 0;
+    var best = 1e9;
+    for (var m = 0; m < 3; m++) {
+      let dm = distance(i.wpos, F.mirrorC[m].xyz);
+      if (dm < best) { best = dm; k = m; }
+    }
+    let c = F.mirrorVP[k] * vec4f(i.wpos, 1.0);
+    let uv = clamp(vec2f(c.x, -c.y) / max(c.w, 1e-4) * 0.5 + 0.5, vec2f(0.002), vec2f(0.998));
+    let refl = textureSampleLevel(mirrorTex, albedoSamp, uv, k, 0.0).rgb;
+    col = mix(col, refl * 0.82 + spec * nl * F.sunColor.rgb * sh * 0.2, step(0.0, c.w));
   }
   if (kind == 1) {       // transparent glass
     let fg = 0.04 + 0.96 * pow(1.0 - nv, 5.0);

@@ -362,7 +362,7 @@
   },
   {
    "name": "mirror",
-   "kind": "opaque",
+   "kind": "mirror",
    "color": [
     0.62,
     0.64,

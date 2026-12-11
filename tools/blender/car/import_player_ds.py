@@ -636,8 +636,8 @@ def main():
     mat("glass_tint", kind="glass", color=(0.012, 0.016, 0.016, 0.6), roughness=0.03)
     mat("lamp_cover", kind="glass", color=(0.25, 0.27, 0.28, 0.1), roughness=0.02)
     mat("cushion", kind="opaque", color=(0.075, 0.075, 0.08, 1), roughness=0.95)
-    mat("mirror", kind="opaque", color=(0.62, 0.64, 0.66, 1), roughness=0.03, metallic=1.0)
-    mat("mirror_in", kind="opaque", color=(0.62, 0.64, 0.66, 1), roughness=0.03, metallic=1.0)
+    mat("mirror", kind="mirror", color=(0.62, 0.64, 0.66, 1), roughness=0.03, metallic=1.0)
+    mat("mirror_in", kind="mirror", color=(0.62, 0.64, 0.66, 1), roughness=0.03, metallic=1.0)
     LAMP = dict(
         headlight=dict(color=(0.78, 0.8, 0.84, 1), roughness=0.08, metallic=0.4, emissive=(1.0, 0.96, 0.88)),
         reverse=dict(color=(0.78, 0.8, 0.84, 1), roughness=0.08, metallic=0.4, emissive=(1.0, 1.0, 1.0)),

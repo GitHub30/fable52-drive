@@ -2,7 +2,9 @@
 import { MAIN_WGSL, SHADOW_WGSL, SKY_WGSL, POST_WGSL, MIP_WGSL, MAX_JOINTS } from './shaders.js';
 import { m4, v3, frustumPlanes, aabbVisible } from './math.js';
 
-export const KINDS = { opaque: 0, glass: 1, window: 2, emissive: 3, skin: 4, hair: 5, cutout: 6, paint: 7 };
+export const KINDS = { opaque: 0, glass: 1, window: 2, emissive: 3, skin: 4, hair: 5, cutout: 6, paint: 7, mirror: 8 };
+const FRAME_FLOATS = 160; // see struct Frame in shaders.js
+export const MIRRORS = 3; // left wing, right wing, rear-view
 const INST_STRIDE = 80; // bytes: mat4 + tint
 export const INST_FLOATS = 20;
 const HDR = 'rgba16float';
@@ -39,8 +41,13 @@ export class Renderer {
     this.instCap = 4096;
     this.inst = new Float32Array(this.instCap * INST_FLOATS);
     this.instBuf = d.createBuffer({ size: this.instCap * INST_STRIDE, usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST });
-    this.frameData = new Float32Array(100);
-    this.frameBuf = d.createBuffer({ size: 400, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    this.frameData = new Float32Array(FRAME_FLOATS);
+    this.frameBuf = d.createBuffer({ size: FRAME_FLOATS * 4, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    // one frame uniform per mirror camera: a queue write between passes of one encoder would not take effect in between
+    this.mirrorBufs = Array.from({ length: MIRRORS }, () => d.createBuffer({ size: FRAME_FLOATS * 4, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST }));
+    this.mirrorData = Array.from({ length: MIRRORS }, () => new Float32Array(FRAME_FLOATS));
+    this.mirrorFrame = 0;
+    this.noMirror = d.createTexture({ size: [1, 1, 1], format: HDR, usage: GPUTextureUsage.TEXTURE_BINDING });
     this.shadowUBufs = [0, 1].map(() => d.createBuffer({ size: 64, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST }));
     this.jointBuf = d.createBuffer({ size: MAX_JOINTS * 64, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
     this.jointData = new Float32Array(MAX_JOINTS * 16);
@@ -57,14 +64,16 @@ export class Renderer {
 
   setQuality(q) {
     const table = {
-      low: { msaa: 1, shadow: 1024, scale: 0.7, dprCap: 1, aniso: 2, tex: 512, bloom: false },
-      medium: { msaa: 4, shadow: 2048, scale: 1, dprCap: 1.25, aniso: 8, tex: 1024, bloom: true },
-      high: { msaa: 4, shadow: 4096, scale: 1, dprCap: 2, aniso: 16, tex: 1024, bloom: true },
+      low: { msaa: 1, shadow: 1024, scale: 0.7, dprCap: 1, aniso: 2, tex: 512, bloom: false, mirror: null },
+      medium: { msaa: 4, shadow: 2048, scale: 1, dprCap: 1.25, aniso: 8, tex: 1024, bloom: true, mirror: [256, 128], mirrorEvery: 2 },
+      high: { msaa: 4, shadow: 4096, scale: 1, dprCap: 2, aniso: 16, tex: 1024, bloom: true, mirror: [448, 224], mirrorEvery: 1 },
     };
     const prev = this.q;
     this.q = table[q] || table.medium;
     this.qualityName = table[q] ? q : 'medium';
-    if (prev && (prev.msaa !== this.q.msaa || prev.shadow !== this.q.shadow)) { this.buildPipelines(); this.buildShadowTargets(); this.buildFrameBG(); }
+    if (prev && (prev.msaa !== this.q.msaa || prev.shadow !== this.q.shadow)) { this.buildPipelines(); this.buildShadowTargets(); }
+    if (prev && String(prev.mirror) !== String(this.q.mirror)) this.buildMirrorTargets();
+    if (prev) this.buildFrameBG();
     this.size = null;
   }
 
@@ -188,6 +197,7 @@ export class Renderer {
     this.matBG = d.createBindGroup({ layout: this.matLayout, entries: [{ binding: 0, resource: { buffer: this.matBuf, size: 48 } }] });
     this.jointBG = d.createBindGroup({ layout: this.jointLayout, entries: [{ binding: 0, resource: { buffer: this.jointBuf } }] });
     this.buildShadowTargets();
+    this.buildMirrorTargets();
     this.buildFrameBG();
   }
   writeMaterial(i) {
@@ -227,6 +237,7 @@ export class Renderer {
         { binding: 2, visibility: Fg, sampler: { type: 'comparison' } },
         { binding: 3, visibility: Fg, texture: { sampleType: 'float', viewDimension: '2d-array' } },
         { binding: 4, visibility: Fg, sampler: { type: 'filtering' } },
+        { binding: 5, visibility: Fg, texture: { sampleType: 'float', viewDimension: '2d-array' } },
       ],
     });
     this.matLayout = d.createBindGroupLayout({ entries: [{ binding: 0, visibility: Fg, buffer: { type: 'uniform', hasDynamicOffset: true, minBindingSize: 48 } }] });
@@ -313,17 +324,39 @@ export class Renderer {
     this.shadowBGs = this.shadowUBufs.map((b) => d.createBindGroup({ layout: this.shadowLayout, entries: [{ binding: 0, resource: { buffer: b } }] }));
   }
 
+  /** Render targets for the mirror cameras: one HDR array layer per mirror, sampled by the mirror material. */
+  buildMirrorTargets() {
+    const d = this.device;
+    for (const t of this.mirrorTargets || []) t.destroy();
+    this.mirrorTargets = []; this.mirrorTex = null;
+    const res = this.q.mirror;
+    if (!res) return;
+    const RT = GPUTextureUsage.RENDER_ATTACHMENT, msaa = this.q.msaa;
+    this.mirrorTex = d.createTexture({ size: [res[0], res[1], MIRRORS], format: HDR, usage: RT | GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_SRC });
+    const depth = d.createTexture({ size: res, format: DEPTH, sampleCount: msaa, usage: RT });
+    const ms = msaa > 1 ? d.createTexture({ size: res, format: HDR, sampleCount: msaa, usage: RT }) : null;
+    this.mirrorTargets = [this.mirrorTex, depth, ...(ms ? [ms] : [])];
+    this.mirrorViews = Array.from({ length: MIRRORS }, (_, l) => this.mirrorTex.createView({ dimension: '2d', baseArrayLayer: l, arrayLayerCount: 1 }));
+    this.mirrorDepthView = depth.createView(); this.mirrorMsView = ms ? ms.createView() : null;
+    this.mirrorValid = new Array(MIRRORS).fill(false);
+    this.mirrorVP = new Array(MIRRORS).fill(null);
+  }
+
   buildFrameBG() {
     if (!this.frameLayout || !this.shadowTex || !this.texArray) return;
-    this.frameBG = this.device.createBindGroup({
+    const bg = (buf, mirror) => this.device.createBindGroup({
       layout: this.frameLayout, entries: [
-        { binding: 0, resource: { buffer: this.frameBuf } },
+        { binding: 0, resource: { buffer: buf } },
         { binding: 1, resource: this.shadowTex.createView({ dimension: '2d-array' }) },
         { binding: 2, resource: this.shadowSamp },
         { binding: 3, resource: this.texArray.createView({ dimension: '2d-array' }) },
         { binding: 4, resource: this.albedoSamp },
+        { binding: 5, resource: mirror.createView({ dimension: '2d-array' }) },
       ],
     });
+    this.frameBG = bg(this.frameBuf, this.mirrorTex || this.noMirror);
+    // mirror passes must not sample the texture they render into
+    this.mirrorBGs = this.mirrorBufs.map((b) => bg(b, this.noMirror));
   }
 
   resize() {
@@ -432,7 +465,40 @@ export class Renderer {
     f.set([...scene.carPos, scene.headlights ? 1 : 0], 88);
     f.set([...scene.carDir, 0], 92);
     f.set([1 / this.q.shadow, scene.litWindows, scene.streetGlow, 0], 96);
+    // mirror cameras (scene.mirrors: [{ view, proj, camPos, center, plane }] in world space, null when not drawn)
+    const mirrors = this.mirrorTex && scene.mirrors ? scene.mirrors : null;
+    const update = [];
+    f.fill(0, 100);
+    if (mirrors) {
+      const every = this.q.mirrorEvery || 1;
+      this.mirrorFrame++;
+      for (let k = 0; k < MIRRORS; k++) {
+        const mc = mirrors[k];
+        if (!mc) { this.mirrorValid[k] = false; continue; }
+        const mvp = m4.mul(mc.proj, mc.view);
+        const c = mc.center, onScreen = aabbVisible(planes, [c[0] - 0.25, c[1] - 0.25, c[2] - 0.25], [c[0] + 0.25, c[1] + 0.25, c[2] + 0.25]);
+        // off-screen mirrors are not redrawn; the rear-view mirror is refreshed every frame, the wing mirrors take
+        // turns on cheaper settings
+        if (!this.mirrorValid[k] || (onScreen && (every === 1 || k === 2 || (this.mirrorFrame + k) % every === 0))) {
+          const md = this.mirrorData[k];
+          md.set(f);
+          md.set(mvp, 0); md.set(m4.inv(mvp), 16);
+          md.set([...mc.camPos, scene.time], 64);
+          md.fill(0, 100);
+          // clip plane: only what lies in front of the glass is reflected (the housing behind it is not)
+          if (mc.plane) { md[155] = 1; md.set(mc.plane, 156); }
+          update.push({ k, planes: frustumPlanes(mvp), cam: mc.camPos });
+          this.mirrorValid[k] = true;
+          this.mirrorVP[k] = mvp;
+        }
+        // a mirror not refreshed this frame keeps the camera its image was rendered with
+        f.set(this.mirrorVP[k], 100 + k * 16);
+        f.set([...mc.center, 0], 148 + k * 4);
+      }
+      f[151] = this.mirrorValid.some(Boolean) ? 1 : 0;
+    }
     d.queue.writeBuffer(this.frameBuf, 0, f);
+    for (const u of update) d.queue.writeBuffer(this.mirrorBufs[u.k], 0, this.mirrorData[u.k]);
     d.queue.writeBuffer(this.shadowUBufs[0], 0, sm[0]);
     d.queue.writeBuffer(this.shadowUBufs[1], 0, sm[1]);
     d.queue.writeBuffer(this.postBuf, 0, new Float32Array([scene.exposure, this.q.bloom ? 0.09 : 0, scene.time % 97, 0]));
@@ -472,6 +538,61 @@ export class Renderer {
       pass.end();
     }
 
+    // draws every visible object into `pass`; mirror passes skip the mirror glass and cap the draw distance
+    const drawScene = (pass, planes, cam, mirror) => {
+      const glass = [];
+      let curPipe = null, curMesh = null;
+      const drawSub = (ob, s, pipe) => {
+        const m = ob.mesh;
+        if (curPipe !== pipe) { pass.setPipeline(pipe); curPipe = pipe; curMesh = null; }
+        if (curMesh !== m) {
+          pass.setVertexBuffer(0, m.vb); pass.setVertexBuffer(1, this.instBuf);
+          if (m.skinned) pass.setVertexBuffer(2, m.sb);
+          pass.setIndexBuffer(m.ib, 'uint32'); curMesh = m;
+        }
+        pass.setBindGroup(1, this.matBG, [s.mat * this.matAlign]);
+        pass.drawIndexed(s.count, ob.count, s.start, 0, ob.first);
+        drawn++; if (!mirror) tris += (s.count / 3) * ob.count;
+      };
+      for (const ob of scene.objects) {
+        if (ob.count <= 0 || ob.hidden) continue;
+        const m = ob.mesh;
+        const maxDist = mirror ? Math.min(ob.maxDist || 1e9, 260) : ob.maxDist;
+        for (const s of m.subs) {
+          if (ob.world) {
+            if (!aabbVisible(planes, s.min, s.max)) continue;
+            if (maxDist) {
+              const dx = Math.max(s.min[0] - cam[0], 0, cam[0] - s.max[0]), dz = Math.max(s.min[2] - cam[2], 0, cam[2] - s.max[2]);
+              if (dx * dx + dz * dz > maxDist * maxDist) continue;
+            }
+          }
+          const k = this.materials[s.mat].kind;
+          if (k === 8 && mirror) continue;
+          if (k === 1) { glass.push([ob, s]); continue; }
+          drawSub(ob, s, m.skinned ? this.pipes.skinned : (k === 5 || k === 6 || ob.twoSided) ? this.pipes.twoSided : this.pipes.opaque);
+        }
+      }
+      for (const [ob, s] of glass) drawSub(ob, s, this.pipes.glass);
+    };
+
+    // --- mirror cameras
+    for (const u of update) {
+      const color = this.mirrorMsView
+        ? { view: this.mirrorMsView, resolveTarget: this.mirrorViews[u.k], loadOp: 'clear', storeOp: 'discard', clearValue: [0, 0, 0, 1] }
+        : { view: this.mirrorViews[u.k], loadOp: 'clear', storeOp: 'store', clearValue: [0, 0, 0, 1] };
+      const mp = enc.beginRenderPass({
+        colorAttachments: [color],
+        depthStencilAttachment: { view: this.mirrorDepthView, depthClearValue: 0, depthLoadOp: 'clear', depthStoreOp: 'discard' },
+      });
+      mp.setBindGroup(0, this.mirrorBGs[u.k]);
+      mp.setBindGroup(1, this.matBG, [0]);
+      mp.setPipeline(this.pipes.sky);
+      mp.draw(3);
+      mp.setBindGroup(2, this.jointBG);
+      drawScene(mp, u.planes, u.cam, true);
+      mp.end();
+    }
+
     // --- main HDR pass
     const color = this.msView
       ? { view: this.msView, resolveTarget: this.hdrView, loadOp: 'clear', storeOp: 'discard', clearValue: [0, 0, 0, 1] }
@@ -485,37 +606,7 @@ export class Renderer {
     pass.setPipeline(this.pipes.sky);
     pass.draw(3);
     pass.setBindGroup(2, this.jointBG);
-    const glass = [];
-    let curPipe = null, curMesh = null;
-    const drawSub = (ob, s, pipe) => {
-      const m = ob.mesh;
-      if (curPipe !== pipe) { pass.setPipeline(pipe); curPipe = pipe; curMesh = null; }
-      if (curMesh !== m) {
-        pass.setVertexBuffer(0, m.vb); pass.setVertexBuffer(1, this.instBuf);
-        if (m.skinned) pass.setVertexBuffer(2, m.sb);
-        pass.setIndexBuffer(m.ib, 'uint32'); curMesh = m;
-      }
-      pass.setBindGroup(1, this.matBG, [s.mat * this.matAlign]);
-      pass.drawIndexed(s.count, ob.count, s.start, 0, ob.first);
-      drawn++; tris += (s.count / 3) * ob.count;
-    };
-    for (const ob of scene.objects) {
-      if (ob.count <= 0 || ob.hidden) continue;
-      const m = ob.mesh;
-      for (const s of m.subs) {
-        if (ob.world) {
-          if (!aabbVisible(planes, s.min, s.max)) continue;
-          if (ob.maxDist) {
-            const dx = Math.max(s.min[0] - cam[0], 0, cam[0] - s.max[0]), dz = Math.max(s.min[2] - cam[2], 0, cam[2] - s.max[2]);
-            if (dx * dx + dz * dz > ob.maxDist * ob.maxDist) continue;
-          }
-        }
-        const k = this.materials[s.mat].kind;
-        if (k === 1) { glass.push([ob, s]); continue; }
-        drawSub(ob, s, m.skinned ? this.pipes.skinned : (k === 5 || k === 6 || ob.twoSided) ? this.pipes.twoSided : this.pipes.opaque);
-      }
-    }
-    for (const [ob, s] of glass) drawSub(ob, s, this.pipes.glass);
+    drawScene(pass, planes, cam, false);
     pass.end();
 
     // --- bloom pyramid + tone-mapping

@@ -60,7 +60,9 @@ Sidecar `<name>.json` next to every `<name>.umsh`:
   "anchors": { "name": [x,y,z] }
 }
 ```
-- colours are linear RGB 0..1. `kind` ∈ `opaque | glass | window | emissive | skin | hair | cutout | paint`.
+- colours are linear RGB 0..1. `kind` ∈ `opaque | glass | window | emissive | skin | hair | cutout | paint` | mirror`.
+  `mirror` glass shows a live reflection on medium/high quality (one render target per mirror: the car's
+  `mirror_l`, `mirror_r` and `mirror_in` anchors) and falls back to polished metal on low.
   `window` = building facade whose texture alpha/brightness marks glass (engine lights windows at night);
   `glass` = alpha-blended transparent (car windows); `paint` = car clear-coat; `cutout` = alpha test.
 - `texture` is a name → `web/assets/tex/<name>.webp`. **All textures are 1024×1024 WebP, sRGB**, quality ≈ 82,
