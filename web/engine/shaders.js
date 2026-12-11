@@ -18,6 +18,7 @@ struct Frame {
   mirrorVP: array<mat4x4f, 3>, // view-projection of each mirror camera (left wing, right wing, rear-view)
   mirrorC: array<vec4f, 3>,    // main pass: mirror centres in world space, mirrorC[0].w = 1 when the images are valid
                                // mirror pass: mirrorC[1].w = 1 and mirrorC[2] = plane (n, d) clipping what lies behind the glass
+  hair: vec4f,        // xyz = world displacement of hair tips (flex 1) from the engine's hair spring, w = unused
 };
 struct Mat {
   color: vec4f,
@@ -72,13 +73,25 @@ struct VOut {
   @location(0) wpos: vec3f, @location(1) nrm: vec3f, @location(2) uv: vec2f, @location(3) col: vec4f,
   @location(4) tint: vec4f, @location(5) lpos: vec3f,
 };
+// 1 in the 'hair' pipelines: vertex colour alpha is the strand stiffness (1 rigid, the default for every mesh; hair
+// tips 0), so flex = 1 - alpha and the vertex moves by flex^2 x F.hair. The part along the strand normal (which
+// points away from the head / body) may only move outward, at most 8 mm: swinging hair does not enter the body.
+override HAIRFLEX: f32 = 0.0;
 fn finish(v: VIn, lp: vec4f, ln: vec3f) -> VOut {
   let model = mat4x4f(v.m0, v.m1, v.m2, v.m3);
   var o: VOut;
-  let wp = model * lp;
+  var wp = model * lp;
+  o.nrm = (model * vec4f(ln, 0.0)).xyz;
+  if (HAIRFLEX > 0.5) {
+    let f = 1.0 - v.col.a;
+    let n = normalize(o.nrm);
+    var d = F.hair.xyz * (f * f);
+    let dn = dot(d, n);
+    d -= n * (dn - clamp(dn, 0.0, 0.008));
+    wp = vec4f(wp.xyz + d, wp.w);
+  }
   o.clip = F.viewProj * wp;
   o.wpos = wp.xyz;
-  o.nrm = (model * vec4f(ln, 0.0)).xyz;
   o.uv = v.uv; o.col = v.col; o.tint = v.tint; o.lpos = lp.xyz;
   return o;
 }

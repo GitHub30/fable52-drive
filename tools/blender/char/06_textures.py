@@ -1,9 +1,10 @@
 """Character textures (host python):
   chr_knit / chr_denim : made tileable from the Nano Banana 3 sources tools/art/ref/chr_src_{knit,denim}.jpg
                          (procedural stockinette / 3-1 twill fallbacks when the sources are missing)
-  chr_hair             : RGBA hair atlas for the engine's alpha-to-coverage `hair` material: colour from the Nano Banana 3
-                         source chr_src_hair.jpg, alpha opaque in the body and ending in fine tapered strands
-                         (fine_tips: a soft natural hairline, no clumps / scallops);
+  chr_hair             : RGBA hair atlas for the engine's alpha-to-coverage `hair` material, colour from the Nano Banana 3
+                         source chr_src_hair.jpg with a baked, strand-jittered sheen band and root-to-tip variation:
+                         top half = tileable sheet ending in fine tapered strands (fine_tips: scalp layer, volume
+                         shell, ponytail core); bottom-left = 6 hair-card locks (lock_alpha: dense / ponytail / wisp);
                          eyelash strip from MakeHuman eyelashes02 (CC0)
   chr_sneaker          : whitened MakeHuman shoes05 diffuse (CC0)
 usage: python 06_textures.py WORK USERDATA OUTDIR   (env CHAR_REF = dir of the source images)"""
@@ -212,28 +213,92 @@ def fine_tips(width, height, rng_, root=0.25, tip=(0.55, 1.0), count=None, wrap=
     a = cv2.resize(cv2.GaussianBlur(a, (0, 0), 0.5 * S), (width, height), interpolation=cv2.INTER_AREA)
     return np.clip(a, 0, 1)
 
+def lock_alpha(width, height, rng_, kind, S=2):
+    """alpha (height x width) of ONE hair-card lock, root at the top row, tips at the bottom: an opaque core that
+    narrows toward the tip, surrounded by separate tapered strands (longer near the centre), clear at the column
+    borders. kind: 'dense' (shell cards), 'tail' (ponytail layers), 'wisp' (a few loose hairs)"""
+    W, H = width * S, height * S
+    a = np.zeros((H, W), np.float32)
+    xc = W / 2
+    if kind == "wisp":
+        hw0, core_len, n, sig, wmax = 0.0, 0.0, 26, 0.16, 1.8
+    elif kind == "tail":
+        hw0, core_len, n, sig, wmax = 0.30, 0.80, 360, 0.24, 2.6
+    else:
+        hw0, core_len, n, sig, wmax = 0.26, 0.62, 300, 0.24, 2.6
+    yy = (np.arange(H, dtype=np.float32)[:, None] + 0.5) / H
+    xs = (np.arange(W, dtype=np.float32)[None, :] + 0.5 - xc) / W            # -0.5 .. 0.5
+    if hw0 > 0:
+        t = np.clip(yy / core_len, 0, 1)
+        hw = hw0 * (1 - t ** 1.6) + 0.02
+        a = np.clip((hw - np.abs(xs)) / 0.03, 0, 1) * (yy < core_len)
+    for _ in range(n):
+        x0 = xc + np.clip(rng_.normal(0, sig), -0.42, 0.42) * W
+        cen = 1 - abs(x0 - xc) / (0.5 * W)
+        L = (0.35 + 0.63 * cen ** 0.7) * rng_.uniform(0.75, 1.0)
+        if kind == "wisp": L = rng_.uniform(0.6, 0.98)
+        y0 = rng_.uniform(0, 0.06)
+        m = 18; tt = np.linspace(0, 1, m)
+        x = x0 + rng_.uniform(-1, 1) * 0.06 * W * tt + rng_.uniform(-1, 1) * 0.02 * W * np.sin(tt * rng_.uniform(2, 5) + rng_.uniform(0, 6))
+        y = (y0 + tt * (L - y0)) * H
+        w0 = rng_.uniform(0.9, wmax) * S; val = float(rng_.uniform(0.8, 1.0))
+        for i in range(m - 1):
+            w = max(1, int(round(w0 * (1 - tt[i]) ** 0.6)))
+            cv2.line(a, (int(x[i]), int(y[i])), (int(x[i + 1]), int(y[i + 1])), val * (1 - 0.3 * tt[i]), w, cv2.LINE_AA)
+    a *= np.clip(yy / 0.035, 0, 1)                                          # soft start at the root end
+    a = cv2.resize(cv2.GaussianBlur(a, (0, 0), 0.45 * S), (width, height), interpolation=cv2.INTER_AREA)
+    b = np.clip(np.minimum(np.arange(width), width - 1 - np.arange(width)) / 5.0, 0, 1)[None, :]    # clear borders
+    return np.clip(a, 0, 1) * b
+
+def sheen(width, height, rng_, centre, amp, wrap=False):
+    """baked 'anisotropic' highlight: a band across the strands (rows) whose position jitters per strand column,
+    so it breaks up like the specular ring of real hair; returns a brightness multiplier (height x width)"""
+    f = np.fft.fft(rng_.standard_normal(width)); fx = np.fft.fftfreq(width)
+    jit = np.real(np.fft.ifft(f * np.exp(-2 * (np.pi * 3.0 * fx) ** 2))); jit /= jit.std() + 1e-9
+    f2 = np.fft.fft(rng_.standard_normal(width))
+    big = np.real(np.fft.ifft(f2 * np.exp(-2 * (np.pi * 40.0 * fx) ** 2))); big /= big.std() + 1e-9
+    yy = (np.arange(height, dtype=np.float32)[:, None] + 0.5) / height
+    c = centre + 0.018 * jit[None, :] + 0.03 * big[None, :]
+    band = np.exp(-((yy - c) / 0.055) ** 2) * (0.75 + 0.25 * np.clip(jit[None, :], -1.5, 1.5))
+    return 1 + amp * band
+
 def hair_nb(hs):
     r = np.random.default_rng(42)
     H2 = N // 2; XB = N * 3 // 4
-    base = flatten_light(hs, 200) * float(os.environ.get("HAIR_GAIN", "0.95"))
-    g = base.mean(2, keepdims=True); base = g + (base - g) * 0.75                       # a little less red
+    base = flatten_light(hs, 200) * float(os.environ.get("HAIR_GAIN", "1.9"))
+    g = base.mean(2, keepdims=True); base = g + (base - g) * 0.8
+    warm = np.array([0.86, 0.95, 1.08], np.float32)                                     # BGR: highlights a bit warmer
     rgb = np.zeros((N, N, 3), np.float32); alpha = np.zeros((N, N), np.float32)
-    # A: sheet (rows 0..H2), tileable in x; the cap/tube body is opaque, the hairline/ponytail-end zone
-    #    (rows > 0.62*H2, see vmap in 06_hair.py) ends in clumps
-    rgb[:H2] = cv2.resize(make_tileable(base, (1,)), (N, H2), interpolation=cv2.INTER_AREA)
+    # A: sheet (rows 0..H2), tileable in x, used by the scalp layer, the volume shell and the ponytail core:
+    #    row 0 = at the tie (gathered, a little darker), opaque to 0.62*H2, then fine strands = the hairline
+    sheet = cv2.resize(make_tileable(base, (1,)), (N, H2), interpolation=cv2.INTER_AREA)
+    yy = (np.arange(H2, dtype=np.float32)[:, None, None] + 0.5) / H2
+    sheet *= (0.82 + 0.18 * sstep_np(0.0, 0.3, yy)) * (1 + 0.08 * sstep_np(0.6, 1.0, yy))
+    sh = sheen(N, H2, r, 0.30, 0.42, wrap=True)[..., None]
+    rgb[:H2] = sheet * (1 + (sh - 1) * warm)
     z0 = int(0.62 * H2)
     alpha[:z0] = 1.0
     alpha[z0:H2] = fine_tips(N, H2 - z0, r, root=0.35, tip=(0.62, 0.99), wrap=True)
-    # B: lock/bang cards (rows H2..N, cols 0..XB): opaque core, tips split into broad clumps
-    rgb[H2:, :XB] = cv2.resize(base[:, :XB], (XB, N - H2), interpolation=cv2.INTER_AREA)
-    alpha[H2:, :XB] = fine_tips(XB, N - H2, r, root=0.5, tip=(0.75, 0.99))
-    xs_ = np.arange(XB)[None, :]; alpha[H2:, :XB] *= np.clip(np.minimum(xs_, XB - 1 - xs_) / 12.0, 0, 1)
+    # B: hair-card locks (rows H2..N, cols 0..XB) in 6 columns of N/8: 0-1 dense (scalp cards), 2-3 ponytail
+    #    locks, 4-5 loose wisps; root at row H2, tips at the bottom, root-to-tip: slightly lighter, warmer tips
+    CW = XB // 6
+    hB = N - H2
+    yb = (np.arange(hB, dtype=np.float32)[:, None, None] + 0.5) / hB
+    for c, kind in enumerate(("dense", "dense", "tail", "tail", "wisp", "wisp")):
+        x0 = c * CW
+        o_ = (c * 97) % (N - hB); col = base[o_:o_ + hB, x0:x0 + CW].copy()
+        col = col * (0.9 + 0.2 * yb) * (1 + (sheen(CW, hB, r, 0.24, 0.38)[..., None] - 1) * warm)
+        rgb[H2:, x0:x0 + CW] = col
+        alpha[H2:, x0:x0 + CW] = lock_alpha(CW, hB, r, kind)
     # C: eyelashes (MakeHuman eyelashes02, CC0) into the block [0.75..1] x [0.5..1]
     la = cv2.imread(os.path.join(U, "eyelashes/eyelashes02/eyelashes02.png"), cv2.IMREAD_UNCHANGED)
     la = cv2.resize(la, (N // 4, N // 2), interpolation=cv2.INTER_AREA).astype(np.float32)
     rgb[H2:, XB:] = (18, 20, 24); alpha[H2:, XB:] = la[..., 3] / 255.0
     # transparent texels carry the hair colour too (no dark fringes from filtering)
     return np.dstack([np.clip(rgb, 0, 255), np.clip(alpha, 0, 1) * 255]).astype(np.uint8)
+
+def sstep_np(a, b, x):
+    t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 
 ks, ds, hs = src("knit"), src("denim"), src("hair")
 cv2.imwrite(os.path.join(OUT, "chr_knit.png"), np.clip(make_tileable(flatten_light(ks)), 0, 255).astype(np.uint8) if ks is not None else knit())

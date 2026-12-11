@@ -1,5 +1,7 @@
-"""Step 6: hair (pulled-back cap shell + high ponytail card bundle + side-swept bangs + face-framing strands + tie),
-final engine materials (umsh sidecar props) on everything, lash UVs into the hair atlas. -> $WORK/06_hair.blend"""
+"""Step 6: long straight hair worn down (scalp layer + volume shell + traced long hair cards with a side part,
+face-framing locks, temple wisps), per-vertex flex for the engine's hair motion (vertex colour alpha = 1 - flex:
+0 at the roots, 1 at the tips), final engine materials (umsh sidecar props) on everything, lash UVs into the hair
+atlas. -> $WORK/06_hair.blend"""
 import bpy, bmesh, os, sys, json, math, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -20,7 +22,8 @@ M["skin_face"] = ux.make_material("skin_face", kind="skin", color=(1, 1, 1, 1), 
 M["skin_body"] = ux.make_material("skin_body", kind="skin", color=(1, 1, 1, 1), roughness=0.52, texture="chr_skin_body")
 M["eye"] = ux.make_material("eye", kind="opaque", color=(1, 1, 1, 1), roughness=0.2, texture="chr_skin_face")
 M["mouth"] = ux.make_material("mouth", kind="opaque", color=(1, 1, 1, 1), roughness=0.3, texture="chr_skin_face")
-M["hair"] = ux.make_material("hair", kind="hair", color=(1, 1, 1, 1), roughness=0.55, texture="chr_hair", double_sided=True)
+# (the engine draws the hair kind without culling and flips the normal of back faces: no duplicated faces needed)
+M["hair"] = ux.make_material("hair", kind="hair", color=(1, 1, 1, 1), roughness=0.55, texture="chr_hair", double_sided=False)
 M["hair_cap"] = ux.make_material("hair_cap", kind="hair", color=(1, 1, 1, 1), roughness=0.55, texture="chr_hair")
 M["lashes"] = ux.make_material("lashes", kind="hair", color=(1, 1, 1, 1), roughness=0.6, texture="chr_hair", double_sided=True)
 M["knit"] = ux.make_material("knit", kind="opaque", color=(1, 1, 1, 1), roughness=0.9, texture="chr_knit")
@@ -28,7 +31,6 @@ M["denim"] = ux.make_material("denim", kind="opaque", color=(1, 1, 1, 1), roughn
 M["sneaker"] = ux.make_material("sneaker", kind="opaque", color=(1, 1, 1, 1), roughness=0.6, texture="chr_sneaker")
 M["belt"] = ux.make_material("belt", kind="opaque", color=(0.035, 0.035, 0.04, 1), roughness=0.65)
 M["metal"] = ux.make_material("metal", kind="opaque", color=(0.85, 0.80, 0.70, 1), roughness=0.25, metallic=1.0)
-M["tie"] = ux.make_material("hair_tie", kind="opaque", color=(0.02, 0.018, 0.02, 1), roughness=0.9)
 for name in ("hair", "hair_cap", "lashes"):          # alpha in preview renders
     m = M[name]; nt = m.node_tree
     tex = next(n for n in nt.nodes if n.type == 'TEX_IMAGE'); bsdf = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
@@ -67,267 +69,374 @@ def surf(direction, origin=None):
     d = Vector(direction).normalized()
     hit = bvh.ray_cast(origin + d * 0.5, -d)
     return hit[0] if hit[0] is not None else origin + d * 0.1
-# head centre for the hair layout, derived from the skull (the layout was tuned with top - C.z = 0.0925 and
-# C.y = 0.0215 in front of the mid point between forehead and occiput)
 hb = rig.data.bones["head"]
 C = Vector((0.0, hb.head_local.y, (hb.head_local.z + hb.tail_local.z) / 2))
 C.z = surf((0, 0, 1)).z - 0.0925
 C.y = (surf((0, -1, 0)).y + surf((0, 1, 0)).y) / 2 + 0.0215
-print("HAIR centre", C)
+# Ch: head centre of the hair layout (mid-way between forehead and occiput): azimuth 0 = front (-Y), + toward her
+# left (+X); elevation from the horizontal plane through Ch. The ears span az ~75..102 deg, el ~-40..-5 deg.
+Ch = Vector((0.0, C.y - 0.0215, C.z - 0.003))
+print("HAIR centre", Ch, "top", surf((0, 0, 1)))
+def azel(d):
+    return math.degrees(math.atan2(d.x, -d.y)), math.degrees(math.asin(max(-1, min(1, d.z / d.length))))
 def sph(az_deg, el_deg):
-    """direction from azimuth (0 = front(-Y), + toward her left(+X)) and elevation"""
     a, e = math.radians(az_deg), math.radians(el_deg)
     return Vector((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)))
-top = surf((0, 0, 1)); back = surf((0, 1, 0)); print("HEAD top", top, "back", back, "front", surf((0, -1, 0.2)))
 
-# ------------------------------------------------------------------ (a) cap shell from the scalp group
-gi = body.vertex_groups["scalp"].index
-me = body.data
-in_scalp = np.array([any(g.group == gi and g.weight > 0.5 for g in v.groups) for v in me.vertices])
-# MakeHuman's scalp group stops a little high at the forehead and temples for hair pulled straight back: grow it by
-# CAP_GROW vertex rings there (front half of the head above the ears; never onto the ears)
+# hairline: lowest elevation of the hair region per |azimuth| (forehead, temples, sideburn in front of the ear,
+# over the ear, down behind it to the nape)
+HL = np.array([(0, 24), (20, 23.5), (35, 21), (47, 15.5), (56, 7), (63, -3), (68, -11), (72, -15), (75, -11),
+               (78, -2), (85, 4), (95, 6), (103, 2), (107, -10), (110, -26), (118, -38), (130, -45), (150, -50), (180, -52)], float)
+def el_hl(az):
+    return float(np.interp(abs(az), HL[:, 0], HL[:, 1]))
+def inside(d, margin=0.0):
+    az, el = azel(d); return el >= el_hl(az) + margin
+
+# scalp BVH (no ears) for the layers lying on the skull; body + knit + ears for the falling hair
 eg_ = body.vertex_groups["ears"].index
-in_ear = np.array([any(g.group == eg_ and g.weight > 0.2 for g in v.groups) for v in me.vertices])
-nbr = [[] for _ in me.vertices]
-for e in me.edges:
-    a_, b_ = e.vertices; nbr[a_].append(b_); nbr[b_].append(a_)
-for _ in range(int(os.environ.get("CAP_GROW", "3"))):
-    grow = in_scalp.copy()
-    for i in np.nonzero(in_scalp)[0]:
-        for j in nbr[i]:
-            if in_scalp[j] or in_ear[j]: continue
-            d = me.vertices[j].co - C
-            if d.y < 0.0 and d.z > -0.008:              # front half, above the ear tops (C: head centre, see above)
-                grow[j] = True
-    in_scalp = grow
-_fr = [me.vertices[i].co for i in np.nonzero(in_scalp)[0] if abs(me.vertices[i].co.x) < 0.006 and me.vertices[i].co.y < C.y]
-if _fr: print("HAIRLINE front z %.4f (head top %.4f, C %.4f)" % (min(v.z for v in _fr), surf((0, 0, 1)).z, C.z))
-cap = body.copy(); cap.data = body.data.copy(); cap.name = "akari_hair_cap"; bpy.context.scene.collection.objects.link(cap)
-bm = bmesh.new(); bm.from_mesh(cap.data); bm.faces.ensure_lookup_table()
-bmesh.ops.delete(bm, geom=[f for f in bm.faces if not all(in_scalp[v.index] for v in f.verts)], context='FACES')
-bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
-bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=1, use_grid_fill=True, smooth=1.0)
-bm.normal_update()
-TIE_DIR = sph(180, float(os.environ.get("TIE_EL", "48")))
-tie_skin = surf(TIE_DIR); axis = (tie_skin - C).normalized()
-bverts = [v for v in bm.verts if v.is_boundary]
-for _ in range(8):                               # relax the stair-stepped hairline
-    newp = {}
-    for v in bverts:
-        nb = [e.other_vert(v) for e in v.link_edges if e.is_boundary]
-        newp[v] = v.co * 0.5 + (nb[0].co + nb[1].co) * 0.25 if len(nb) == 2 else v.co.copy()
-    for v, p_ in newp.items(): v.co = p_
-segA = np.array([e.verts[0].co[:] for e in bm.edges if e.is_boundary]); segB = np.array([e.verts[1].co[:] for e in bm.edges if e.is_boundary])
-def dist_boundary(p):
-    p = np.array(p); ab = segB - segA; t = np.clip(((p - segA) * ab).sum(1) / np.maximum((ab * ab).sum(1), 1e-12), 0, 1)
-    return float(np.min(np.linalg.norm(segA + ab * t[:, None] - p, axis=1)))
-FADE = float(os.environ.get("HAIR_FADE", "0.014"))   # metres of hairline over which the hair thins into fine strands
-def cap_param(p):
-    a = math.acos(max(-1, min(1, (p - C).normalized().dot(axis))))
-    dB = dist_boundary(p)
-    return a, dB
-pv = {}
-for v in bm.verts:
-    a, dB = cap_param(v.co); pv[v] = (a, dB)
-    lift = 0.0025 + 0.0075 * float(sstep(0.0, 0.05, dB)) + 0.012 * float(1 - sstep(0.0, 0.3, a))
-    v.co += v.normal * lift
-for _ in range(3):
-    bmesh.ops.smooth_vert(bm, verts=[v for v in bm.verts if not v.is_boundary], factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
-bm.normal_update()
-# wispy hairline fringe: extrude the boundary a little outward along the skin
-info = {}
-for v in bverts:
-    c = Vector()
-    for e in v.link_edges:
-        if not e.is_boundary: c += (v.co - e.other_vert(v).co).normalized()
-    info[tuple(round(x, 6) for x in v.co)] = (c.normalized() if c.length > 1e-6 else Vector(), v.normal.copy())
-r = bmesh.ops.extrude_edge_only(bm, edges=[e for e in bm.edges if e.is_boundary])
-fringe = [g for g in r["geom"] if isinstance(g, bmesh.types.BMVert)]
-for v in fringe:
-    c, n = info[tuple(round(x, 6) for x in v.co)]
-    v.co += c * 0.006 - n * 0.002
-fr = set(fringe)
-e1 = (axis.cross(Vector((1, 0, 0)))).normalized(); e2 = axis.cross(e1)
-uvl = bm.loops.layers.uv["atlas"]
-KREP = 2
-def vmap(a, dB):                                # -> texture v (Blender, v up): sheet region = image rows 0..0.5
-    if dB >= FADE: t = 0.62 * a / (a + (dB - FADE) / 0.095 + 1e-9)
-    else: t = 0.62 + 0.375 * (1 - dB / FADE) ** 0.8
-    return 1.0 - 0.5 * min(t, 0.995)
-for f in bm.faces:
-    us, vs = [], []
-    for v in f.verts:
-        p = v.co - C
-        us.append(math.atan2(p.dot(e2), p.dot(e1)) / (2 * math.pi) * KREP)
-        vs.append(0.502 if v in fr else vmap(*pv[v]))
-    ref = us[0]; us = [u - KREP * round((u - ref) / KREP) for u in us]
-    if any((v not in fr) and pv[v][0] < 0.12 for v in f.verts):       # pole at the tie: avoid the azimuth pinwheel
-        us = [sum(us) / len(us)] * len(us)
-    for l, u, v_ in zip(f.loops, us, vs): l[uvl].uv = (u, v_)
-bm.to_mesh(cap.data); bm.free()
-set_mats(cap, ["hair_cap"])
-for p in cap.data.polygons: p.use_smooth = True
+in_ear = np.array([any(g.group == eg_ and g.weight > 0.2 for g in v.groups) for v in body.data.vertices])
+bm = bmesh.new(); bm.from_mesh(body.data); bm.transform(body.matrix_world)
+bmesh.ops.delete(bm, geom=[f for f in bm.faces if any(in_ear[v.index] for v in f.verts) or f.calc_center_median().z < 1.36], context='FACES')
+bvh_s = BVHTree.FromBMesh(bm); bm.free()
+def scalp(d):
+    """(point, normal) where the ray from the head centre along d leaves the scalp"""
+    h = bvh_s.ray_cast(Ch, Vector(d).normalized(), 0.3)
+    return (h[0], h[1]) if h[0] is not None else (None, None)
 
-# ------------------------------------------------------------------ card builder
-class Cards:
-    def __init__(self): self.v = []; self.f = []; self.uv = []; self.n = []
-    def ribbon(self, pts, widths, side_dirs, normals, u0, u1, v0, v1):
-        """pts: list of Vector along the strand; side_dirs: unit width direction per point; uv box (Blender v up, v0=root)"""
-        base = len(self.v); n = len(pts)
-        for i, (p, w, s, nr) in enumerate(zip(pts, widths, side_dirs, normals)):
-            self.v += [tuple(p - s * w * 0.5), tuple(p + s * w * 0.5)]
-            t = i / (n - 1); vv = v0 + (v1 - v0) * t
-            self.uv += [(u0, vv), (u1, vv)]; self.n += [tuple(nr), tuple(nr)]
-        for i in range(n - 1):
-            a = base + 2 * i; self.f.append((a, a + 1, a + 3, a + 2))
-    def build(self, name, mat):
+class Mesh:
+    """vertex/face/uv/normal/colour accumulator -> Blender object"""
+    def __init__(self): self.v = []; self.f = []; self.uv = []; self.n = []; self.c = []
+    def build(self, name, mat, custom_normals=True):
         me = bpy.data.meshes.new(name); me.from_pydata(self.v, [], self.f); me.update()
         ul = me.uv_layers.new(name="atlas")
         for poly in me.polygons:
             for li, vi in zip(poly.loop_indices, poly.vertices): ul.data[li].uv = self.uv[vi]
             poly.use_smooth = True
-        me.normals_split_custom_set_from_vertices(self.n)
+        if custom_normals: me.normals_split_custom_set_from_vertices(self.n)
+        ca = me.color_attributes.new("Col", 'FLOAT_COLOR', 'POINT')
+        ca.data.foreach_set("color", np.array(self.c, np.float32).ravel())
         o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
         me.materials.append(M[mat]); return o
 
-def catmull(P, n):
-    P = [np.array(p, float) for p in P]; P = [2 * P[0] - P[1]] + P + [2 * P[-1] - P[-2]]
-    out = []; segs = len(P) - 3
+# ------------------------------------------------------------------ (a) scalp layer + volume shell
+# Grid in "part" coordinates: psi = angle around the X axis through the part (front 0, top 90, back 180, nape ~235),
+# lam = angle from the part plane x = XP toward her left (+) or right (-). Lines of constant psi run from the part
+# down the sides, i.e. the strand direction of hair parted at XP, which the sheet texture follows (rows = along the
+# strands: opaque from the part, ending in fine strands at the hairline). Two layers:
+#   scalp layer : 1 mm off the skin, opaque inside, ends ~4 mm beyond the hairline in fine strands (baby hairs)
+#   volume shell: the hair mass, 6-13 mm off the scalp (more on top, less at the nape), dipping at the part, comes
+#                 down to the scalp at its edge a few mm inside the hairline, again through a fine-strand fade
+XP = float(os.environ.get("HAIR_PART_X", "0.024"))
+CP = Vector((XP, Ch.y, Ch.z - 0.02))
+def pdir(psi, lam):
+    return Vector((math.sin(lam), -math.cos(lam) * math.cos(psi), math.cos(lam) * math.sin(psi))).normalized()
+def scalp_from(c, d):
+    h = bvh_s.ray_cast(c, d, 0.3)
+    return (h[0], h[1]) if h[0] is not None else (None, None)
+def pt_dir(psi, lam):
+    """direction from Ch of the scalp point seen from CP along (psi, lam)"""
+    p, n = scalp_from(CP, pdir(psi, lam))
+    return ((p - Ch).normalized(), p, n) if p is not None else (None, None, None)
+NPSI, NLAM = 44, 12
+PSI = np.radians(np.linspace(-38, 250, NPSI + 1))
+lmin, lmax = {}, {}
+for sgn in (-1, 1):
+    lo_, hi_ = [], []
+    for psi in PSI:
+        ins = []
+        for k in range(0, 90):                                     # (not past the pole)
+            d, p, n = pt_dir(psi, sgn * math.radians(k))
+            ins.append(d is not None and inside(d))
+        ins = np.array(ins)
+        if not ins.any(): lo_.append(0.0); hi_.append(0.0); continue
+        k0 = int(np.argmax(ins)); k1 = k0
+        while k1 + 1 < len(ins) and ins[k1 + 1]: k1 += 1
+        lo_.append(math.radians(k0)); hi_.append(math.radians(k1))
+    lmin[sgn] = np.array(lo_); lmax[sgn] = np.array(hi_)
+VALID = {sg: lmax[sg] - lmin[sg] > math.radians(4) for sg in (-1, 1)}         # rows with hair on that side
+R_HEAD = 0.085
+def lvol(d):
+    az, el = azel(d); return 0.007 + 0.009 * float(sstep(-15, 40, el))
+TILE = 0.19                                   # metres of hair per texture repeat across the strands
+cap = Mesh()
+LEND = {}
+for sg in (-1, 1):                     # lam extent per row; rows without hair borrow their neighbours' (clamped below)
+    e = lmax[sg].copy()
+    for _ in range(4): e = np.maximum(e, np.maximum(np.roll(e, 1), np.roll(e, -1)) * VALID[sg] + e * 0)
+    LEND[sg] = np.where(VALID[sg], lmax[sg], np.maximum(np.roll(lmax[sg], 1), np.roll(lmax[sg], -1)))
+def layer(ext, fade, lift_fn, ao, vlim=0.995, hairline_uv=False):
+    """one layer over the (psi, lam) grid; ext > 0 grows it past the hairline, < 0 keeps it inside. Grid points
+    beyond the hairline (+ext) are pulled onto it along the elevation, so the edge follows the hairline curve (also
+    across the forehead, where the rows end) and fades out over `fade` metres measured from that edge."""
+    base = len(cap.v); W = 2 * NLAM + 1
+    ext_r = ext / R_HEAD
+    for i, psi in enumerate(PSI):
+        for j in range(W):
+            sgn = -1 if j < NLAM else 1; f_ = abs(j - NLAM) / NLAM
+            a1_ = LEND[sgn][i] + ext_r
+            lam_a = a1_ * (1 - (1 - f_) ** 1.3); lam = sgn * lam_a
+            d, p, n = pt_dir(psi, lam)
+            if d is None: d = pdir(psi, lam)
+            az, el = azel(d); lim = el_hl(az) - math.degrees(ext_r)
+            if el < lim or p is None:
+                d = sph(az, lim); p, n = scalp(d)
+                if p is None: p, n = Ch + d * R_HEAD, d
+                el = lim
+            dB = min(math.radians(el - lim), a1_ - lam_a) * R_HEAD
+            d_in = min(math.radians(el - el_hl(az)), LEND[sgn][i] - lam_a) * R_HEAD
+            span = 0.06
+            cap.v.append(tuple(p + n * lift_fn(d, d_in, lam_a * R_HEAD, psi))); cap.n.append(tuple(n))
+            t = 0.62 * (1 - min(dB, span) / span) * 0.5 if dB >= fade else 0.62 + (vlim - 0.62) * (1 - max(dB, 0.0) / fade)
+            # scalp layer: strands across the hairline (u along it, fine tips at its edge); shell: strands from the
+            # part, kept in the opaque rows (its edge lies on the scalp layer's opaque zone, hidden)
+            u = (az + 180.0) / 360.0 * 3.0 if hairline_uv else psi * R_HEAD / TILE
+            if not hairline_uv: t = min(t, 0.5)
+            # (t >= 0.012: v = 1.0 exactly would wrap the repeat sampler onto the transparent bottom rows)
+            cap.uv.append((u, 1.0 - 0.5 * max(0.012, min(t, vlim))))
+            cap.c.append((ao, ao, ao, 1.0))
+    for i in range(NPSI):
+        for j in range(W - 1):
+            a0 = base + i * W + j; b0 = a0 + W
+            us = [cap.uv[k][0] for k in (a0, a0 + 1, b0 + 1, b0)]
+            if max(us) - min(us) > 1.5: continue                   # u seam of the hairline mapping (nape, under the shell)
+            cap.f.append((a0, a0 + 1, b0 + 1, b0))
+def shell_lift_raw(d, d_in, from_part, psi):
+    dip = 1.0 - 0.6 * float(sstep(0.014, 0.0, from_part)) * float(sstep(math.radians(150), math.radians(120), psi))
+    return 0.0012 + lvol(d) * float(sstep(0.0, 0.032, d_in)) * dip
+layer(-0.016, 0.020, shell_lift_raw, 0.8)
+# scalp layer from the skin itself (no gaps): the body's faces within the hairline + SCALP_EXT, the outer vertices
+# pulled onto that line along the elevation, 0.9 mm off the skin; UV u along the hairline, v from the distance to
+# it (fine strands at the edge, opaque from SCALP_FADE inside)
+SCALP_EXT, SCALP_FADE = 0.004, 0.010
+bm = bmesh.new(); bm.from_mesh(body.data); bm.transform(body.matrix_world)
+ext_deg = math.degrees(SCALP_EXT / R_HEAD)
+def lim_of(co):
+    az, el = azel(co - Ch); return az, el, el_hl(az) - ext_deg
+keep = set()
+for f in bm.faces:
+    if f.calc_center_median().z < 1.40 or any(in_ear[v.index] for v in f.verts): continue
+    if any(lim_of(v.co)[1] >= lim_of(v.co)[2] for v in f.verts): keep.add(f)
+bmesh.ops.delete(bm, geom=[f for f in bm.faces if f not in keep], context='FACES')
+bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
+bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=1, use_grid_fill=True)
+bm.normal_update(); bm.verts.index_update()
+# the edge line (hairline + SCALP_EXT) as unit vectors: the fade uses the true distance to it (the sideburns are steep)
+_az = np.linspace(-180, 180, 1441)
+EDGE = np.array([tuple(sph(a, el_hl(a) - ext_deg)) for a in _az])
+tv = {}
+for v in bm.verts:
+    az, el, lim = lim_of(v.co)
+    if el < lim:
+        p_, n_ = scalp(sph(az, lim))
+        if p_ is not None: v.co = p_
+        el = lim
+    dd = np.array(tuple((v.co - Ch).normalized()))
+    ang = math.acos(min(1.0, float((EDGE @ dd).max())))
+    tv[v.index] = (az, ang * R_HEAD if el > lim + 1e-6 else 0.0)
+bm.normal_update()
+for v in bm.verts: v.co = v.co + v.normal * 0.0009
+for lay in list(bm.loops.layers.uv.values()): bm.loops.layers.uv.remove(lay)              # (drop the body's UVs and
+for ls in (bm.loops.layers.color, bm.loops.layers.float_color, bm.verts.layers.color, bm.verts.layers.float_color):
+    for lay in list(ls.values()): ls.remove(lay)                                          #  colours)
+uvl = bm.loops.layers.uv.new("atlas"); col = bm.verts.layers.float_color.new("Col")
+for v in bm.verts: v[col] = (0.45, 0.45, 0.45, 1.0)
+for f in bm.faces:
+    us = [(tv[l.vert.index][0] + 180.0) / 120.0 for l in f.loops]
+    for l, u in zip(f.loops, us):
+        u = u - 3.0 * round((u - us[0]) / 3.0); dB = tv[l.vert.index][1]
+        t = 0.62 + (0.995 - 0.62) * (1 - dB / SCALP_FADE) if dB < SCALP_FADE else 0.62 * (1 - min(dB, 0.08) / 0.08) * 0.6
+        l[uvl].uv = (u, 1.0 - 0.5 * max(0.012, t))
+    f.smooth = True
+for lay in list(bm.verts.layers.deform.values()): bm.verts.layers.deform.remove(lay)   # (no body weights)
+me_s = bpy.data.meshes.new("akari_hair_scalp"); bm.to_mesh(me_s); bm.free()
+scalp_o = bpy.data.objects.new("akari_hair_scalp", me_s); bpy.context.scene.collection.objects.link(scalp_o)
+me_s.materials.append(M["hair_cap"])
+me_s.color_attributes.active_color = me_s.color_attributes["Col"]
+print("SCALP tris", sum(len(p_.vertices) - 2 for p_ in me_s.polygons))
+cap_o = cap.build("akari_hair_cap", "hair_cap")
+bm = bmesh.new(); bm.from_mesh(cap_o.data); bm.faces.ensure_lookup_table()
+flip = [f for f in bm.faces if f.calc_area() > 1e-9 and f.normal.dot(f.calc_center_median() - Ch) < 0]
+bmesh.ops.reverse_faces(bm, faces=flip); bm.to_mesh(cap_o.data); bm.free()
+cap_o.data.normals_split_custom_set_from_vertices(cap.n)
+print("CAP flipped", len(flip), "of", len(cap.f))
+def shell_lift(p):
+    """lift of the volume shell above the scalp point p, and its distance inside the hairline"""
+    v = p - CP; psi = math.atan2(v.z, -v.y) % (2 * math.pi)
+    if psi > math.radians(300): psi -= 2 * math.pi
+    lam = math.atan2(v.x, math.hypot(v.y, v.z)); sgn = 1 if lam > 0 else -1
+    az, el = azel((p - Ch).normalized())
+    d_in = min(math.radians(el - el_hl(az)), float(np.interp(psi, PSI, LEND[sgn])) - abs(lam)) * R_HEAD
+    return shell_lift_raw((p - Ch).normalized(), d_in, abs(lam) * R_HEAD, psi), d_in
+
+# ------------------------------------------------------------------ (b) long hair cards from traced guide strands
+# Straight hair worn down with a side part on her LEFT (x = XP): from the part the hair goes down both sides; her
+# left side (the passenger's side) is tucked behind the ear so the face stays visible from the passenger seat; on
+# her right some locks fall in front of the shoulder. Each guide strand is traced from a root over the volume shell
+# (flow = gravity + away from the part, projected on the head), leaves the head at the hairline / underside, then
+# falls under gravity, kept a clearance off the body and knit (sliding off the shoulders to the front or the back),
+# and ends past the shoulders. Each guide becomes one double-sided card (lock texture, 06_textures.py lock_alpha).
+Z_SHOULDER = 1.40
+def flow(p, n, front):
+    rel = p - Ch; side = 1.0 if p.x > XP else -1.0
+    bk = float(sstep(-0.035, 0.02, rel.y))                      # behind the crown: straight down the back
+    fr = float(sstep(-0.03, -0.075, rel.y))                     # over the forehead: across, never down the face
+    part = float(sstep(0.05, 0.0, abs(p.x - XP)))               # strongest right at the part
+    bx = side * (1.0 - bk) * (0.6 + 1.2 * part + 2.5 * fr)
+    by = bk * 0.5 + (0.9 if side > 0 else 0.12 if not front else 0.0) * (1 - bk)
+    v = Vector((bx, by, -0.7))
+    t = v - n * v.dot(n)
+    return t.normalized() if t.length > 1e-4 else Vector((bx, by, 0)).normalized()
+def g_eff(p, front, nn, contact):
+    """falling direction: gravity; where the strand rests on the body (shoulders) it slides off to the front or the
+    back along the surface (never out to the arms)"""
+    g = Vector((0, 0, -1))
+    if not front and 1.28 < p.z < 1.47 and p.y > Ch.y + 0.02:            # fan out a little over the upper back
+        g.x += 0.22 * max(-1.0, min(1.0, p.x / 0.07)) * float(sstep(1.47, 1.40, p.z))
+    if contact and nn is not None:
+        band = float(sstep(1.53, 1.47, p.z)) * float(sstep(0.03, 0.065, abs(p.x)))
+        b = Vector((0.0, -1.0 if front else 1.0, 0)) * band
+        g = g + (b - nn * b.dot(nn)) * 1.2
+    return g.normalized()
+# the ears: smooth sphere proxies for the falling hair (the ear mesh itself would snag the strands)
+EARS = []
+for sgn in (-1, 1):
+    ev = [Vector(v.co) for v, e in zip(body.data.vertices, in_ear) if e and v.co.x * sgn > 0.01]
+    c_ = sum(ev, Vector()) / len(ev); EARS.append((c_ + Vector((sgn * 0.002, 0, 0)), 0.016))
+bm = bmesh.new(); bm.from_mesh(body.data); bm.transform(body.matrix_world)
+tmp = bpy.data.objects["akari_knit"].evaluated_get(dg).to_mesh(); bm.from_mesh(tmp); bpy.data.objects["akari_knit"].evaluated_get(dg).to_mesh_clear()
+nb = len(body.data.vertices)
+bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.calc_center_median().z < 0.95 or any(v.index < nb and in_ear[v.index] for v in f.verts)], context='FACES')
+bvh_b = BVHTree.FromBMesh(bm); bm.free()
+STEP = 0.006
+def collide(q, clear):
+    loc, hn, _, dist = bvh_b.find_nearest(q, 0.2)
+    nn = None; hit = False
+    if loc is not None:
+        sd = (q - loc).dot(hn)
+        if sd < clear: q = q + hn * (clear - sd); hit = True
+        nn = hn.copy()
+    for c_, r_ in EARS:
+        dv = q - c_
+        if dv.length < r_ + clear * 0.6:
+            q = c_ + dv.normalized() * (r_ + clear * 0.6); nn = dv.normalized(); hit = True
+    return q, nn, hit
+def trace(root_d, off, front, z_end, max_len=0.75):
+    p0, n0 = scalp(root_d)
+    if p0 is None: return None
+    lift, din0 = shell_lift(p0)
+    pts = [p0 + n0 * (lift + off)]; nrm = [n0.copy()]; free_at = None; DIN = [din0]
+    p, n = p0, n0; dir_ = flow(p, n, front); L = 0.0; contact = False
+    while L < max_len:
+        if free_at is None:
+            dir_ = flow(p, n, front)
+            q = p + dir_ * STEP; d = (q - Ch).normalized(); h, hn = scalp(d)
+            az, el = azel(d)
+            if p.x > XP and 35 < az < 106 and el < 30:          # her left: tucked back above / behind the ear
+                tv = Vector((0.05, 1.0, -0.06)); tv = (tv - n * tv.dot(n)).normalized()
+                q = p + tv * STEP; d = (q - Ch).normalized(); h, hn = scalp(d); dir_ = tv
+            if h is not None and inside(d, -1.0) and hn.z > -0.45:
+                p, n = h, hn; lift, din = shell_lift(p)
+                pts.append(p + n * (lift + off)); nrm.append(n.copy()); DIN.append(din); L += STEP; continue
+            if abs(azel(d)[0]) < 58 or (p.x > XP and azel(d)[0] < 100):     # forehead / her left temple: the lock ends
+                return (pts, nrm, len(pts) - 1, True, DIN)
+            free_at = len(pts) - 1
+        cur = pts[-1]
+        dir_ = (dir_ * 0.3 + g_eff(cur, front, nrm[-1], contact) * 0.7).normalized()
+        q, nn, contact = collide(cur + dir_ * STEP, 0.009 + 0.011 * float(sstep(1.50, 1.42, cur.z)) + off)
+        if nn is None: nn = nrm[-1]
+        dir_ = (q - cur).normalized(); pts.append(q); nrm.append(nn); DIN.append(1.0); L += (q - cur).length
+        if q.z < z_end: break
+    if free_at is None: free_at = len(pts) - 1
+    return pts, nrm, free_at, False, DIN
+
+def resample(pts, nrm, n):
+    P = np.array([tuple(p) for p in pts]); Nn = np.array([tuple(x) for x in nrm])
+    for _ in range(3):                                            # light smoothing (keeps the ends)
+        P[1:-1] = P[1:-1] * 0.5 + (P[:-2] + P[2:]) * 0.25
+        Nn[1:-1] = Nn[1:-1] * 0.5 + (Nn[:-2] + Nn[2:]) * 0.25
+    seg = np.linalg.norm(np.diff(P, axis=0), axis=1); s = np.concatenate([[0], np.cumsum(seg)])
+    t = np.linspace(0, s[-1], n)
+    Pr = np.stack([np.interp(t, s, P[:, i]) for i in range(3)], 1)
+    Nr = np.stack([np.interp(t, s, Nn[:, i]) for i in range(3)], 1)
+    Nr /= np.linalg.norm(Nr, axis=1, keepdims=True) + 1e-9
+    return Pr, Nr, t, s
+
+cards = Mesh(); DEBUG_LINES = []
+LOCK_U = {"dense": (0, 1), "tail": (2, 3), "wisp": (4, 5)}
+def card(tr, width, kind, ao, flex_len=0.26, tip_w=0.45, npts=None, twist=0.0):
+    pts, nrm, free_at, short, DIN = tr
+    seg = [ (pts[i + 1] - pts[i]).length for i in range(len(pts) - 1) ]
+    Ltot = sum(seg)
+    if Ltot < 0.02: return 0
+    n = npts or max(5, min(30, int(Ltot / 0.019) + 2))
+    P, Nn, t, s = resample(pts, nrm, n)
+    din_r = np.interp(t, s, np.array(DIN, float))
+    DEBUG_LINES.append((P.tolist(), int(free_at), kind))
+    s_free = s[min(free_at, len(s) - 1)]
+    col = LOCK_U[kind][rng.integers(0, 2)] * 0.125
+    u0, u1 = col + 0.004, col + 0.121
+    base = len(cards.v)
     for i in range(n):
-        t = i / (n - 1) * segs; k = min(int(t), segs - 1); u = t - k
-        p0, p1, p2, p3 = P[k:k + 4]
-        out.append(Vector(0.5 * ((2 * p1) + (-p0 + p2) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u + (-p0 + 3 * p1 - 3 * p2 + p3) * u ** 3)))
-    return out
+        tg = P[min(i + 1, n - 1)] - P[max(i - 1, 0)]; tg /= np.linalg.norm(tg) + 1e-9
+        sd = np.cross(tg, Nn[i]); sd /= np.linalg.norm(sd) + 1e-9
+        u = t[i] / t[-1]
+        w = width * (0.6 + 0.4 * float(sstep(0.0, 0.05, t[i]))) * (1 - (1 - tip_w) * float(sstep(0.55, 1.0, u)))
+        w = min(w, 2 * max(din_r[i] - 0.003, 0.0025))                # never wider than the hair region (hairline)
+        nr = Nn[i] + sd * twist * math.sin(u * 3.0)
+        for sg in (-0.5, 0.5):
+            cards.v.append(tuple(P[i] + sd * w * sg))
+            cards.n.append(tuple(nr / (np.linalg.norm(nr) + 1e-9)))
+            cards.uv.append((u0 if sg < 0 else u1, 0.497 - 0.494 * u))
+            fl = float(sstep(s_free - 0.02, s_free + flex_len, t[i]))
+            a_ = ao * (0.82 + 0.18 * float(sstep(0.0, 0.08, t[i])))
+            cards.c.append((a_, a_, a_, 1.0 - fl))
+        if i:
+            a0 = base + 2 * (i - 1); cards.f.append((a0, a0 + 1, a0 + 3, a0 + 2))
+    return n
 
-cards = Cards()
-SHEET = lambda: (lambda u: (u, u + rng.uniform(0.10, 0.2)))(rng.uniform(0, 0.8))        # u-slice of the dense sheet (rows 0..0.5)
-def WISP(w=0.2):
-    u = rng.uniform(0.01, 0.74 - w); return (u, u + w)
-
-# ------------------------------------------------------------------ (b) ponytail
-out = axis
-tie_pos = tie_skin + out * 0.022
-dn = Vector((0, 0, -1)); bk = Vector((0, 1, 0))
-back_y = back.y
-tz = tie_pos.z
-ctrl = [tie_pos - out * 0.010, tie_pos + out * 0.012, tie_pos + out * 0.030 + bk * 0.020 + dn * 0.010,
-        Vector((0.004, back_y + 0.052, tz - 0.070)), Vector((0.009, back_y + 0.054, tz - 0.130)),
-        Vector((0.013, back_y + 0.046, tz - 0.190)), Vector((0.020, back_y + 0.040, tz - 0.250)),
-        Vector((0.030, back_y + 0.048, tz - 0.305))]
-NSEG = 18
-cen = catmull(ctrl, NSEG)
-tan = [(cen[min(i + 1, NSEG - 1)] - cen[max(i - 1, 0)]).normalized() for i in range(NSEG)]
-frames = []; nprev = Vector((1, 0, 0))
-for t in tan:
-    nrm = (nprev - t * nprev.dot(t)).normalized(); frames.append((nrm, t.cross(nrm).normalized())); nprev = nrm
-def radius(t):   # bundle radius along the tail
-    return 0.010 + 0.015 * float(sstep(0.02, 0.30, t)) - 0.016 * float(sstep(0.5, 1.0, t))
-def ring_dir(i, a):
-    e1_, e2_ = frames[i]
-    return e1_ * math.cos(a) * 1.05 + e2_ * math.sin(a) * 0.95
-# solid core tube with the strand sheet (clumpy cross-section), tips fade through the texture
-NR = 18
-tube = Cards(); phs = rng.uniform(0, 6.28, 3)
-for i in range(NSEG):
-    t = i / (NSEG - 1)
-    for k in range(NR + 1):
-        a = 2 * math.pi * k / NR
-        lump = 1 + 0.10 * math.sin(3 * a + phs[0] + 2 * t) + 0.07 * math.sin(5 * a + phs[1] - 3 * t) + 0.05 * math.sin(7 * a + phs[2])
-        d = ring_dir(i, a); p = cen[i] + d * radius(t) * lump
-        tube.v.append(tuple(p)); tube.n.append(tuple(d.normalized()))
-        tt = 0.80 * t / 0.82 if t < 0.82 else 0.80 + 0.2 * (t - 0.82) / 0.18
-        tube.uv.append((k / NR * 0.75, 0.998 - 0.496 * tt))
-    if i:
-        for k in range(NR):
-            a0 = (i - 1) * (NR + 1) + k; b0 = i * (NR + 1) + k
-            tube.f.append((a0, a0 + 1, b0 + 1, b0))
-tail_core = tube.build("akari_hair_tail", "hair_cap")
-def tail_ribbon(ang, rfrac, length=1.0, width=0.02, wob=0.004, u=None, start=0):
-    pts, ws, sd, ns = [], [], [], []
-    ph = rng.uniform(0, 6.28); tw = rng.uniform(-0.5, 0.5)
-    n = max(5, int(round(NSEG * length)))
-    for i in range(start, n):
-        t = i / (NSEG - 1); a = ang + tw * t
-        e1_, e2_ = frames[i]
-        dirv = ring_dir(i, a)
-        p = cen[i] + dirv * radius(t) * rfrac + (e1_ * math.sin(ph + t * 5) + e2_ * math.cos(ph + t * 4)) * wob * t
-        nr = dirv.normalized()
-        pts.append(p); ws.append(width * (0.5 + 0.5 * float(sstep(0, 0.2, t)))); sd.append(tan[i].cross(nr).normalized()); ns.append(nr)
-    u0, u1 = u or WISP(0.14)
-    cards.ribbon(pts, ws, sd, ns, u0, u1, 0.498, 0.002)
-# a few broad locks hugging the solid tube (volume comes from the tube, not from a fan of thin cards)
-for k in range(int(os.environ.get("TAIL_LOCKS", "0"))): tail_ribbon(2 * math.pi * k / 10 + rng.uniform(-0.2, 0.2), 1.02, rng.uniform(0.85, 1.0), 0.034, wob=0.004, u=WISP(0.2))
-
-# gathered hair between scalp and tie: short ribbons converging on the tie
-for k in range(int(os.environ.get("GATHER_RIBBONS", "0"))):          # (off: they read as spikes at the temples)
-    a = 2 * math.pi * k / 18
-    r_ = Vector((math.cos(a), 0, 0)) * 1.0 + (axis.cross(Vector((1, 0, 0)))).normalized() * math.sin(a)
-    r_ = (r_ - axis * r_.dot(axis)).normalized()
-    p0 = surf((axis + r_ * 0.55).normalized()); p0 = p0 + (p0 - C).normalized() * 0.008
-    p1 = tie_skin + r_ * 0.020 + out * 0.014; p2 = tie_pos + r_ * 0.010
-    pts = catmull([p0, (p0 + p1) / 2 + out * 0.006, p1, p2], 5)
-    nr = [((p - C).normalized() + r_ * 0.6).normalized() for p in pts]
-    sdv = [(pts[min(i + 1, 4)] - pts[max(i - 1, 0)]).normalized().cross(nr[i]).normalized() for i in range(5)]
-    u0, u1 = SHEET()
-    cards.ribbon(pts, [0.030, 0.026, 0.018, 0.012, 0.008], sdv, nr, u0, u1, 0.90, 0.60)
-
-# ------------------------------------------------------------------ (c) bangs + face-framing strands
-def strand(az0, el0, az1, el1, n=9, w0=0.024, w1=0.014, lift=0.011, tip_off=0.005, root_in=0.004, wisp_w=0.2, sag=0.0, hang=0.0):
-    pts, ns = [], []
-    for i in range(n):
-        t = i / (n - 1)
-        az = az0 + (az1 - az0) * (t ** 1.5); el = el0 + (el1 - el0) * t
-        d = sph(az, el); p = surf(d)
-        nrm = (p - C).normalized()
-        h = root_in + (lift - root_in) * math.sin(min(t * 1.6, 1.0) * math.pi / 2) * (1 - 0.0 * t)
-        h = h * (1 - t) + (tip_off + lift * 0.35) * t if t > 0.6 else h
-        p = p + nrm * h + Vector((0, 0, -1)) * sag * t * t + nrm * hang * t * t
-        pts.append(p); ns.append(nrm)
-    tn = [(pts[min(i + 1, n - 1)] - pts[max(i - 1, 0)]).normalized() for i in range(n)]
-    sd = [tn[i].cross(ns[i]).normalized() for i in range(n)]
-    ws = [w0 + (w1 - w0) * i / (n - 1) for i in range(n)]
-    u0, u1 = WISP(wisp_w)
-    cards.ribbon(pts, ws, sd, ns, u0, u1, 0.498, 0.03)
-PART = -14.0     # hair part: slightly toward her right
-# The engine draws `hair` with alpha-to-coverage (MSAA; alpha test at 0.42 without MSAA). Optional bangs (BANGS=1;
-# off by default: the reference has all hair pulled back) are ONE continuous curved sheet over the forehead (no
-# overlapping cards), textured with the tileable sheet region of chr_hair, ending in fine strands (06_textures.py).
-# Side-swept toward her left.
-NB_AZ, NB_EL = 24, 9
-bang_v, bang_f, bang_uv, bang_n = [], [], [], []
-AZ0, AZ1 = -40.0, 40.0
-for j in range(NB_EL):
-    t = j / (NB_EL - 1)
-    for i in range(NB_AZ):
-        s_ = i / (NB_AZ - 1); az_r = AZ0 + (AZ1 - AZ0) * s_
-        az = az_r + 9.0 * t * (1 - abs(2 * s_ - 1) ** 2)                      # sweep toward her left (+az)
-        edge = abs(2 * s_ - 1)
-        el_tip = 11.0 + 16.0 * edge ** 2.2 + 2.5 * math.sin(7 * s_ + 1.3)     # shorter toward the temples
-        el = 64.0 + (el_tip - 64.0) * t
-        p = surf(sph(az, el)); nrm = (p - C).normalized()
-        lift = 0.0045 + 0.0055 * math.sin(math.pi * min(t * 1.3, 1.0)) * (1 - t) + 0.002 * edge * (1 - t)   # tucked under the cap at the root
-        bang_v.append(tuple(p + nrm * lift)); bang_n.append(tuple(nrm))
-        # u: ~1.3 tiles across, v: from the opaque body (row 0.30*H/2) to the clump zone at the lower edge
-        bang_uv.append((s_ * 1.3, 1.0 - 0.5 * (0.22 + 0.77 * t)))
-for j in range(NB_EL - 1):
-    for i in range(NB_AZ - 1):
-        a0 = j * NB_AZ + i; bang_f.append((a0, a0 + NB_AZ, a0 + 1 + NB_AZ, a0 + 1))      # outward winding
-if os.environ.get("BANGS", "0") == "1":
-    base_ = len(cards.v)
-    cards.v += bang_v; cards.uv += bang_uv; cards.n += bang_n
-    cards.f += [tuple(base_ + k for k in f) for f in bang_f]
-for sgn in (-1, 1):                                # face-framing locks in front of the ears
-    for k, (az_r, az_t, el_t, w) in enumerate(((52, 57, -26, 0.018),)[:int(os.environ.get("SIDE_LOCKS", "0"))]):
-        strand(sgn * az_r, 44, sgn * az_t, el_t, n=11, w0=w + 0.006, w1=w * 0.7, lift=0.010, tip_off=0.012, wisp_w=0.2, hang=0.010)
-hair = cards.build("akari_hair", "hair") if cards.f else None
-
-# tie (small elastic)
-bpy.ops.mesh.primitive_torus_add(major_radius=0.0135, minor_radius=0.0048, major_segments=20, minor_segments=8, location=tie_pos + out * 0.004)
-tie = bpy.context.active_object; tie.name = "akari_hair_tie"
-tie.rotation_euler = out.to_track_quat('Z', 'Y').to_euler()
-bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
-tie.data.materials.append(M["tie"])
-for p in tie.data.polygons: p.use_smooth = True
+# roots: Poisson-disk samples over the hair region (a few mm inside the hairline), one set per layer
+def roots(spacing, seed, margin=3.0):
+    r_ = np.random.default_rng(seed); out = []
+    for _ in range(6000):
+        z = r_.uniform(-0.75, 1.0); a = r_.uniform(0, 2 * math.pi)
+        d = Vector((math.sqrt(1 - z * z) * math.cos(a), math.sqrt(1 - z * z) * math.sin(a), z))
+        if not inside(d, margin): continue
+        p, _ = scalp(d)
+        if p is None: continue
+        if all((p - q).length > spacing for q, _ in out): out.append((p, d))
+    return [d for _, d in out]
+ncard = 0
+LAYERS = [(0.0016, float(os.environ.get("HAIR_SP0", "0.021")), 0.72, 11), (0.0042, float(os.environ.get("HAIR_SP1", "0.026")), 0.88, 12),
+          (0.0068, float(os.environ.get("HAIR_SP2", "0.034")), 1.0, 13)]
+for li, (off, sp, ao, seed) in enumerate(LAYERS):
+    for d in roots(sp, seed, 3.0 + 4.0 * li):
+        p, _ = scalp(d); rel = p - Ch
+        az_, el_ = azel(d)
+        if p.x > XP and 45 < az_ < 100 and el_ < 8: continue        # her left in front of / at the ear: scalp only
+        front = p.x < XP - 0.035 and rel.y < -0.01 and rng.uniform() < 0.65      # her right: some locks in front
+        x_ = abs(p.x)
+        z_end = (1.215 if front else 1.175 + 0.05 * float(sstep(0.0, 0.09, x_))) + rng.uniform(-0.025, 0.02)
+        tr = trace(d, off + rng.uniform(0, 0.0012), front, z_end)
+        if tr is None or len(tr[0]) < 4: continue
+        ncard += 1
+        card(tr, rng.uniform(0.026, 0.036) * (1.0 if li < 2 else 1.15), "tail" if li else "dense", ao)
+print("HAIR cards", ncard)
+# face-framing locks: her right, from the front hairline next to the part, falling past the cheek to the front of the
+# shoulder; her left (passenger side): one slim lock in front of the ear, kept back from the cheek
+for az, el, off, w, kind, front in ((-12, 29, 0.0085, 0.030, "tail", True), (-30, 26, 0.0095, 0.026, "tail", True),
+                                    (-44, 20, 0.0080, 0.018, "wisp", True)):
+    tr = trace(sph(az, el), off, front, 1.30 if az > 0 else 1.225)
+    if tr: card(tr, w, kind, 1.0, flex_len=0.18); ncard += 1
+# baby hairs / wisps at the temples and a few flyaways off the crown (short, thin, loose)
+for az, el in ((-58, 9), (-63, 0), (-38, 21)):
+    tr = trace(sph(az, el + 2), 0.0012, False, 1.50, max_len=0.035)
+    if tr: card(tr, 0.009, "wisp", 1.0, flex_len=0.02, tip_w=0.3, npts=5)
+for az, el in ((150, 50), (-160, 40), (120, 35)):
+    tr = trace(sph(az, el), 0.011, False, 1.0, max_len=0.09)
+    if tr: card(tr, 0.012, "wisp", 1.0, flex_len=0.05, npts=7)
+hair = cards.build("akari_hair", "hair")
+if os.environ.get("HAIR_DEBUG"): json.dump(DEBUG_LINES, open(os.environ["HAIR_DEBUG"], "w"))
+print("HAIR card tris", 2 * len(cards.f), "cap tris", 2 * len(cap.f))
 
 # stud earrings on the ear lobes (lowest vertices of the 'ears' group)
 eg = body.vertex_groups["ears"].index
@@ -343,20 +452,42 @@ for sgn in (-1, 1):
     for p in e.data.polygons: p.use_smooth = True
     print("EARRING", e.name, e.location)
 
-# bind the new rigid head parts to the head bone
-for o in (hair, tail_core, tie, cap, bpy.data.objects["akari_earring_L"], bpy.data.objects["akari_earring_R"]):
-    if o is None: continue
-    if o is not cap:
-        o.vertex_groups.new(name="head").add(range(len(o.data.vertices)), 1.0, 'REPLACE')
-    else:
-        for g in list(o.vertex_groups): o.vertex_groups.remove(g)
-        o.vertex_groups.new(name="head").add(range(len(o.data.vertices)), 1.0, 'REPLACE')
+# bind: the scalp layers and the earrings to the head bone; the long hair blends from the head (above the jaw)
+# to the weights of the nearest torso skin vertex (spine / chest / neck / clavicles, never the arms), so the hair
+# lying on the shoulders and back follows the seated pose and the engine's spine lean
+from mathutils.kdtree import KDTree
+TORSO = ("spine", "neck", "head", "clavicle", "shoulder01", "breast", "pelvis", "root")
+gname = {g.index: g.name for g in body.vertex_groups}
+bodyv = [v for v in body.data.vertices if 0.95 < v.co.z < 1.52]
+kd = KDTree(len(bodyv))
+for i, v in enumerate(bodyv): kd.insert(v.co, i)
+kd.balance()
+def torso_w(p):
+    acc = {}
+    for co, i, dist in kd.find_n(p, 6):
+        for g in bodyv[i].groups:
+            nm = gname.get(g.group, "")
+            if g.weight > 0 and nm.startswith(TORSO) and not nm.startswith(("helper", "joint")):
+                acc[nm] = acc.get(nm, 0) + g.weight / (dist + 0.01)
+    s_ = sum(acc.values()) or 1.0
+    return {k: v / s_ for k, v in acc.items()} if acc else {"spine02": 1.0}
+for o in (hair, cap_o, scalp_o, bpy.data.objects["akari_earring_L"], bpy.data.objects["akari_earring_R"]):
+    for g in list(o.vertex_groups): o.vertex_groups.remove(g)
+    groups = {}
+    def vg(n):
+        if n not in groups: groups[n] = o.vertex_groups.new(name=n)
+        return groups[n]
+    for v in o.data.vertices:
+        b = float(sstep(1.475, 1.395, v.co.z)) if o is hair else 0.0
+        if b < 1e-3: vg("head").add([v.index], 1.0, 'REPLACE'); continue
+        if b < 1 - 1e-3: vg("head").add([v.index], 1 - b, 'REPLACE')
+        for nm, w in torso_w(v.co).items(): vg(nm).add([v.index], w * b, 'ADD')
     o.parent = rig
     for m_ in list(o.modifiers): o.modifiers.remove(m_)
     mod = o.modifiers.new("Armature", 'ARMATURE'); mod.object = rig
 for o in bpy.data.objects:
     if o.type == 'MESH': ensure_col(o)
-json.dump({"tie": list(tie_pos), "C": list(C), "axis": list(axis)}, open(os.path.join(WORK, "hair_info.json"), "w"))
+json.dump({"C": list(Ch), "part_x": XP, "cards": ncard}, open(os.path.join(WORK, "hair_info.json"), "w"))
 for o in bpy.data.objects:
     if o.type == 'MESH': print(o.name, "tris", sum(len(p.vertices) - 2 for p in o.data.polygons))
 bpy.ops.file.pack_all()

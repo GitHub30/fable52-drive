@@ -3,7 +3,7 @@ import { MAIN_WGSL, SHADOW_WGSL, SKY_WGSL, POST_WGSL, MIP_WGSL, MAX_JOINTS } fro
 import { m4, v3, frustumPlanes, aabbVisible } from './math.js';
 
 export const KINDS = { opaque: 0, glass: 1, window: 2, emissive: 3, skin: 4, hair: 5, cutout: 6, paint: 7, mirror: 8 };
-const FRAME_FLOATS = 160; // see struct Frame in shaders.js
+const FRAME_FLOATS = 164; // see struct Frame in shaders.js
 export const MIRRORS = 3; // left wing, right wing, rear-view
 const INST_STRIDE = 80; // bytes: mat4 + tint
 export const INST_FLOATS = 20;
@@ -259,9 +259,9 @@ export class Renderer {
     const instPos = { arrayStride: INST_STRIDE, stepMode: 'instance', attributes: instBuf.attributes.slice(0, 4) };
     const msaa = this.q.msaa;
     const layoutMain = d.createPipelineLayout({ bindGroupLayouts: [this.frameLayout, this.matLayout, this.jointLayout] });
-    const mk = (entry, buffers, cull, blend, a2c = false) => d.createRenderPipeline({
+    const mk = (entry, buffers, cull, blend, a2c = false, hair = false) => d.createRenderPipeline({
       layout: layoutMain,
-      vertex: { module: main, entryPoint: entry, buffers },
+      vertex: hair ? { module: main, entryPoint: entry, buffers, constants: { HAIRFLEX: 1 } } : { module: main, entryPoint: entry, buffers },
       fragment: {
         module: main, entryPoint: 'fs', constants: { A2C: a2c ? 1 : 0 },
         targets: [{
@@ -279,9 +279,10 @@ export class Renderer {
       glass: mk('vs', [meshBuf, instBuf], 'none', true),
       skinned: mk('vsSkin', [meshBuf, instBuf, skinBuf], 'none', false),
     };
-    // 'hair' (kind 5) with MSAA: alpha-to-coverage pipelines (soft, anti-aliased strand tips; see shaders.js A2C)
-    this.pipes.hair = msaa > 1 ? mk('vs', [meshBuf, instBuf], 'none', false, true) : this.pipes.twoSided;
-    this.pipes.hairSkinned = msaa > 1 ? mk('vsSkin', [meshBuf, instBuf, skinBuf], 'none', false, true) : this.pipes.skinned;
+    // 'hair' (kind 5): two-sided, alpha-to-coverage with MSAA (soft, anti-aliased strand tips; see shaders.js A2C),
+    // alpha test without; vertices sway with scene.hair (shaders.js HAIRFLEX)
+    this.pipes.hair = mk('vs', [meshBuf, instBuf], 'none', false, msaa > 1, true);
+    this.pipes.hairSkinned = mk('vsSkin', [meshBuf, instBuf, skinBuf], 'none', false, msaa > 1, true);
     const layoutShadow = d.createPipelineLayout({ bindGroupLayouts: [this.shadowLayout, this.jointLayout] });
     const mkS = (entry, buffers) => d.createRenderPipeline({
       layout: layoutShadow,
@@ -500,6 +501,7 @@ export class Renderer {
       }
       f[151] = this.mirrorValid.some(Boolean) ? 1 : 0;
     }
+    f.set(scene.hair || [0, 0, 0, 0], 160);
     d.queue.writeBuffer(this.frameBuf, 0, f);
     for (const u of update) d.queue.writeBuffer(this.mirrorBufs[u.k], 0, this.mirrorData[u.k]);
     d.queue.writeBuffer(this.shadowUBufs[0], 0, sm[0]);

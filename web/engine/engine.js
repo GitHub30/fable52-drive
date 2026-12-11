@@ -306,6 +306,7 @@ async function build(canvas, opts, gpu) {
   let timeOfDay = opts.timeOfDay ?? 12, voice = 0, voiceSm = 0;
   let chase = null, fps = 60, slowT = 0, orbitA = 0.6;
   let headYaw = 0, headPitch = 0, glanceT = 0, glanceDir = 0, mirrorT = 4, jaw = 0, blinkSeed = Math.random() * 10;
+  const hairSpring = { d: [0, 0, 0], v: [0, 0, 0], t: -1, psi: 0, pitch: 0, roll: 0, yaw: 0 };
   let destId = null;
   const override = { steer: NaN, brake: 0 };
   const st = { street: null };
@@ -478,6 +479,7 @@ async function build(canvas, opts, gpu) {
     // driver animation
     voiceSm = lerp(voiceSm, voice, 0.35);
     if (rig) animateDriver(dt, t, s, wheelAng);
+    const hairDisp = rig ? hairMotion(s, psi) : null;
 
     // camera
     const aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
@@ -536,7 +538,7 @@ async function build(canvas, opts, gpu) {
       view, proj, camPos, time: t, ...env, inCabin, carPos, carDir: fwd, headlights: lightsOn && env.night > 0.3,
       shadowCenterNear: [s[0], 0.8, s[1]], shadowRadiusNear: 4.2,
       shadowCenterFar: [camPos[0] + fwd[0] * 90, 0, camPos[2] + fwd[2] * 90], shadowRadiusFar: 210,
-      joints: rig ? rig.out : null, objects,
+      joints: rig ? rig.out : null, objects, hair: hairDisp,
       // mirror images only matter close to the car (cabin, or a debug camera next to it)
       mirrors: (camPos[0] - s[0]) ** 2 + (camPos[2] - s[1]) ** 2 < 16 ? mirrorCams(carM, camPos) : null,
     };
@@ -571,6 +573,36 @@ async function build(canvas, opts, gpu) {
       if (r) w = m4.mul(m4.about(r, [w[12], w[13], w[14]]), w);
       world[i] = w;
     }
+  }
+  // Akari's hair motion: a damped spring (car axes: x = left, y = up, z = forward) for the displacement of the hair
+  // tips (vertex flex 1, see shaders.js HAIRFLEX), excited by the inertial force of the car's acceleration
+  // (longitudinal from the sim, lateral = speed x yaw rate), pitch / roll rates (bumps), head turns (the tips lag),
+  // plus a gentle idle sway. Runs on the sim clock (s[34]), so stills taken with the sim paused do not move.
+  function hairMotion(s, psi) {
+    const h = hairSpring, now = s[34];
+    if (h.t < 0 || now < h.t || now - h.t > 1) { h.t = now; h.psi = psi; h.pitch = s[6]; h.roll = s[7]; h.yaw = headYaw; }
+    const dt = now - h.t;
+    if (dt > 0) {
+      let dpsi = psi - h.psi; dpsi -= Math.round(dpsi / (2 * Math.PI)) * 2 * Math.PI;
+      const pr = (s[6] - h.pitch) / dt, rr = (s[7] - h.roll) / dt;
+      h.d[0] += (headYaw - h.yaw) * 0.05;
+      h.t = now; h.psi = psi; h.pitch = s[6]; h.roll = s[7]; h.yaw = headYaw;
+      const F = [clamp(s[3] * dpsi / dt, -9, 9) + clamp(rr, -2, 2) * 2, -Math.min(Math.abs(pr), 2) * 3, clamp(-s[32], -9, 9) - clamp(pr, -2, 2) * 2];
+      const sway = [0.003 * Math.sin(now * 0.9) + 0.0015 * Math.sin(now * 2.3 + 1), 0, 0.002 * Math.sin(now * 0.7 + 2)];
+      const W = 5.6, Z = 0.32, G = 0.006 * W * W;          // ~0.9 Hz, settles in ~2 s, 6 mm per m/s² held
+      const n = Math.ceil(dt * 120);
+      for (let k = 0; k < n; k++) {
+        for (let i = 0; i < 3; i++) {
+          h.v[i] += (-W * W * (h.d[i] - sway[i]) - 2 * Z * W * h.v[i] + G * F[i]) * (dt / n);
+          h.d[i] += h.v[i] * (dt / n);
+        }
+      }
+      const r = Math.hypot(h.d[0], h.d[1], h.d[2]);
+      if (r > 0.045) for (let i = 0; i < 3; i++) { h.d[i] *= 0.045 / r; h.v[i] *= 0.5; }
+    }
+    const [x, y, z] = h.d, c = Math.cos(psi), sn = Math.sin(psi);
+    // car left = [-cos psi, 0, -sin psi], forward = [sin psi, 0, -cos psi]; tips rise a little as they swing out
+    return [-c * x + sn * z, y + (x * x + z * z) / 0.6, -sn * x - c * z, 0];
   }
   function animateDriver(dt, t, s, wheelAng) {
     const rg = rig, J = rg.idx;

@@ -109,16 +109,16 @@
    ]
   },
   {
-   "name": "hair_tie",
-   "kind": "opaque",
+   "name": "hair",
+   "kind": "hair",
    "color": [
-    0.02,
-    0.018,
-    0.02,
+    1.0,
+    1.0,
+    1.0,
     1.0
    ],
-   "texture": null,
-   "roughness": 0.9,
+   "texture": "chr_hair",
+   "roughness": 0.55,
    "metallic": 0.0,
    "emissive": [
     0.0,
