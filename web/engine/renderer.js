@@ -135,20 +135,34 @@ export class Renderer {
 
   // ------------------------------------------------------------------ meshes & materials
   /** Parses a UMSH buffer + sidecar JSON and uploads it. Returns the mesh record. */
-  addMesh(name, buf, json) {
+  /** Registers a sidecar's materials once (streamed map tiles share them); returns the base material id. */
+  addMaterials(json) {
+    const matBase = this.materials.length;
+    for (const m of (json.materials?.length ? json.materials : [{ name: 'default' }])) this.addMaterial(m);
+    return matBase;
+  }
+  /** Frees a mesh's GPU buffers (streamed tiles going out of range). */
+  removeMesh(mesh) {
+    if (!mesh) return;
+    mesh.vb?.destroy(); mesh.sb?.destroy(); mesh.ib?.destroy();
+    if (this.meshes.get(mesh.name) === mesh) this.meshes.delete(mesh.name);
+  }
+  /** matBase: reuse materials registered with addMaterials (no new material ids: safe after buildMaterials). */
+  addMesh(name, buf, json, matBase) {
     const d = this.device;
     const dv = new DataView(buf);
     if (dv.getUint32(0, true) !== 0x48534d55) throw new Error(`bad UMSH: ${name}`);
     const flags = dv.getUint32(8, true), vc = dv.getUint32(12, true), ic = dv.getUint32(16, true), sc = dv.getUint32(20, true);
     let o = 24;
-    const matBase = this.materials.length;
-    for (const m of (json.materials?.length ? json.materials : [{ name: 'default' }])) this.addMaterial(m);
+    const shared = matBase !== undefined;
+    if (!shared) matBase = this.addMaterials(json);
+    const nMat = shared ? (json.materials?.length || 1) : this.materials.length - matBase;
     const subs = [];
     for (let i = 0; i < sc; i++) {
       const mi = dv.getUint32(o + 8, true);
       subs.push({
         start: dv.getUint32(o, true), count: dv.getUint32(o + 4, true),
-        mat: matBase + Math.min(mi, this.materials.length - matBase - 1),
+        mat: matBase + Math.min(mi, nMat - 1),
         min: [dv.getFloat32(o + 12, true), dv.getFloat32(o + 16, true), dv.getFloat32(o + 20, true)],
         max: [dv.getFloat32(o + 24, true), dv.getFloat32(o + 28, true), dv.getFloat32(o + 32, true)],
       });

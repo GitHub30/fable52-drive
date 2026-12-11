@@ -208,6 +208,10 @@ export class Hud {
       img.onload = () => { this.mmImg = img; };
       img.src = `${assetsBase}map/${mi.file}`;
     }
+    // detailed minimap: one image per streaming tile, loaded around the car (the overview image stays underneath)
+    this.mmTiles = new Map();
+    this.mmTileKeys = new Set(mi?.tiles?.keys || []);
+    this.assetsBase = assetsBase;
     this.mmCtx = this.el.mm.getContext('2d');
     this.srAt = 0;
     this.relabel();
@@ -265,6 +269,30 @@ export class Hud {
       if (dark) g.filter = 'invert(1) hue-rotate(180deg) brightness(.9) contrast(.9)';
       g.imageSmoothingQuality = 'high';
       g.drawImage(this.mmImg, mi.minX, mi.minZ, mi.maxX - mi.minX, mi.maxZ - mi.minZ);
+      const mt = mi.tiles;
+      if (mt && this.mmTileKeys.size) {
+        const S = mt.size, R = 260;
+        for (let tx = Math.floor((px - R) / S); tx <= Math.floor((px + R) / S); tx++) {
+          for (let tz = Math.floor((pz - R) / S); tz <= Math.floor((pz + R) / S); tz++) {
+            const key = `${tx},${tz}`;
+            if (!this.mmTileKeys.has(key)) continue;
+            let im = this.mmTiles.get(key);
+            if (!im) {
+              im = new Image(); im.decoding = 'async'; im.ok = false;
+              im.onload = () => { im.ok = true; };
+              im.src = `${this.assetsBase}map/${mt.pattern.replace('{x}', tx).replace('{z}', tz)}`;
+              this.mmTiles.set(key, im);
+            }
+            if (im.ok) g.drawImage(im, tx * S, tz * S, S, S);
+          }
+        }
+        if (this.mmTiles.size > 24) {
+          for (const [key] of this.mmTiles) {
+            const [tx, tz] = key.split(',').map(Number);
+            if (Math.abs((tx + 0.5) * S - px) > 2 * S || Math.abs((tz + 0.5) * S - pz) > 2 * S) this.mmTiles.delete(key);
+          }
+        }
+      }
       g.filter = 'none';
     }
     g.restore();

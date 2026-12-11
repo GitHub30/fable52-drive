@@ -251,7 +251,7 @@ def main():
         footprints.append((g, H, kind))
     extra = landmarks.build(city, B, R)
     print(dict(stats)); print("facades", dict(fstats))
-    city.mb.write("city")
+    city.mb.write("city", tiled=True)
     # colliders.bin
     with open(os.path.join(OUT, "colliders.bin"), "wb") as fo:
         npts = sum(len(c) for c, _ in city.colliders)

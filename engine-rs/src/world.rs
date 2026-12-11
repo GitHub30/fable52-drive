@@ -228,6 +228,10 @@ pub struct World {
     grid: Vec<Vec<u32>>,
     /// road segments by 32 m cell: (edge, first point of the segment) -- for "is this spot on a carriageway"
     rgrid: std::collections::HashMap<(i32, i32), Vec<(u32, u32)>>,
+    /// edges within ~460 m of the player (refreshed as it moves): traffic and pedestrians spawn from these, so
+    /// spawning stays as quick on a city-sized map as on a small one
+    near_edges: Vec<u32>,
+    near_at: (f32, f32),
     gmin: (f32, f32),
     gdim: (usize, usize),
     rng: Rng,
@@ -425,6 +429,8 @@ impl World {
             cpts: vec![],
             grid: vec![],
             rgrid: Default::default(),
+            near_edges: vec![],
+            near_at: (1e9, 1e9),
             gmin: (0.0, 0.0),
             gdim: (0, 0),
             rng: Rng(0x9E3779B9),
@@ -649,6 +655,30 @@ impl World {
             }
         }
         true
+    }
+
+    fn refresh_near_edges(&mut self) {
+        if (self.x - self.near_at.0).hypot(self.z - self.near_at.1) < 60.0 && !self.near_edges.is_empty() {
+            return;
+        }
+        self.near_at = (self.x, self.z);
+        let r = 460.0;
+        let mut mark = vec![false; self.edges.len()];
+        let (cx0, cx1) = (((self.x - r) / 32.0).floor() as i32, ((self.x + r) / 32.0).floor() as i32);
+        let (cz0, cz1) = (((self.z - r) / 32.0).floor() as i32, ((self.z + r) / 32.0).floor() as i32);
+        for gx in cx0..=cx1 {
+            for gz in cz0..=cz1 {
+                if let Some(v) = self.rgrid.get(&(gx, gz)) {
+                    for &(e, _) in v {
+                        mark[e as usize] = true;
+                    }
+                }
+            }
+        }
+        self.near_edges = (0..self.edges.len() as u32).filter(|&e| mark[e as usize]).collect();
+        if self.near_edges.is_empty() {
+            self.near_edges = (0..self.edges.len() as u32).collect();
+        }
     }
 
     /// Is (x, z) on a carriageway (within `margin` of any road's edge)?
@@ -1451,6 +1481,9 @@ impl World {
         if !self.plan.is_empty() {
             self.step_player(dt);
         }
+        if !self.edges.is_empty() {
+            self.refresh_near_edges();
+        }
         self.step_npcs(dt);
         self.step_peds(dt);
         self.write_out();
@@ -2243,7 +2276,7 @@ impl World {
             if self.peds.len() >= self.ped_target.min(MAX_PED) {
                 break;
             }
-            let e = self.prng.next() % self.edges.len() as u32;
+            let e = self.near_edges[(self.prng.next() as usize) % self.near_edges.len()];
             let ed = &self.edges[e as usize];
             if ed.klass == 0 || ed.len < 20.0 {
                 continue;
@@ -2554,7 +2587,7 @@ impl World {
         // spawn
         if self.npcs.len() < self.traffic_target && !self.edges.is_empty() {
             for _ in 0..3 {
-                let e = self.rng.next() % self.edges.len() as u32;
+                let e = self.near_edges[(self.rng.next() as usize) % self.near_edges.len()];
                 let ed = &self.edges[e as usize];
                 if ed.len < 24.0 || self.narrow(e) {
                     continue;
@@ -2662,6 +2695,26 @@ impl World {
         let fwd = (self.psi.sin(), -self.psi.cos());
         let snapshot: Vec<(f32, f32, f32, f32, f32, f32)> =
             self.npcs.iter().map(|n| (n.p.x, n.p.z, n.p.tx, n.p.tz, n.v, Self::veh_len(n.typ))).collect();
+        let held: Vec<(i32, f32)> = self.npcs.iter().map(|n| (n.bby, n.blocked)).collect();
+        // does car j (through the cars it is queued behind) wait for car i?
+        let waits_on = |j: usize, i: usize| -> bool {
+            let mut k = j;
+            for _ in 0..5 {
+                let Some(&(b, t)) = held.get(k) else { return false };
+                if t < 1.5 {
+                    return false;
+                }
+                let nb = if (1000..2000).contains(&b) { b - 1000 } else { b };
+                if nb == i as i32 {
+                    return true;
+                }
+                if nb < 0 || nb as usize >= held.len() {
+                    return false;
+                }
+                k = nb as usize;
+            }
+            false
+        };
         // cars inside a junction: (index, source edge, source lane offset, target edge, target lane offset)
         let turning: Vec<(usize, DE, f32, DE, f32)> = self
             .npcs
@@ -2747,7 +2800,11 @@ impl World {
                     // a player who has stopped mid-turn is waiting for us: after a few seconds, go first
                     let player_waits = n.blocked > 4.0 && self.v.abs() < 0.5;
                     let for_player = !player_waits && player_turn.map_or(false, |(src, dst)| conflict(src, self.offs.first().copied().unwrap_or(0.0), dst, self.offs.get(1).copied().unwrap_or(0.0)));
-                    let busy = for_player || turning.iter().any(|&(j, src, soff, dst, doff)| j != i && conflict(src, soff, dst, doff));
+                    // (a turning car that is itself held up by this one does not count, or the two would wait for each other)
+                    let busy = for_player
+                        || turning.iter().any(|&(j, src, soff, dst, doff)| {
+                            j != i && !waits_on(j, i) && conflict(src, soff, dst, doff)
+                        });
                     let _ = pfwd;
                     // don't block the box: enter only when the exit lane has room for this car
                     let full = n.v < 4.0
@@ -3107,7 +3164,7 @@ impl World {
         let mut out = String::new();
         for n in &self.npcs {
             let d = ((n.p.x - self.x).powi(2) + (n.p.z - self.z).powi(2)).sqrt();
-            if d < 25.0 {
+            if d < 45.0 {
                 out += &format!("[#{} d {:.1} v {:.1} typ {} blocked {:.1} by {} in_turn {} s {:.1} off {:.1} de {:?} next {:?}] ", self.npcs.iter().position(|m| std::ptr::eq(m, n)).unwrap_or(0), d, n.v, n.typ, n.blocked, n.bby, n.in_turn, n.s, n.off, n.de, n.next);
             }
         }

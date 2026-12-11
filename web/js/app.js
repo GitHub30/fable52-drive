@@ -167,6 +167,7 @@ export async function startGame(boot) {
         onProgress: progress,
         onEvent: (ev) => (g.akari ? onEvent(g, ev) : queued.push(ev)),
       });
+      if (/[?&]debug\b/.test(location.search)) window.__eng = g.eng;   // for headless tests
     } catch (err) {
       if (G !== g) return;
       if (err?.code === 'NO_WEBGPU') {

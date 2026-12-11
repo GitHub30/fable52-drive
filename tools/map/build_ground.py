@@ -293,7 +293,7 @@ def main():
             for o in (-0.5335, 0.5335):
                 add_strip(mb, m_steel, pl, 0, pl.L, o - 0.04, o + 0.04, y=Y + 0.03)
     stops = markings(mb, m_white, m_yellow, R)
-    mb.write("ground")
+    mb.write("ground", tiled=True)
     pickle.dump(dict(water=water, green=green, railbed=railbed, sidewalk=sidewalk, foot=foot, ped=ped_area, stops=stops),
                 open(os.path.join(CACHE, "ground.pkl"), "wb"), protocol=4)
 if __name__ == "__main__":

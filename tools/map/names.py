@@ -53,7 +53,7 @@ def syllables(kana):
     res = []; longed = False
     for s in out:
         if res and not longed and s == "u" and res[-1][-1] in "ou" and res[-1] not in ("Q", "-"): longed = True; continue
-        if res and not longed and s == "o" and res[-1][-1] == "o" and len(res[-1]) > 1: longed = True; continue
+        if res and not longed and s == "o" and res[-1][-1] == "o" and res[-1] not in ("Q", "-"): longed = True; continue
         longed = False; res.append(s)
     return res
 
@@ -99,14 +99,55 @@ ZH = {"曽": "曾", "線": "线", "島": "岛", "歳": "岁", "橋": "桥", "浜
 ZHW = {"なにわ": "浪速", "たぬき": "狸", "ランプ": "匝道", "あみだ": "阿弥陀"}
 SUF = {"すじ": ("-suji", "스지"), "どおり": ("-dori", "도리"), "せん": (" Line", "선"), "こうじ": ("-koji", "코지"), "らんぷ": (" Ramp", " 램프"), "": ("", "")}
 
+LEARNT = set()   # READ entries taken from OSM (their English comes from name:en where there is one)
+OSMN = {}    # name -> {"hira", "en", "ko", "zh"} learnt from the OSM tags of the named ways
+
+def _kata2hira(s):
+    return "".join(chr(ord(c) - 0x60) if "ァ" <= c <= "ヶ" else c for c in s)
+
+def learn(ways):
+    """Picks up readings (name:ja-Hira) and translations (name:en/ko/zh) of street names from OSM ways."""
+    for w in ways:
+        t = w.get("tags", {}); n = t.get("name")
+        if not n or "highway" not in t: continue
+        e = OSMN.setdefault(n, {})
+        for k, kk in (("name:ja-Hira", "hira"), ("name:ja_kana", "hira"), ("name:en", "en"), ("name:ko", "ko"), ("name:zh", "zh")):
+            if t.get(k) and kk not in e: e[kk] = t[k]
+    for n, e in OSMN.items():
+        if n in READ or "hira" not in e: continue
+        h = _kata2hira(e["hira"]).replace("　", " ").strip()
+        for suf in ("すじ", "どおり", "とおり", "せん", "こうじ"):
+            if h.endswith(suf) and len(h) > len(suf):
+                h = h[:-len(suf)].rstrip() + "|" + ("どおり" if suf == "とおり" else suf); break
+        else:
+            h = h + "|"
+        base = h.split("|")[0]
+        try:
+            if base and all(c in ROMA or c in YOON or c in "っ " for c in base) and base[0] in ROMA:
+                syllables(base); hangul(base); READ[n] = h; LEARNT.add(n)
+        except Exception:
+            pass
+
+def clean_en(en):
+    """'Honmachi Dori Street' -> 'Honmachi-dori', 'Tenjinbashi Suji Street' -> 'Tenjinbashi-suji'."""
+    en = re.sub(r"\s+(Dori|Doori|Suji)(\s+Street)?$", lambda m: "-" + m.group(1).lower().replace("doori", "dori"), en.strip())
+    return en
+
 def localise(ja):
     if not ja: return ""
     if ja in SPECIAL: return dict(ja=ja, **SPECIAL[ja])
     zh = ja
     for k, v in ZHW.items(): zh = zh.replace(k, v)
     zh = "".join(ZH.get(c, c) for c in zh)
+    o = OSMN.get(ja, {})
+    if o.get("zh"): zh = o["zh"]
     if ja not in READ:
-        return dict(ja=ja, en=ja, zh=zh, ko=ja, vi=ja)
+        en = o.get("en", ja)
+        return dict(ja=ja, en=en, zh=zh, ko=o.get("ko", en), vi=("Đường " + en) if en != ja else ja)
+    if ja in LEARNT and o.get("en"):
+        b, suf = READ[ja].split("|")
+        en = clean_en(o["en"]); ko = o.get("ko") or hangul(b) + SUF[suf][1]
+        return dict(ja=ja, en=en, zh=zh, ko=ko, vi="Đường " + en)
     base, suf = READ[ja].split("|")
     r = romaji(base); en_s, ko_s = SUF[suf]
     r = "-".join(w.capitalize() for w in r.split("-")); en = r + en_s

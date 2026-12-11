@@ -25,6 +25,8 @@ const NPC_LEGACY = ['car_lod', 'van_lod', 'taxi_lod', 'bus_lod', 'van_lod', 'bus
 // street trees: models/prop_tree_<species>{,_far,_shadow}.umsh (tools/blender/props/import_trees.py); procedural tree if missing
 const TREE_SPECIES = ['broad', 'cherry'];
 const TREE_CHERRY = 0.12;     // share of the untyped street trees drawn as cherry
+const TREE_FAR = 700;         // trees beyond this are not drawn at all (the pool holds the nearest TREE_POOL per species)
+const TREE_POOL = 5000;
 const TREE_NEAR = 60;         // trees closer than this to the camera use the leaf-card mesh, the rest the impostor
 const NPC_NEAR2 = 55 * 55;   // NPCs closer than this to the player car use the detailed mesh
 const LENS_X = [3.0, 3.7, 4.4], LENS_Y = 5.55, LENS_Z = 0.165; // signal lamp centres in the signal mesh's space
@@ -130,6 +132,18 @@ async function build(canvas, opts, gpu) {
     try { meshes[name] = R.addMesh(name, meshes[name].buf, meshes[name].json); } catch (e) { console.warn('[engine] bad mesh', name, e); delete meshes[name]; }
   }
 
+  // streamed map: the city is cut into square tiles (gzip UMSH per mesh kind) that are loaded around the car and
+  // dropped behind it; their materials are registered once here so the material table never changes afterwards
+  const tileCfg = mapInfo.tiles || null;
+  const tileIndex = tileCfg ? await fetchJson(`${base}map/${tileCfg.index}`, true) : null;
+  const tileMats = {};
+  if (tileIndex) {
+    for (const n of tileCfg.meshes) {
+      const j = await fetchJson(`${base}map/${n}.json`, true);
+      if (j) tileMats[n] = { json: j, base: R.addMaterials(j) };
+    }
+  }
+
   // procedural street furniture
   const P = buildProps();
   for (const k of Object.keys(P)) meshes[k] = R.addMesh(k, P[k].buf, P[k].json);
@@ -221,8 +235,10 @@ async function build(canvas, opts, gpu) {
     }
     bySp.forEach((list, sp) => {
       if (!list.length) return;
-      const g = range(list, (i, t) => setInst(i, t.m, t.tint));
-      treeGroups.push({ ...g, list, sp });
+      // a fixed pool per species, filled with the trees within TREE_FAR of the camera by partitionTrees()
+      const cap = Math.min(list.length, TREE_POOL);
+      const g = range(Array(cap).fill(0), (i) => setInst(i, m4.ident()));
+      treeGroups.push({ ...g, cap, list, sp });
     });
   } else {
     trees = range(treeList, (i, t) => {
@@ -231,35 +247,51 @@ async function build(canvas, opts, gpu) {
       setInst(i, m, [0.8 + r * 0.35, 0.85 + hash(t.z, t.x) * 0.3, 0.75 + r * 0.2, 1]);
     });
   }
-  const lamps = range(props.lamps || [], (i, t) => setInst(i, m4.trans(t.x, 0, t.z)));
+  // Street furniture on a city-sized map: every signal is registered with the sim (it keeps all their states), but
+  // only the nearest ones are drawn, from fixed-size instance pools refilled as the car moves (lamps likewise).
+  const lampList = props.lamps || [];
+  const NL = Math.min(lampList.length, 700);
+  const lamps = range(Array(NL).fill(0), (i) => setInst(i, m4.ident()));
   const sigList = (props.signals || []).filter((s) => Number.isFinite(s.x) && Number.isFinite(s.z));
-  const sigMats = [];
-  const signals = range(sigList, (i, s) => {
-    const m = m4.mul(m4.trans(s.x, 0, s.z), m4.rotY(Math.PI - (s.headingDeg || 0) * Math.PI / 180));
-    sigMats.push(m);
-    setInst(i, m);
-    wasm.add_signal_prop(s.node >>> 0, (s.headingDeg || 0) + 180);
-  });
-  const lensFirst = nProps;
-  R.ensureInstances(nProps + sigList.length * 3 + 8);
-  sigMats.forEach((m, k) => { for (let j = 0; j < 3; j++) setInst(lensFirst + k * 3 + j, m4.mul(m, m4.trans(LENS_X[j], LENS_Y, LENS_Z)), [0, 0, 0, 2]); });
-  nProps += sigList.length * 3;
-  const lenses = { first: lensFirst, count: sigList.length * 3 };
-  R.ensureInstances(nProps + sigList.length * 2 + 8);
-  const pedStop = { first: nProps, count: sigList.length }, pedWalk = { first: nProps + sigList.length, count: sigList.length };
-  sigMats.forEach((m, k) => {
-    setInst(pedStop.first + k, m4.mul(m, m4.trans(PED_X + 0.006, PED_Y[0], 0)), [1, 1, 1, 2]);
-    setInst(pedWalk.first + k, m4.mul(m, m4.trans(PED_X + 0.006, PED_Y[1], 0)), [1, 1, 1, 2]);
-  });
-  nProps += sigList.length * 2;
-  // name plates grouped by name (each name's mesh draws one contiguous range); one name per junction node
-  R.ensureInstances(nProps + sigList.length + 8);
-  const signGroups = [];
-  {
-    const byName = Array.from({ length: SIGN_N }, () => []);
-    sigList.forEach((s, k) => byName[(Math.imul(s.node >>> 0, 2654435761) >>> 0) % SIGN_N].push(k));
-    byName.forEach((ks, g) => { signGroups.push({ g, first: nProps, count: ks.length }); for (const k of ks) setInst(nProps++, sigMats[k]); });
+  const sigMats = sigList.map((s) => m4.mul(m4.trans(s.x, 0, s.z), m4.rotY(Math.PI - (s.headingDeg || 0) * Math.PI / 180)));
+  sigList.forEach((s) => wasm.add_signal_prop(s.node >>> 0, (s.headingDeg || 0) + 180));
+  const sigName = sigList.map((s) => (Math.imul(s.node >>> 0, 2654435761) >>> 0) % SIGN_N);
+  const NS = Math.min(sigList.length, 220);
+  R.ensureInstances(nProps + NS * (7 + SIGN_N) + 8);
+  const signals = { first: nProps, count: 0 }; nProps += NS;
+  const lenses = { first: nProps, count: 0 }; nProps += NS * 3;
+  const pedStop = { first: nProps, count: 0 }; nProps += NS;
+  const pedWalk = { first: nProps, count: 0 }; nProps += NS;
+  const signGroups = Array.from({ length: SIGN_N }, (_, g) => { const r = { g, first: nProps, count: 0 }; nProps += NS; return r; });
+  let sigPool = [], poolAt = null;
+  /** Refills the signal and lamp pools with the nearest ones (after ~40 m of movement). */
+  function refillPools(x, z, force) {
+    if (!force && poolAt && (poolAt[0] - x) ** 2 + (poolAt[1] - z) ** 2 < 1600) return;
+    poolAt = [x, z];
+    const near = (list, n, r) => {
+      const c = [];
+      list.forEach((q, k) => { const d = (q.x - x) ** 2 + (q.z - z) ** 2; if (d < r * r) c.push([d, k]); });
+      c.sort((p, q) => p[0] - q[0]);
+      return c.slice(0, n).map((e) => e[1]);
+    };
+    sigPool = near(sigList, NS, 520);
+    sigPool.forEach((k, j) => {
+      const m = sigMats[k];
+      setInst(signals.first + j, m);
+      for (let l = 0; l < 3; l++) setInst(lenses.first + j * 3 + l, m4.mul(m, m4.trans(LENS_X[l], LENS_Y, LENS_Z)), [0, 0, 0, 2]);
+      setInst(pedStop.first + j, m4.mul(m, m4.trans(PED_X + 0.006, PED_Y[0], 0)), [1, 1, 1, 2]);
+      setInst(pedWalk.first + j, m4.mul(m, m4.trans(PED_X + 0.006, PED_Y[1], 0)), [1, 1, 1, 2]);
+    });
+    signals.count = sigPool.length; lenses.count = sigPool.length * 3; pedStop.count = pedWalk.count = sigPool.length;
+    for (const g of signGroups) g.count = 0;
+    for (const k of sigPool) { const g = signGroups[sigName[k]]; setInst(g.first + g.count++, sigMats[k]); }
+    const lp = near(lampList, NL, 650);
+    lp.forEach((k, j) => setInst(lamps.first + j, m4.trans(lampList[k].x, 0, lampList[k].z)));
+    lamps.count = lp.length;
+    for (const ob of poolObs) { const src = ob.src; ob.first = src.first; ob.count = src.count; }
+    R.uploadInstances(lamps.first, nProps - lamps.first);
   }
+  const poolObs = [];
   // pedestrians: body, legs (2) and arms (2) per person, posed every frame from the sim
   const MAX_PED = 120;
   R.ensureInstances(nProps + MAX_PED * 5 + 8);
@@ -275,6 +307,57 @@ async function build(canvas, opts, gpu) {
   // ---------------------------------------------------------------- render objects
   const objects = [];
   const add = (mesh, o) => { if (mesh) { const ob = Object.assign({ mesh, first: 0, count: 1, world: false, shadow: 0 }, o); objects.push(ob); return ob; } return null; };
+  // --- tile streaming
+  const tiles = new Map();
+  const TILE = tileCfg?.size || 800, tileR = { low: 1000, medium: 1300, high: 1700 }[quality] ?? 1300;
+  let tileCheckAt = -1;
+  const fetchGz = async (url) => {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`${res.status} ${url}`);
+    return new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  };
+  async function loadTile(key) {
+    const t = { state: 'loading', obs: [], meshes: [] };
+    tiles.set(key, t);
+    const [tx, tz] = key.split(','), ent = tileIndex.tiles[key];
+    try {
+      const bufs = await Promise.all(tileCfg.meshes.map((n) => (ent[n] && tileMats[n] ? fetchGz(`${base}map/tiles/${n}_${tx}_${tz}.umsh.gz`).then((b) => [n, b]) : null)));
+      if (tiles.get(key) !== t) return; // dropped while loading
+      for (const e of bufs) {
+        if (!e) continue;
+        const m = R.addMesh(`${e[0]}@${key}`, e[1], tileMats[e[0]].json, tileMats[e[0]].base);
+        t.meshes.push(m);
+        t.obs.push(add(m, { world: true, shadow: e[0] === 'ground' ? 0 : 2, maxDist: e[0] === 'ground' ? 1400 : 0 }));
+      }
+      t.state = 'ready';
+    } catch (err) {
+      console.warn('[engine] tile', key, err);
+      t.state = 'failed';
+    }
+  }
+  function unloadTile(key) {
+    const t = tiles.get(key);
+    tiles.delete(key);
+    if (!t) return;
+    for (const ob of t.obs) { const i = objects.indexOf(ob); if (i >= 0) objects.splice(i, 1); }
+    for (const m of t.meshes) R.removeMesh(m);
+  }
+  /** Loads the nearest missing tiles (a few at a time) and drops those well out of range. Returns the pending loads. */
+  function updateTiles(x, z, radius = tileR, maxLoads = 3) {
+    if (!tileIndex) return [];
+    const want = [];
+    for (const key of Object.keys(tileIndex.tiles)) {
+      const [tx, tz] = key.split(',').map(Number);
+      const d = Math.hypot(Math.max(Math.abs(x - (tx + 0.5) * TILE) - TILE / 2, 0), Math.max(Math.abs(z - (tz + 0.5) * TILE) - TILE / 2, 0));
+      if (d > radius + 450 && tiles.has(key) && tiles.get(key).state !== 'loading') unloadTile(key);
+      else if (d < radius && !tiles.has(key)) want.push([d, key]);
+    }
+    want.sort((p, q) => p[0] - q[0]);
+    let busy = [...tiles.values()].filter((t) => t.state === 'loading').length;
+    const started = [];
+    for (const [, key] of want) { if (busy >= maxLoads) break; started.push(loadTile(key)); busy++; }
+    return started;
+  }
   for (const n of mapInfo.meshes || []) add(meshes[n], { world: true, shadow: n === 'ground' ? 0 : 2, maxDist: n === 'ground' ? 1400 : 0 });
   add(meshes.backdrop, { world: true, shadow: 0 });
   const obFerris = add(meshes.ferris, { first: I_FERRIS, shadow: 2 });
@@ -290,26 +373,32 @@ async function build(canvas, opts, gpu) {
   const partitionTrees = (cx, cz) => {
     if (treeAt && (treeAt[0] - cx) ** 2 + (treeAt[1] - cz) ** 2 < 64) return;
     treeAt = [cx, cz];
-    const a = inst(), n2 = TREE_NEAR * TREE_NEAR;
+    const a = inst(), n2 = TREE_NEAR * TREE_NEAR, f2 = TREE_FAR * TREE_FAR;
     for (const g of treeGroups) {
-      let lo = g.first, hi = g.first + g.count;
+      const near = [], far = [];
       for (const t of g.list) {
-        const i = (t.x - cx) ** 2 + (t.z - cz) ** 2 < n2 ? lo++ : --hi;
-        a.set(t.m, i * INST_FLOATS); a.set(t.tint, i * INST_FLOATS + 16);
+        const d = (t.x - cx) ** 2 + (t.z - cz) ** 2;
+        if (d < n2) near.push(t); else if (d < f2) far.push([d, t]);
       }
+      if (near.length + far.length > g.cap) far.sort((p, q) => p[0] - q[0]);
+      let i = g.first;
+      const end = g.first + g.cap;
+      for (const t of near) { if (i >= end) break; a.set(t.m, i * INST_FLOATS); a.set(t.tint, i * INST_FLOATS + 16); i++; }
+      const lo = i;
+      for (const [, t] of far) { if (i >= end) break; a.set(t.m, i * INST_FLOATS); a.set(t.tint, i * INST_FLOATS + 16); i++; }
       g.near.count = lo - g.first;
-      g.far.first = lo; g.far.count = g.first + g.count - lo;
-      R.uploadInstances(g.first, g.count);
+      g.far.first = lo; g.far.count = i - lo;
+      g.shadow.count = i - g.first;
+      R.uploadInstances(g.first, i - g.first);
     }
   };
-  add(meshes.lamp, { ...lamps, shadow: 0 });
-  add(meshes.signal, { ...signals, shadow: 2 });
-  add(meshes.lens, { ...lenses, shadow: 0 });
-  add(meshes.ped_stop, { ...pedStop, shadow: 0 });
-  for (const sg of signGroups) add(meshes[`signame${sg.g}`], { first: sg.first, count: sg.count, shadow: 0 });
+  for (const [mesh, src, shadow] of [[meshes.lamp, lamps, 0], [meshes.signal, signals, 2], [meshes.lens, lenses, 0], [meshes.ped_stop, pedStop, 0], [meshes.ped_walk, pedWalk, 0],
+    ...signGroups.map((g) => [meshes[`signame${g.g}`], g, 0])]) {
+    const ob = add(mesh, { first: src.first, count: src.count, shadow });
+    if (ob) { ob.src = src; poolObs.push(ob); }
+  }
   const obUnder = add(meshes.npc_under, { ...under, shadow: 0 });
   const obPed = [add(meshes.ped_body, { ...pedBody, shadow: 2 }), add(meshes.ped_leg, { ...pedLeg, shadow: 2 }), add(meshes.ped_arm, { ...pedArm, shadow: 2 })];
-  add(meshes.ped_walk, { ...pedWalk, shadow: 0 });
   // per kind: near-LOD instances, far-LOD instances, and every instance once more (far mesh, hidden) for shadows
   const npcObs = npcMesh.map((m) => ({
     near: add(m.near, { first: I_NPC, count: 0, shadow: 0 }),
@@ -526,6 +615,7 @@ async function build(canvas, opts, gpu) {
       if (u) R.uploadInstances(under.first, u);
     }
     if (wasm.ped_count && obPed[0]) posePeds(a);
+    if (tileIndex && (t - tileCheckAt > 0.5 || t < tileCheckAt)) { tileCheckAt = t; updateTiles(...(camMode === 'free' && freeCam ? [freeCam.pos[0], freeCam.pos[2]] : [s[0], s[1]])); }
     // lights
     const lightsOn = s[23] > 0.5 || env.night > 0.6;
     const blink = (t * 1.5) % 1 < 0.5;
@@ -593,30 +683,33 @@ async function build(canvas, opts, gpu) {
 
     // signal lenses: colour from the sim; the lit lamp grows with distance (up to 2.4x beyond ~100 m) so it still
     // reads as a light at 50-150 m on a phone screen instead of a sub-pixel dot
-    if (lenses.count) {
+    refillPools(camPos[0], camPos[2]);
+    if (sigPool.length) {
       const states = new Uint8Array(wasm.memory.buffer, wasm.signal_states_ptr(), sigList.length);
       const a = inst(), lit = 2 + (env.night > 0.5 ? 4.5 : 9);
-      for (let k = 0; k < sigList.length; k++) {
-        const sm = sigMats[k];
-        for (let j = 0; j < 3; j++) {
-          const on = states[k] === j + 1, c = lensColors[j], base = (lensFirst + k * 3 + j) * INST_FLOATS, o = base + 16;
+      for (let j = 0; j < sigPool.length; j++) {
+        const k = sigPool[j], sm = sigMats[k];
+        for (let l = 0; l < 3; l++) {
+          const on = states[k] === l + 1, c = lensColors[l], base = (lenses.first + j * 3 + l) * INST_FLOATS, o = base + 16;
           a[o] = c[0]; a[o + 1] = c[1]; a[o + 2] = c[2]; a[o + 3] = on ? lit : 2.04;
-          const lx = sm[0] * LENS_X[j] + sm[4] * LENS_Y + sm[8] * LENS_Z + sm[12];
-          const lz = sm[2] * LENS_X[j] + sm[6] * LENS_Y + sm[10] * LENS_Z + sm[14];
+          const lx = sm[0] * LENS_X[l] + sm[4] * LENS_Y + sm[8] * LENS_Z + sm[12];
+          const lz = sm[2] * LENS_X[l] + sm[6] * LENS_Y + sm[10] * LENS_Z + sm[14];
           const sc = on ? clamp(Math.hypot(lx - camPos[0], lz - camPos[2]) / 42, 1, 2.4) : 1;
-          a.set(m4.mul(sm, m4.mul(m4.trans(LENS_X[j], LENS_Y, LENS_Z), m4.scale(sc, sc, 1))), base);
+          a.set(m4.mul(sm, m4.mul(m4.trans(LENS_X[l], LENS_Y, LENS_Z), m4.scale(sc, sc, 1))), base);
         }
       }
-      R.uploadInstances(lensFirst, lenses.count);
+      R.uploadInstances(lenses.first, sigPool.length * 3);
       // pedestrian lamps: 1 walk, 2 walk flashing (1 Hz), 3 stop
       if (wasm.ped_states_ptr) {
         const ps = new Uint8Array(wasm.memory.buffer, wasm.ped_states_ptr(), sigList.length);
         const pl = 2 + (env.night > 0.5 ? 2.5 : 7), blink = t % 1 < 0.5;
-        for (let k = 0; k < sigList.length; k++) {
-          a[(pedStop.first + k) * INST_FLOATS + 19] = ps[k] === 3 ? pl : 2.05;
-          a[(pedWalk.first + k) * INST_FLOATS + 19] = ps[k] === 1 || (ps[k] === 2 && blink) ? pl : 2.05;
+        for (let j = 0; j < sigPool.length; j++) {
+          const k = sigPool[j];
+          a[(pedStop.first + j) * INST_FLOATS + 19] = ps[k] === 3 ? pl : 2.05;
+          a[(pedWalk.first + j) * INST_FLOATS + 19] = ps[k] === 1 || (ps[k] === 2 && blink) ? pl : 2.05;
         }
-        R.uploadInstances(pedStop.first, sigList.length * 2);
+        R.uploadInstances(pedStop.first, sigPool.length);
+        R.uploadInstances(pedWalk.first, sigPool.length);
       }
     }
     if (treeGroups.length) partitionTrees(camPos[0], camPos[2]);
@@ -988,6 +1081,15 @@ async function build(canvas, opts, gpu) {
   R.onLost = () => { if (!disposed) emit({ type: 'gpu_lost' }); };
   if (R.lost) queueMicrotask(R.onLost); // lost while loading: device.lost resolved before the handler existed
 
+  // the tiles around the spawn point before the first frame; the rest streams in while driving
+  if (tileIndex) {
+    progress(0.97, 'map');
+    for (let k = 0; k < 40; k++) {
+      const p = updateTiles(sp.x, sp.z, Math.min(tileR, 900), 4);
+      if (!p.length) break;
+      await Promise.all(p);
+    }
+  }
   progress(1, 'ready');
   last = performance.now();
   raf = requestAnimationFrame(frame);
@@ -1052,7 +1154,7 @@ async function build(canvas, opts, gpu) {
     setVoiceLevel(v) { voice = clamp(Number(v) || 0, 0, 1); },
     getState,
     /** Debug / testing hooks (not part of the public contract). */
-    _debug: { R, wasm, step: (n = 1) => { for (let i = 0; i < n; i++) wasm.step(1 / 60); pumpEvents(); }, freeCam: (pos, target, fov) => { freeCam = { pos, target, fov }; camMode = 'free'; }, freeze: (v = true) => { frozen = v; }, snapshot: async () => { draw(0.016, performance.now() / 1000); return (await R.capture(lastScene)).toDataURL('image/jpeg', 0.92); } },
+    _debug: { R, wasm, step: (n = 1) => { for (let i = 0; i < n; i++) wasm.step(1 / 60); pumpEvents(); }, freeCam: (pos, target, fov) => { freeCam = { pos, target, fov }; camMode = 'free'; }, freeze: (v = true) => { frozen = v; }, tilesAt: async (x, z) => { for (let k = 0; k < 60; k++) { const p = updateTiles(x, z, tileR, 6); if (!p.length) break; await Promise.all(p); } return tiles.size; }, snapshot: async () => { draw(0.016, performance.now() / 1000); return (await R.capture(lastScene)).toDataURL('image/jpeg', 0.92); } },
   };
   return api;
 }

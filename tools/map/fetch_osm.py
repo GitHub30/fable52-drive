@@ -4,13 +4,11 @@ import json, os, sys, time, urllib.request, urllib.parse
 from common import CACHE, BBOX_FETCH
 
 MIRRORS = [
-    "https://overpass-api.de/api/interpreter",
-    "https://overpass.kumi.systems/api/interpreter",
-    "https://overpass.private.coffee/api/interpreter",
     "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+    "https://overpass.private.coffee/api/interpreter",
+    "https://overpass-api.de/api/interpreter",
 ]
-s, w, n, e = BBOX_FETCH
-Q = f"""[out:json][timeout:180][bbox:{s},{w},{n},{e}];
+Q = """[out:json][timeout:300][bbox:{s},{w},{n},{e}];
 (
   way[highway];
   way[building]; relation[building];
@@ -27,24 +25,54 @@ Q = f"""[out:json][timeout:180][bbox:{s},{w},{n},{e}];
 );
 out body; >; out skel qt;
 """
+def fetch(bb, depth=0):
+    """One piece; after two rounds of failures on every mirror, the piece is split into quarters."""
+    s, w, n, e = bb
+    for rnd in range(2):
+        for m in MIRRORS:
+            try:
+                print("trying", m, bb, flush=True)
+                req = urllib.request.Request(m, data=urllib.parse.urlencode({"data": Q.format(s=s, w=w, n=n, e=e)}).encode(),
+                                             headers={"User-Agent": "umeda-map-pipeline/1.0"})
+                with urllib.request.urlopen(req, timeout=400) as r:
+                    data = r.read()
+                j = json.loads(data)
+                if "remark" in j and "error" in j["remark"].lower():
+                    raise RuntimeError(j["remark"][:200])
+                return j["elements"]
+            except Exception as ex:
+                print("  failed:", ex, flush=True); time.sleep(5 + 10 * rnd)
+    if depth >= 2:
+        sys.exit("all Overpass mirrors failed")
+    ms, mw = (s + n) / 2, (w + e) / 2
+    out = []
+    for q in ((s, w, ms, mw), (s, mw, ms, e), (ms, w, n, mw), (ms, mw, n, e)):
+        out += fetch(q, depth + 1)
+    return out
+
 def main():
+    """The bbox is fetched in ~2.5 km pieces (one query for the whole city times out) and merged by element id."""
     out = os.path.join(CACHE, "osm.json")
     if os.path.exists(out) and os.path.getsize(out) > 100000:
         print("cached", out, os.path.getsize(out)); return
-    for m in MIRRORS:
-        try:
-            print("trying", m, flush=True)
-            req = urllib.request.Request(m, data=urllib.parse.urlencode({"data": Q}).encode(),
-                                         headers={"User-Agent": "umeda-map-pipeline/1.0"})
-            with urllib.request.urlopen(req, timeout=240) as r:
-                data = r.read()
-            j = json.loads(data)
-            if len(j.get("elements", [])) < 1000:
-                raise RuntimeError("too few elements: %d" % len(j.get("elements", [])))
-            open(out, "wb").write(data)
-            print("ok", len(data), "bytes", len(j["elements"]), "elements"); return
-        except Exception as ex:
-            print("  failed:", ex); time.sleep(3)
-    sys.exit("all Overpass mirrors failed")
+    s, w, n, e = BBOX_FETCH
+    ny, nx = max(1, round((n - s) / 0.025)), max(1, round((e - w) / 0.03))
+    seen = {}
+    for j in range(ny):
+        for i in range(nx):
+            bb = (s + (n - s) * j / ny, w + (e - w) * i / nx, s + (n - s) * (j + 1) / ny, w + (e - w) * (i + 1) / nx)
+            part = os.path.join(CACHE, "osm_part_%d_%d.json" % (j, i))
+            if os.path.exists(part):
+                els = json.load(open(part))
+            else:
+                els = fetch(bb); json.dump(els, open(part, "w"))
+            for el in els:
+                k = (el["type"], el["id"])
+                # 'out body' elements carry tags / members; prefer them over the bare 'skel' copies
+                if k not in seen or len(el) > len(seen[k]):
+                    seen[k] = el
+            print("part", j, i, len(els), "elements; total", len(seen), flush=True)
+    json.dump({"elements": list(seen.values())}, open(out, "w"))
+    print("ok", len(seen), "elements")
 if __name__ == "__main__":
     main()

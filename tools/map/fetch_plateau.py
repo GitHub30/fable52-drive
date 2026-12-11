@@ -9,7 +9,15 @@ import json, math, os, sys, urllib.request
 from common import CACHE, BBOX_FETCH
 
 CATALOG = "https://api.plateauview.mlit.go.jp/datacatalog/plateau-datasets"
-DATASETS = ["27127_bldg_lod2_no_texture", "27103_bldg_lod1"]   # Kita-ku (LOD2 w/ LOD1 fallback), Fukushima-ku
+# Osaka-shi wards in the bbox: LOD2 (untextured, with LOD1 fallback inside) where PLATEAU has it, else LOD1
+DATASETS = ["27127_bldg_lod2_no_texture",   # Kita-ku (Umeda)
+            "27128_bldg_lod2_no_texture",   # Chuo-ku (Honmachi, Namba, Osaka Castle)
+            "27123_bldg_lod2_no_texture",   # Yodogawa-ku (Shin-Osaka west)
+            "27114_bldg_lod2_no_texture",   # Higashiyodogawa-ku (Shin-Osaka east)
+            "27102_bldg_lod2_no_texture",   # Miyakojima-ku
+            "27115_bldg_lod2_no_texture",   # Higashinari-ku
+            "27118_bldg_lod2_no_texture",   # Joto-ku
+            "27103_bldg_lod1", "27106_bldg_lod1", "27111_bldg_lod1", "27109_bldg_lod1", "27119_bldg_lod1"]  # Fukushima, Nishi, Naniwa, Tennoji, Abeno
 UA = {"User-Agent": "umeda-map-pipeline/1.0"}
 
 def get(url, path, timeout=300):

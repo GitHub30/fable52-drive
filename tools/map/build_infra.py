@@ -217,7 +217,7 @@ def main():
                               shade=lambda P_, N_: 0.6 + 0.4 * np.clip(P_[:, 1] / 6, 0, 1))
                     stats["rail_piers"] += 1
     print(dict(stats))
-    mb.write("infra")
+    mb.write("infra", tiled=True)
     pickle.dump(dict(rail=footprint, decks=[dict(pts=[osm.nodes[n] for n in e["nodes"] if n in osm.nodes], hs=[h[n] for n in e["nodes"] if n in osm.nodes], width=e["width"], kind=e["kind"], hw=e["hw"]) for e in elev]),
                 open(os.path.join(CACHE, "infra.pkl"), "wb"), protocol=4)
 if __name__ == "__main__":

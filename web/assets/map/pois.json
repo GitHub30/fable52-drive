@@ -15,7 +15,7 @@
    "x": -20.0,
    "z": 125.0
   },
-  "edge": 754
+  "edge": 14106
  },
  {
   "id": "osaka_station_north",
@@ -33,7 +33,7 @@
    "x": -70.0,
    "z": -120.0
   },
-  "edge": 731
+  "edge": 14044
  },
  {
   "id": "hep_five",
@@ -51,7 +51,7 @@
    "x": 400.0,
    "z": -174.0
   },
-  "edge": 280
+  "edge": 12846
  },
  {
   "id": "umeda_sky",
@@ -69,7 +69,7 @@
    "x": -532.0,
    "z": -312.0
   },
-  "edge": 52
+  "edge": 12156
  },
  {
   "id": "grand_front",
@@ -87,7 +87,7 @@
    "x": -110.0,
    "z": -200.0
   },
-  "edge": 1342
+  "edge": 15412
  },
  {
   "id": "hankyu_umeda_station",
@@ -105,7 +105,7 @@
    "x": 215.0,
    "z": -300.0
   },
-  "edge": 548
+  "edge": 13525
  },
  {
   "id": "hankyu_dept",
@@ -123,7 +123,7 @@
    "x": 263.0,
    "z": 14.0
   },
-  "edge": 745
+  "edge": 14089
  },
  {
   "id": "hanshin_dept",
@@ -141,7 +141,7 @@
    "x": 22.0,
    "z": 255.0
   },
-  "edge": 43
+  "edge": 12130
  },
  {
   "id": "yodobashi_umeda",
@@ -159,7 +159,7 @@
    "x": 30.0,
    "z": -180.0
   },
-  "edge": 22
+  "edge": 12101
  },
  {
   "id": "ohatsu_tenjin",
@@ -177,7 +177,7 @@
    "x": 450.0,
    "z": 370.0
   },
-  "edge": 8
+  "edge": 12077
  },
  {
   "id": "ekimae_buildings",
@@ -195,7 +195,7 @@
    "x": 305.0,
    "z": 407.0
   },
-  "edge": 963
+  "edge": 14509
  },
  {
   "id": "herbis_plaza",
@@ -213,7 +213,7 @@
    "x": -298.0,
    "z": 448.0
   },
-  "edge": 994
+  "edge": 14568
  },
  {
   "id": "chayamachi_nu",
@@ -231,7 +231,7 @@
    "x": 287.0,
    "z": -497.0
   },
-  "edge": 374
+  "edge": 13017
  },
  {
   "id": "umekita_park",
@@ -249,7 +249,7 @@
    "x": -311.0,
    "z": -124.0
   },
-  "edge": 1318
+  "edge": 15386
  },
  {
   "id": "nishi_umeda",
@@ -267,7 +267,7 @@
    "x": -28.0,
    "z": 333.0
   },
-  "edge": 1148
+  "edge": 14998
  },
  {
   "id": "higashi_umeda",
@@ -285,13 +285,13 @@
    "x": 354.0,
    "z": 210.0
   },
-  "edge": 7
+  "edge": 12076
  },
  {
   "id": "sonezaki_police",
   "kind": "police",
-  "x": 392.01,
-  "z": -48.54,
+  "x": 1491.93,
+  "z": -567.89,
   "name": {
    "ja": "曽根崎警察署",
    "en": "Sonezaki Police Station",
@@ -300,10 +300,10 @@
    "vi": "Sở cảnh sát Sonezaki"
   },
   "target": {
-   "x": 404.68,
-   "z": -35.12
+   "x": 1472.77,
+   "z": -574.63
   },
-  "edge": 294
+  "edge": 16584
  },
  {
   "id": "kitashinchi",
@@ -321,7 +321,7 @@
    "x": 120.0,
    "z": 455.0
   },
-  "edge": 962
+  "edge": 14508
  },
  {
   "id": "marubiru",
@@ -339,13 +339,13 @@
    "x": 87.0,
    "z": 300.0
   },
-  "edge": 42
+  "edge": 12129
  },
  {
   "id": "hilton_osaka",
   "kind": "landmark",
-  "x": -36.69,
-  "z": 290.2,
+  "x": -60.08,
+  "z": 328.61,
   "name": {
    "ja": "ヒルトン大阪",
    "en": "Hilton Osaka",
@@ -354,16 +354,16 @@
    "vi": "Khách sạn Hilton Osaka"
   },
   "target": {
-   "x": -40.0,
-   "z": 290.0
+   "x": -66.72,
+   "z": 293.19
   },
-  "edge": 450
+  "edge": 13044
  },
  {
   "id": "nakazakicho",
   "kind": "landmark",
-  "x": 829.23,
-  "z": -494.08,
+  "x": 860.0,
+  "z": -500.0,
   "name": {
    "ja": "中崎町",
    "en": "Nakazakicho",
@@ -375,6 +375,294 @@
    "x": 860.0,
    "z": -500.0
   },
-  "edge": 307
+  "edge": 14490
+ },
+ {
+  "id": "shin_osaka_station",
+  "kind": "station",
+  "x": 355.89,
+  "z": -3512.69,
+  "name": {
+   "ja": "新大阪駅",
+   "en": "Shin-Osaka Station",
+   "zh": "新大阪站",
+   "ko": "신오사카역",
+   "vi": "Ga Shin-Osaka"
+  },
+  "target": {
+   "x": 388.9,
+   "z": -3429.7
+  },
+  "edge": 20724
+ },
+ {
+  "id": "nakanoshima",
+  "kind": "landmark",
+  "x": 567.88,
+  "z": 919.02,
+  "name": {
+   "ja": "中之島（大阪市役所）",
+   "en": "Nakanoshima (Osaka City Hall)",
+   "zh": "中之岛（大阪市政府）",
+   "ko": "나카노시마 (오사카 시청)",
+   "vi": "Nakanoshima (Tòa thị chính Osaka)"
+  },
+  "target": {
+   "x": 562.7,
+   "z": 963.5
+  },
+  "edge": 13621
+ },
+ {
+  "id": "yodoyabashi",
+  "kind": "station",
+  "x": 496.86,
+  "z": 1104.55,
+  "name": {
+   "ja": "淀屋橋",
+   "en": "Yodoyabashi",
+   "zh": "淀屋桥",
+   "ko": "요도야바시",
+   "vi": "Yodoyabashi"
+  },
+  "target": {
+   "x": 498.7,
+   "z": 1096.6
+  },
+  "edge": 13035
+ },
+ {
+  "id": "osaka_tenmangu",
+  "kind": "shrine",
+  "x": 1526.2,
+  "z": 773.72,
+  "name": {
+   "ja": "大阪天満宮",
+   "en": "Osaka Tenmangu Shrine",
+   "zh": "大阪天满宫",
+   "ko": "오사카 텐만구",
+   "vi": "Đền Osaka Tenmangu"
+  },
+  "target": {
+   "x": 1505.4,
+   "z": 752.7
+  },
+  "edge": 17827
+ },
+ {
+  "id": "honmachi",
+  "kind": "station",
+  "x": 361.18,
+  "z": 2248.95,
+  "name": {
+   "ja": "本町",
+   "en": "Honmachi",
+   "zh": "本町",
+   "ko": "혼마치",
+   "vi": "Honmachi"
+  },
+  "target": {
+   "x": 361.4,
+   "z": 2228.2
+  },
+  "edge": 9274
+ },
+ {
+  "id": "osaka_castle",
+  "kind": "landmark",
+  "x": 2435.48,
+  "z": 1455.26,
+  "name": {
+   "ja": "大阪城（天守閣）",
+   "en": "Osaka Castle (Main Tower)",
+   "zh": "大阪城（天守阁）",
+   "ko": "오사카성 (천수각)",
+   "vi": "Lâu đài Osaka (Tháp chính)"
+  },
+  "target": {
+   "x": 2740.9,
+   "z": 1684.6
+  },
+  "edge": 9858
+ },
+ {
+  "id": "osaka_business_park",
+  "kind": "landmark",
+  "x": 3088.77,
+  "z": 1140.21,
+  "name": {
+   "ja": "大阪ビジネスパーク",
+   "en": "Osaka Business Park",
+   "zh": "大阪商务园",
+   "ko": "오사카 비즈니스 파크",
+   "vi": "Osaka Business Park"
+  },
+  "target": {
+   "x": 3088.7,
+   "z": 1141.0
+  },
+  "edge": 15967
+ },
+ {
+  "id": "shinsaibashi",
+  "kind": "shopping",
+  "x": 452.93,
+  "z": 3053.17,
+  "name": {
+   "ja": "心斎橋",
+   "en": "Shinsaibashi",
+   "zh": "心斋桥",
+   "ko": "신사이바시",
+   "vi": "Shinsaibashi"
+  },
+  "target": {
+   "x": 452.9,
+   "z": 3071.4
+  },
+  "edge": 8743
+ },
+ {
+  "id": "dotonbori",
+  "kind": "landmark",
+  "x": 406.6,
+  "z": 3748.57,
+  "name": {
+   "ja": "道頓堀",
+   "en": "Dotonbori",
+   "zh": "道顿堀",
+   "ko": "도톤보리",
+   "vi": "Dotonbori"
+  },
+  "target": {
+   "x": 489.5,
+   "z": 3748.1
+  },
+  "edge": 9247
+ },
+ {
+  "id": "namba",
+  "kind": "station",
+  "x": 408.95,
+  "z": 4059.72,
+  "name": {
+   "ja": "なんば",
+   "en": "Namba",
+   "zh": "难波",
+   "ko": "난바",
+   "vi": "Namba"
+  },
+  "target": {
+   "x": 471.2,
+   "z": 4058.7
+  },
+  "edge": 9259
+ },
+ {
+  "id": "nipponbashi",
+  "kind": "shopping",
+  "x": 910.5,
+  "z": 4713.3,
+  "name": {
+   "ja": "日本橋でんでんタウン",
+   "en": "Nipponbashi Den Den Town",
+   "zh": "日本桥电电城",
+   "ko": "닛폰바시 덴덴타운",
+   "vi": "Nipponbashi Den Den Town"
+  },
+  "target": {
+   "x": 910.5,
+   "z": 4713.3
+  },
+  "edge": 2396
+ },
+ {
+  "id": "tsutenkaku",
+  "kind": "landmark",
+  "x": 944.06,
+  "z": 5551.2,
+  "name": {
+   "ja": "通天閣（新世界）",
+   "en": "Tsutenkaku (Shinsekai)",
+   "zh": "通天阁（新世界）",
+   "ko": "쓰텐카쿠 (신세카이)",
+   "vi": "Tháp Tsutenkaku (Shinsekai)"
+  },
+  "target": {
+   "x": 947.1,
+   "z": 5545.3
+  },
+  "edge": 75
+ },
+ {
+  "id": "tennoji_park",
+  "kind": "park",
+  "x": 1286.6,
+  "z": 5630.45,
+  "name": {
+   "ja": "天王寺公園",
+   "en": "Tennoji Park",
+   "zh": "天王寺公园",
+   "ko": "덴노지 공원",
+   "vi": "Công viên Tennoji"
+  },
+  "target": {
+   "x": 1285.7,
+   "z": 5711.7
+  },
+  "edge": 3595
+ },
+ {
+  "id": "shitennoji",
+  "kind": "shrine",
+  "x": 1834.45,
+  "z": 5503.48,
+  "name": {
+   "ja": "四天王寺",
+   "en": "Shitennoji Temple",
+   "zh": "四天王寺",
+   "ko": "시텐노지",
+   "vi": "Chùa Shitennoji"
+  },
+  "target": {
+   "x": 1871.5,
+   "z": 5423.3
+  },
+  "edge": 6247
+ },
+ {
+  "id": "tennoji_station",
+  "kind": "station",
+  "x": 1639.62,
+  "z": 6199.41,
+  "name": {
+   "ja": "天王寺駅",
+   "en": "Tennoji Station",
+   "zh": "天王寺站",
+   "ko": "덴노지역",
+   "vi": "Ga Tennoji"
+  },
+  "target": {
+   "x": 1642.7,
+   "z": 6188.8
+  },
+  "edge": 6859
+ },
+ {
+  "id": "abeno_harukas",
+  "kind": "landmark",
+  "x": 1593.9,
+  "z": 6310.92,
+  "name": {
+   "ja": "あべのハルカス",
+   "en": "Abeno Harukas",
+   "zh": "阿倍野HARUKAS",
+   "ko": "아베노 하루카스",
+   "vi": "Abeno Harukas"
+  },
+  "target": {
+   "x": 1615.2,
+   "z": 6299.7
+  },
+  "edge": 5105
  }
 ]

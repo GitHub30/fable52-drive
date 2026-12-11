@@ -39,7 +39,8 @@ def way_attrs(t):
     rev = t.get("oneway") == "-1"
     lanes = parse_len(t.get("lanes")); width = parse_len(t.get("width"))
     link = hw.endswith("_link"); base = hw.replace("_link", "")
-    if lanes: lanes = int(lanes)
+    if lanes: lanes = int(lanes) if 1 <= lanes <= 12 else None     # bad tags ("-1", "1-2" misparsed)
+    if width is not None and not (1.5 <= width <= 60): width = None
     if not lanes:
         if link: lanes = 1
         elif base in ("trunk", "primary"): lanes = 3 if one else 4
@@ -74,6 +75,99 @@ def main():
     ground_polys = [p for bl in b["plateau"] for p in polys(bl["ground"])]
     gtree = STRtree(ground_polys)
 
+    # Low bridges: an ordinary (layer <= 1, not motorway) bridge that does not pass over a road or a railway is a
+    # river bridge or its approach, and stays a ground-level road -- otherwise the rivers (Yodo, Dojima, Tosabori,
+    # Okawa, Dotonbori...) would cut the network apart. Bridges over roads and railways stay non-drivable decks.
+    under = []
+    for w in osm.ways.values():
+        t = w["tags"]
+        if t.get("bridge") not in (None, "no") or t.get("tunnel") not in (None, "no") or (parse_len(t.get("layer")) or 0) != 0: continue
+        if t.get("highway") in DRIVABLE or t.get("railway") in ("rail", "light_rail", "tram", "narrow_gauge"):
+            c = osm.coords(w)
+            if len(c) >= 2: under.append((LineString(c), t.get("highway") in ("service", "unclassified", "track")))
+    utree = STRtree([u[0] for u in under])
+    water = unary_union([a[3] for a in osm.areas(lambda t: t.get("natural") == "water" or t.get("waterway") in ("riverbank", "dock") or t.get("water") in ("river", "canal"))])
+    shapely.prepare(water)
+    low = lambda t: (t.get("highway") in DRIVABLE and t.get("bridge") not in (None, "no") and (parse_len(t.get("layer")) or 0) <= 1)
+    # chains of low bridge ways (joined end to end, same name): a chain that crosses a river is the river bridge with
+    # its approach spans, and is kept at ground level whole (the approaches may pass over the riverside roads)
+    par = {}
+    def find(x):
+        while par.setdefault(x, x) != x: par[x] = par[par[x]]; x = par[x]
+        return x
+    by_node = collections.defaultdict(list)
+    lw = [w for w in osm.ways.values() if low(w["tags"])]
+    for w in lw:
+        for n in (w["nodes"][0], w["nodes"][-1]): by_node[n].append(w)
+    for n, ws in by_node.items():
+        for i, a in enumerate(ws):
+            for b in ws[:i]:
+                if (a["tags"].get("name") or "") == (b["tags"].get("name") or ""): par[find(a["id"])] = find(b["id"])
+    wet_chain = set()
+    for w in lw:
+        c = osm.coords(w)
+        if len(c) >= 2 and water.intersects(LineString(c)): wet_chain.add(find(w["id"]))
+    def river_bridge(t, c, wid=None):
+        if not low(t) or t.get("highway") in ("motorway", "motorway_link"): return False
+        if wid is not None and find(wid) in wet_chain: return True
+        L = LineString(c)
+        wet = water.intersects(L)     # over a river: the minor roads of the riverside parks underneath do not count
+        return not any(under[i][0].crosses(L) and not (wet and under[i][1]) for i in utree.query(L))
+    def ground_ok(t):
+        """the non-elevation filters of a drivable way"""
+        lay = parse_len(t.get("layer")) or 0
+        return not (t.get("tunnel") == "yes" or lay < 0 or t.get("access") in ("no", "private") or t.get("area") == "yes"
+                    or t.get("service") in ("parking_aisle", "driveway", "drive-through") or t.get("indoor") == "yes"
+                    or t.get("location") == "underground")
+    # Overpasses that are needed to connect a large part of the network (north of the Yodo, say, is only reached over
+    # the railway overpasses) are kept at ground level too: way-level connectivity inside the bbox, then chains of low
+    # decks that touch two components of 15+ km are switched to ground, until none is left.
+    def is_deck(w, c):
+        t = w["tags"]
+        return t.get("highway") in DRIVABLE and elevated(t) and not river_bridge(t, c, w["id"])
+    force = set()
+    for it in range(6):
+        cpar = {}
+        def cf(x):
+            while cpar.setdefault(x, x) != x: cpar[x] = cpar[cpar[x]]; x = cpar[x]
+            return x
+        clen = collections.defaultdict(float)
+        gws, decks = [], []
+        for w in osm.ways.values():
+            t = w["tags"]
+            if t.get("highway") not in DRIVABLE or not ground_ok(t): continue
+            c = osm.coords(w)
+            if len(c) < 2 or len(c) != len(w["nodes"]): continue
+            if w["id"] not in force and is_deck(w, c):
+                if (parse_len(t.get("layer")) or 0) <= 1 and t.get("highway") not in ("service",): decks.append(w)
+                continue
+            gws.append((w, c))
+            for k in range(1, len(c)):
+                if inside(c[k - 1]) and inside(c[k]): cpar[cf(w["nodes"][k - 1])] = cf(w["nodes"][k])
+        for w, c in gws:
+            for k in range(1, len(c)):
+                if inside(c[k - 1]) and inside(c[k]): clen[cf(w["nodes"][k])] += math.dist(c[k - 1], c[k])
+        bigc = {r for r, l in clen.items() if l > 15000}
+        # deck chains (shared nodes)
+        dpar = {}
+        def df(x):
+            while dpar.setdefault(x, x) != x: dpar[x] = dpar[dpar[x]]; x = dpar[x]
+            return x
+        for w in decks:
+            for n in w["nodes"][1:]: dpar[df(n)] = df(w["nodes"][0])
+        touch = collections.defaultdict(set); members = collections.defaultdict(list)
+        for w in decks:
+            r = df(w["nodes"][0]); members[r].append(w)
+            for n in w["nodes"]:
+                if n in cpar and cf(n) in bigc: touch[r].add(cf(n))
+        add = set()
+        if len(bigc) > 1:
+            main_c = max(bigc, key=lambda r: clen[r])
+            for r, comps in touch.items():
+                if len(comps) > 1 and (main_c in comps or it > 0): add |= {w["id"] for w in members[r]}
+        print("connectivity pass", it, "big components", sorted(round(clen[r]) for r in bigc), "decks kept at ground", len(add))
+        if not add: break
+        force |= add
     pieces = []      # dict(ids, pts, attrs)
     elev = []        # elevated / motorway ways for deck rendering
     synth = [-1]
@@ -83,7 +177,7 @@ def main():
         c = osm.coords(w)
         if len(c) < 2: continue
         lay = parse_len(t.get("layer")) or 0
-        if hw in ("motorway", "motorway_link") or (hw in DRIVABLE and elevated(t)):
+        if hw in ("motorway", "motorway_link") or (hw in DRIVABLE and w["id"] not in force and elevated(t) and not river_bridge(t, c, w["id"])):
             lanes = int(parse_len(t.get("lanes")) or (2 if hw == "motorway" else 1))
             elev.append(dict(id=w["id"], nodes=w["nodes"], pts=c, layer=lay, lanes=lanes, hw=hw, name=t.get("name"),
                              bridge=t.get("bridge") not in (None, "no"), width=lanes * 3.4 + 2.0, kind="road"))
@@ -116,6 +210,9 @@ def main():
         if len(cur_p) >= 2: pieces.append(dict(ids=cur_i, pts=cur_p, **a))
     pieces = [p for p in pieces if len(p["pts"]) >= 2]
     print("pieces", len(pieces), "elevated ways", len(elev))
+    if os.environ.get("DBG_NODES"):
+        for nid in map(int, os.environ["DBG_NODES"].split(",")):
+            print("   dbg piece", nid, [(p["name"], p["ids"][0], p["ids"][-1]) for p in pieces if nid in p["ids"]], [e["id"] for e in elev if nid in e["nodes"]])
 
     # ---- split at shared nodes
     use = collections.Counter()
@@ -151,6 +248,12 @@ def main():
     find, comp = components(edges)
     big = max(comp, key=comp.get)
     print("components", len(comp), "largest length", round(comp[big]), "dropped length", round(sum(comp.values()) - comp[big]))
+    if os.environ.get("DBG_NODES"):
+        for nid in map(int, os.environ["DBG_NODES"].split(",")):
+            print("   dbg node", nid, [(find(e["ids"][0]), e["name"], e["hw"]) for e in edges if nid in e["ids"]], "root big", big)
+    where = {}
+    for e in edges: where.setdefault(find(e["ids"][0]), e["pts"][0])
+    for r, l in sorted(comp.items(), key=lambda kv: -kv[1])[1:6]: print("   dropped component", round(l), "m at", [round(v) for v in where[r]])
     edges = [e for e in edges if find(e["ids"][0]) == big]
 
     # ---- signals
@@ -282,7 +385,9 @@ def main():
     with open(os.path.join(OUT, "roads.bin"), "wb") as f:
         f.write(struct.pack("<6I", 0x53445255, 1, len(nodes), len(edges), len(pts_all), 0))
         for n in nodes: f.write(struct.pack("<ffI", n["x"], n["z"], n["flags"]))
-        for r in rec: f.write(struct.pack("<4IfIIfII", *r))
+        for r in rec:
+            if min(r[0], r[1], r[5], r[6], r[8], r[9]) < 0: print("bad edge rec", r)
+            f.write(struct.pack("<4IfIIfII", *r))
         f.write(np.asarray(pts_all, "<f4").tobytes())
     # make float32-exact copies so meshes match the graph
     for e in edges: e["pts"] = [(float(np.float32(x)), float(np.float32(z))) for x, z in e["pts"]]

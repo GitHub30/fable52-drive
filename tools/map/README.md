@@ -1,13 +1,21 @@
 # Umeda map pipeline (`tools/map`)
 
-Builds everything in `web/assets/map/` for the playable bbox (lat 34.6950..34.7100, lon 135.4870..135.5050,
-≈1.65 km × 1.66 km around Osaka Station) from open data only. Formats follow `docs/CONTRACT.md`.
+Builds everything in `web/assets/map/` for the playable bbox (lat 34.6420..34.7380, lon 135.4800..135.5360,
+≈5.1 km × 10.7 km: Shin-Osaka – Umeda – Honmachi – Osaka Castle – Namba – Tennoji) from open data only. Formats follow
+`docs/CONTRACT.md`. `UMEDA_SMALL=1` builds the old 1.65 km Umeda-only bbox.
+
+The ground / city / infra meshes are cut into 800 m streaming tiles: `tiles/{ground,city,infra}_{tx}_{tz}.umsh.gz`
+(gzip; tile (tx, tz) covers x ∈ [tx·800, tx·800+800), z likewise) listed in `tiles/index.json`, with their materials in
+the usual `{name}.json` sidecar. The engine loads the tiles within 1.0 / 1.3 / 1.7 km of the car (quality low / medium /
+high) and drops them again past +450 m. The HUD minimap uses `tiles/mm_{tx}_{tz}.webp` (1.25 m/px) over the overview
+`minimap.webp`. Signals, lamps and trees are drawn from pools of the nearest ones. Street names take their readings and
+translations from OSM (`name:ja-Hira`, `name:en`, ...) where `names.py` has none.
 
 ## Re-running
 
 ```sh
 pip install numpy shapely Pillow mapbox_earcut DracoPy
-tools/map/run_all.sh          # ≈ 3–4 min on 2 cores, < 1.5 GB RAM; downloads (~110 MB) are cached in /tmp/umeda
+tools/map/run_all.sh          # ≈ 25 min on 4 cores, < 2 GB RAM; downloads (~1.6 GB) are cached in /tmp/umeda
 ```
 `UMEDA_CACHE=/some/dir` moves the cache. Delete the cache to force fresh downloads.
 

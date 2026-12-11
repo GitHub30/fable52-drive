@@ -74,4 +74,6 @@ for si,s in enumerate(props['signals']):
     if (nx,nz)!=(s['x'],s['z']): moved+=1
     out['signals'][si]['x']=nx; out['signals'][si]['z']=nz
 print('moved',moved,'kept (no free spot)',kept)
+from common import BOUNDS as _B   # a pole pushed past the map edge is dropped (its lights still run in the sim)
+out['signals']=[q for q in out['signals'] if _B['minX']<=q['x']<=_B['maxX'] and _B['minZ']<=q['z']<=_B['maxZ']]
 json.dump(out,open(R+'props.json','w'),ensure_ascii=False,separators=(',',':'))

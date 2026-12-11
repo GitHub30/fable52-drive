@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Validate every map output against docs/CONTRACT.md and render a top-down debug PNG of the final meshes + graph."""
-import os, sys, json, struct, math, glob, collections
+import gzip, os, sys, json, struct, math, glob, collections
 import numpy as np
 from PIL import Image, ImageDraw
 from common import OUT, ROOT, BOUNDS
@@ -11,8 +11,9 @@ def warn(m): WARN.append(m); print("  warn:", m)
 VT = np.dtype([("p", "<f4", 3), ("n", "<f4", 3), ("t", "<f4", 2), ("c", "u1", 4)])
 KINDS = {"opaque", "glass", "window", "emissive", "skin", "hair", "cutout", "paint"}
 
-def load_umsh(name):
-    path = os.path.join(OUT, name + ".umsh"); d = open(path, "rb").read()
+def load_umsh(name, path=None):
+    path = path or os.path.join(OUT, name + ".umsh")
+    d = gzip.open(path).read() if path.endswith(".gz") else open(path, "rb").read()
     magic, ver, flags, nv, ni, ns = struct.unpack("<6I", d[:24])
     if magic != 0x48534D55: err(f"{name}: bad magic")
     if ver != 1: err(f"{name}: version {ver}")
@@ -23,10 +24,10 @@ def load_umsh(name):
     V = np.frombuffer(d, VT, nv, o); I = np.frombuffer(d, "<u4", ni, o + 36 * nv + (8 * nv if flags & 1 else 0))
     return V, I, subs, len(d)
 
-def check_umsh(name):
-    V, I, subs, size = load_umsh(name)
+def check_umsh(name, path=None, quiet=False):
+    V, I, subs, size = load_umsh(name, path)
     side = json.load(open(os.path.join(OUT, name + ".json"))); mats = side["materials"]
-    print(f"{name}.umsh: {len(V)} verts, {len(I)//3} tris, {len(subs)} submeshes, {size/1e6:.2f} MB, {len(mats)} materials")
+    if not quiet: print(f"{name}.umsh: {len(V)} verts, {len(I)//3} tris, {len(subs)} submeshes, {size/1e6:.2f} MB, {len(mats)} materials")
     for k in ("p", "n", "t"):
         if not np.isfinite(V[k]).all(): err(f"{name}: non-finite {k}")
     if len(I) % 3: err(f"{name}: index count not multiple of 3")
@@ -137,6 +138,20 @@ def main():
     meshes = {}; tex = set(); tris = 0
     for name in meta["meshes"] + ([meta["ferris"]["mesh"]] if "ferris" in meta else []):
         meshes[name] = check_umsh(name); tris += len(meshes[name][1]) // 3; tex |= meshes[name][5]
+    # streamed tiles: every tile is checked on its own; the debug render draws them all
+    tiled = {}
+    if meta.get("tiles"):
+        idx = json.load(open(os.path.join(OUT, meta["tiles"]["index"])))
+        if idx["size"] != meta["tiles"]["size"]: err("tile size mismatch")
+        biggest = 0
+        for key, ms in sorted(idx["tiles"].items()):
+            for name, nbytes in ms.items():
+                path = os.path.join(OUT, "tiles", f"{name}_{key.replace(',', '_')}.umsh.gz")
+                if not os.path.exists(path): err(f"missing tile {path}"); continue
+                r = check_umsh(name, path, quiet=True); tris += len(r[1]) // 3; tex |= r[5]
+                tiled.setdefault(name, []).append(r); biggest = max(biggest, os.path.getsize(path))
+        print(f"tiles: {len(idx['tiles'])} cells, {sum(len(v) for v in tiled.values())} meshes, largest {biggest/1e6:.2f} MB gzip")
+        if biggest > 6e6: err(f"a tile is {biggest/1e6:.1f} MB (gzip) > 6 MB")
     print(f"total triangles {tris}; map textures referenced ({len(tex)}): {sorted(tex)}")
     if len(tex) > 14: err("more than 14 map textures")
     N, E, P, scc = check_roads()
@@ -176,13 +191,18 @@ def main():
     if any(s["node"] >= len(N) or not (N["f"][s["node"]] & 1) for s in props["signals"]): err("signal prop references a non-signal node")
     print(f"props.json: {len(props['signals'])} signals, {len(props['trees'])} trees, {len(props['lamps'])} lamps")
     mm = Image.open(os.path.join(OUT, meta["minimap"]["file"]))
-    if mm.size != (2048, 2048): err(f"minimap size {mm.size}")
+    if max(mm.size) != 2048: err(f"minimap size {mm.size}")
     total = 0
     print("files:")
     for f in sorted(os.listdir(OUT)):
-        s = os.path.getsize(os.path.join(OUT, f)); total += s; print(f"   {f:18s} {s/1e6:8.3f} MB")
+        if os.path.isdir(os.path.join(OUT, f)):
+            s = sum(os.path.getsize(os.path.join(OUT, f, g)) for g in os.listdir(os.path.join(OUT, f)))
+        else:
+            s = os.path.getsize(os.path.join(OUT, f))
+        total += s; print(f"   {f:18s} {s/1e6:8.3f} MB")
     print(f"   TOTAL {total/1e6:.2f} MB")
-    if total > 26e6: err(f"map assets total {total/1e6:.1f} MB > 25 MB budget")
+    budget = 200e6 if meta.get("tiles") else 26e6     # streamed: only the tiles around the car are downloaded
+    if total > budget: err(f"map assets total {total/1e6:.1f} MB > {budget/1e6:.0f} MB budget")
 
     # ---------- debug render from the final files
     S = 2600; b = BOUNDS; k = S / (b["maxX"] - b["minX"])
@@ -190,14 +210,15 @@ def main():
     def tx(x, z): return ((x - b["minX"]) * k, (z - b["minZ"]) * k)
     GCOL = {"asphalt": (70, 70, 75), "sidewalk": (170, 165, 155), "concrete": (140, 140, 140), "grass": (90, 150, 80), "water": (70, 120, 190), "kerb": None,
             "rail_bed": (120, 100, 85), "marking_white": (255, 255, 255), "marking_yellow": (255, 200, 0), "rail_steel": (60, 60, 60)}
-    V, I, subs, mats = meshes["ground"][:4]
-    for (s, c, m, *bb) in sorted(subs, key=lambda q: (mats[q[2]]["name"].startswith("marking"), q[2])):
+    allm = lambda name: ([meshes[name]] if name in meshes else []) + tiled.get(name, [])
+    for V, I, subs, mats, *_ in allm("ground"):
+      for (s, c, m, *bb) in sorted(subs, key=lambda q: (mats[q[2]]["name"].startswith("marking"), q[2])):
         col = GCOL.get(mats[m]["name"]);
         if col is None: continue
         T = V["p"][I[s:s + c]].reshape(-1, 3, 3)
         for t in T: d.polygon([tx(t[0, 0], t[0, 2]), tx(t[1, 0], t[1, 2]), tx(t[2, 0], t[2, 2])], fill=col)
     for name, colf in (("infra", lambda h: (150, 130, 110)), ("city", None)):
-        V, I, subs, mats = meshes[name][:4]
+      for V, I, subs, mats, *_ in allm(name):
         T = I.reshape(-1, 3); Pp = V["p"][T]; n = V["n"][T[:, 0]]
         up = n[:, 1] > 0.5; Pp = Pp[up]
         order = np.argsort(Pp[:, :, 1].max(1))

@@ -11,8 +11,11 @@ os.makedirs(OUT, exist_ok=True)
 LAT0, LON0 = 34.702485, 135.495951
 KX = 111320.0 * math.cos(math.radians(LAT0))
 KZ = 110940.0
-# playable bbox (south, west, north, east)
-BBOX = (34.6950, 135.4870, 34.7100, 135.5050)
+# playable bbox (south, west, north, east): Shin-Osaka (N) .. Tennoji / Abeno (S), Fukushima / Nishi (W) .. Osaka Castle (E)
+# (UMEDA_SMALL=1: the original 1.65 km Umeda box, handy for quick pipeline tests)
+BBOX = (34.6950, 135.4870, 34.7100, 135.5050) if os.environ.get("UMEDA_SMALL") else (34.6420, 135.4800, 34.7380, 135.5360)
+# streaming tiles (metres, a multiple of MeshBuilder's 200 m chunk): meshes are written per tile under OUT/tiles/
+TILE = 800.0
 M = 0.0020  # fetch margin (deg) so that geometry is complete at the edges
 BBOX_FETCH = (BBOX[0] - M, BBOX[1] - M, BBOX[2] + M, BBOX[3] + M)
 
@@ -68,10 +71,46 @@ class MeshBuilder:
     def tri_count(self):
         return sum(sum(len(i) for i in b["i"]) for b in self.buckets.values()) // 3
 
-    def write(self, name, anchors=None, weld=True, extra=None):
+    def write(self, name, anchors=None, weld=True, extra=None, tiled=False):
+        """One UMSH (+ sidecar) per mesh; tiled=True: one gzip UMSH per TILE x TILE m streaming tile under OUT/tiles/
+        (all tiles of a mesh share the sidecar <name>.json, materials keep their global index), recorded in
+        OUT/tiles/index.json as {"size": TILE, "tiles": {"tx,tz": {name: bytes}}}."""
+        if not tiled:
+            return self._write(name, list(self.buckets.keys()), os.path.join(OUT, name + ".umsh"), anchors, weld, extra)
+        import gzip
+        tdir = os.path.join(OUT, "tiles"); os.makedirs(tdir, exist_ok=True)
+        for f in os.listdir(tdir):
+            if f.startswith(name + "_") and f.endswith(".umsh.gz"):
+                os.remove(os.path.join(tdir, f))
+        k = int(round(TILE / self.chunk))
+        groups = {}
+        for (mat, key) in self.buckets:
+            groups.setdefault((key[0] // k, key[1] // k), []).append((mat, key))
+        ipath = os.path.join(tdir, "index.json")
+        index = json.load(open(ipath)) if os.path.exists(ipath) else {"size": TILE, "tiles": {}}
+        for t in index["tiles"].values():
+            t.pop(name, None)
+        tris = 0
+        for (tx, tz), keys in sorted(groups.items()):
+            path = os.path.join(tdir, f"{name}_{tx}_{tz}.umsh")
+            n = self._write(name, keys, path, anchors, weld, extra, quiet=True)
+            if n == 0:
+                os.remove(path); continue
+            raw = open(path, "rb").read(); os.remove(path)
+            with gzip.open(path + ".gz", "wb", compresslevel=9) as f:
+                f.write(raw)
+            index["tiles"].setdefault(f"{tx},{tz}", {})[name] = os.path.getsize(path + ".gz")
+            tris += n
+        index["tiles"] = {k_: v for k_, v in index["tiles"].items() if v}
+        json.dump(index, open(ipath, "w"), separators=(",", ":"))
+        tot = sum(t.get(name, 0) for t in index["tiles"].values())
+        print(f"wrote {name}: {len(groups)} tiles, {tris} tris, {tot/1e6:.2f} MB gzip")
+        return tris
+
+    def _write(self, name, keys, path, anchors=None, weld=True, extra=None, quiet=False):
         vparts, iparts, subs = [], [], []
         vbase = 0; ibase = 0
-        for (mat, key) in sorted(self.buckets.keys(), key=lambda k: (k[0], str(k[1]))):
+        for (mat, key) in sorted(keys, key=lambda k: (k[0], str(k[1]))):
             b = self.buckets[(mat, key)]
             p = np.concatenate(b["p"]); n = np.concatenate(b["n"]); t = np.concatenate(b["t"])
             c = np.concatenate(b["c"]); i = np.concatenate(b["i"])
@@ -96,7 +135,6 @@ class MeshBuilder:
             vbase += len(v); ibase += len(i)
         V = np.concatenate(vparts) if vparts else np.zeros(0, dtype=[("p", "<f4", 3), ("n", "<f4", 3), ("t", "<f4", 2), ("c", "u1", 4)])
         I = np.concatenate(iparts).astype("<u4") if iparts else np.zeros(0, "<u4")
-        path = os.path.join(OUT, name + ".umsh")
         with open(path, "wb") as f:
             f.write(struct.pack("<6I", 0x48534D55, 1, 0, len(V), len(I), len(subs)))
             for (s, cnt, mat, mn, mx) in subs:
@@ -106,5 +144,5 @@ class MeshBuilder:
         if extra:
             side.update(extra)
         json.dump(side, open(os.path.join(OUT, name + ".json"), "w"), ensure_ascii=False, indent=1)
-        print(f"wrote {name}.umsh: {len(V)} verts, {len(I)//3} tris, {len(subs)} submeshes, {os.path.getsize(path)/1e6:.2f} MB")
+        if not quiet: print(f"wrote {name}.umsh: {len(V)} verts, {len(I)//3} tris, {len(subs)} submeshes, {os.path.getsize(path)/1e6:.2f} MB")
         return len(I) // 3

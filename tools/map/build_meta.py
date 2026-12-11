@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """props.json, pois.json, map.json, minimap.webp"""
-import os, pickle, json, math, zlib, collections
+import math, os, pickle, json, math, zlib, collections
 import numpy as np, shapely
 from shapely.geometry import Point, LineString, box
 from shapely.strtree import STRtree
 from PIL import Image, ImageDraw
-from common import CACHE, OUT, BOUNDS, LAT0, LON0
+from common import CACHE, OUT, BOUNDS, LAT0, LON0, ll2xz, TILE
 from osmlib import OSM, polys
 from build_ground import Poly
-from names import localise
+from names import localise, learn as learn_names
 import landmarks
 
 BB = (BOUNDS["minX"], BOUNDS["minZ"], BOUNDS["maxX"], BOUNDS["maxZ"])
@@ -39,12 +39,36 @@ POIS = [
  ("hilton_osaka", "landmark", None, dict(ja="ヒルトン大阪", en="Hilton Osaka", zh="大阪希尔顿酒店", ko="힐튼 오사카", vi="Khách sạn Hilton Osaka")),
  ("nakazakicho", "landmark", (860, -500), dict(ja="中崎町", en="Nakazakicho", zh="中崎町", ko="나카자키초", vi="Nakazakicho")),
 ]
+# the wider city (targets from lat / lon); only those inside the bbox are used
+_LL = [
+ ("shin_osaka_station", "station", (34.7334, 135.5002), dict(ja="新大阪駅", en="Shin-Osaka Station", zh="新大阪站", ko="신오사카역", vi="Ga Shin-Osaka")),
+ ("nakanoshima", "landmark", (34.6938, 135.5021), dict(ja="中之島（大阪市役所）", en="Nakanoshima (Osaka City Hall)", zh="中之岛（大阪市政府）", ko="나카노시마 (오사카 시청)", vi="Nakanoshima (Tòa thị chính Osaka)")),
+ ("yodoyabashi", "station", (34.6926, 135.5014), dict(ja="淀屋橋", en="Yodoyabashi", zh="淀屋桥", ko="요도야바시", vi="Yodoyabashi")),
+ ("osaka_tenmangu", "shrine", (34.6957, 135.5124), dict(ja="大阪天満宮", en="Osaka Tenmangu Shrine", zh="大阪天满宫", ko="오사카 텐만구", vi="Đền Osaka Tenmangu")),
+ ("honmachi", "station", (34.6824, 135.4999), dict(ja="本町", en="Honmachi", zh="本町", ko="혼마치", vi="Honmachi")),
+ ("osaka_castle", "landmark", (34.6873, 135.5259), dict(ja="大阪城（天守閣）", en="Osaka Castle (Main Tower)", zh="大阪城（天守阁）", ko="오사카성 (천수각)", vi="Lâu đài Osaka (Tháp chính)")),
+ ("osaka_business_park", "landmark", (34.6922, 135.5297), dict(ja="大阪ビジネスパーク", en="Osaka Business Park", zh="大阪商务园", ko="오사카 비즈니스 파크", vi="Osaka Business Park")),
+ ("shinsaibashi", "shopping", (34.6748, 135.5009), dict(ja="心斎橋", en="Shinsaibashi", zh="心斋桥", ko="신사이바시", vi="Shinsaibashi")),
+ ("dotonbori", "landmark", (34.6687, 135.5013), dict(ja="道頓堀", en="Dotonbori", zh="道顿堀", ko="도톤보리", vi="Dotonbori")),
+ ("namba", "station", (34.6659, 135.5011), dict(ja="なんば", en="Namba", zh="难波", ko="난바", vi="Namba")),
+ ("nipponbashi", "shopping", (34.6600, 135.5059), dict(ja="日本橋でんでんタウン", en="Nipponbashi Den Den Town", zh="日本桥电电城", ko="닛폰바시 덴덴타운", vi="Nipponbashi Den Den Town")),
+ ("tsutenkaku", "landmark", (34.6525, 135.5063), dict(ja="通天閣（新世界）", en="Tsutenkaku (Shinsekai)", zh="通天阁（新世界）", ko="쓰텐카쿠 (신세카이)", vi="Tháp Tsutenkaku (Shinsekai)")),
+ ("tennoji_park", "park", (34.6510, 135.5100), dict(ja="天王寺公園", en="Tennoji Park", zh="天王寺公园", ko="덴노지 공원", vi="Công viên Tennoji")),
+ ("shitennoji", "shrine", (34.6536, 135.5164), dict(ja="四天王寺", en="Shitennoji Temple", zh="四天王寺", ko="시텐노지", vi="Chùa Shitennoji")),
+ ("tennoji_station", "station", (34.6467, 135.5139), dict(ja="天王寺駅", en="Tennoji Station", zh="天王寺站", ko="덴노지역", vi="Ga Tennoji")),
+ ("abeno_harukas", "landmark", (34.6457, 135.5136), dict(ja="あべのハルカス", en="Abeno Harukas", zh="阿倍野HARUKAS", ko="아베노 하루카스", vi="Abeno Harukas")),
+]
+for _id, _k, (_la, _lo), _n in _LL:
+    _x, _z = ll2xz(_la, _lo)
+    if BOUNDS["minX"] + 30 < _x < BOUNDS["maxX"] - 30 and BOUNDS["minZ"] + 30 < _z < BOUNDS["maxZ"] - 30:
+        POIS.append((_id, _k, (round(_x, 1), round(_z, 1)), _n))
 
 def main():
     R = pickle.load(open(os.path.join(CACHE, "roads.pkl"), "rb")); B = pickle.load(open(os.path.join(CACHE, "buildings.pkl"), "rb"))
     C = pickle.load(open(os.path.join(CACHE, "city.pkl"), "rb")); G = pickle.load(open(os.path.join(CACHE, "ground.pkl"), "rb"))
     I = pickle.load(open(os.path.join(CACHE, "infra.pkl"), "rb"))
     osm = OSM()
+    learn_names(osm.ways.values())
     nodes, edges, surf = R["nodes"], R["edges"], R["surface"]
     surf_p = surf.buffer(0.3); shapely.prepare(surf_p)
     gpolys = [p for b in B["plateau"] for p in polys(b["ground"])]
@@ -180,7 +204,10 @@ def main():
             target = find_bldg({"sonezaki_police": "曽根崎警察署", "hilton_osaka": "ヒルトン"}[pid]) or {"sonezaki_police": (560, 150), "hilton_osaka": (-40, 290)}[pid]
         tp = Point(target)
         # prefer real streets (not tiny alleys) within reach
-        cands = sorted(((lines[i].distance(tp) + (25 if edges[i]["width"] < 4.5 else 0) + (15 if edges[i].get("passage") else 0), i) for i in ltree.query(tp.buffer(260)) if in_core[i]))
+        for rad in (260, 600, 1200):
+            cands = sorted(((lines[i].distance(tp) + (25 if edges[i]["width"] < 4.5 else 0) + (15 if edges[i].get("passage") else 0), i) for i in ltree.query(tp.buffer(rad)) if in_core[i]))
+            if cands: break
+        if not cands: print("  poi", pid, "no road nearby: skipped"); continue
         d, i = cands[0]; ls = lines[i]; e = edges[i]
         s = ls.project(tp); q = ls.interpolate(s)
         v = np.array([tp.x - q.x, tp.y - q.y]); dist = np.hypot(*v)
@@ -207,56 +234,96 @@ def main():
     print("spawn", spawn, e["name"], "lanes", e["lanes"], "width", round(e["width"], 1), "oneway", e["oneway"])
 
     # ---------------- minimap
-    S = 2048; SS = 2; N = S * SS
-    kx = N / (BB[2] - BB[0]); kz = N / (BB[3] - BB[1])
-    T = lambda c: [((x - BB[0]) * kx, (z - BB[1]) * kz) for x, z in c]
-    im = Image.new("RGB", (N, N), (38, 41, 47)); d = ImageDraw.Draw(im)
-    def fill(g, col, outline=None, bg=(38, 41, 47)):
+    # Draw ops are collected once (with world bounds), then rendered into one overview image and, for the HUD,
+    # one ~1 m/px image per streaming tile (only the ops that touch it).
+    BG = (38, 41, 47)
+    ops = []      # (minx, minz, maxx, maxz, kind, data)
+    def op(coords, kind, data):
+        xs = [c[0] for c in coords]; zs = [c[1] for c in coords]
+        ops.append((min(xs), min(zs), max(xs), max(zs), kind, data))
+    def addfill(g, col, outline=None, bg=BG):
         for p in polys(g):
-            d.polygon(T(p.exterior.coords), fill=col, outline=outline)
-            for hh in p.interiors: d.polygon(T(hh.coords), fill=bg)
-    fill(G["green"], (44, 74, 56)); fill(G["water"], (46, 84, 122))
-    fill(G["sidewalk"], (50, 54, 61))
-    # roads: minor first, casing then fill
+            op(p.exterior.coords, "poly", (list(p.exterior.coords), col, outline, [list(h.coords) for h in p.interiors], bg))
+    addfill(G["green"], (44, 74, 56)); addfill(G["water"], (46, 84, 122))
+    addfill(G["sidewalk"], (50, 54, 61))
     for major in (False, True):
         for e in edges:
             if (e["klass"] <= 2) != major: continue
-            w = max(e["width"] * kx, 3 * SS if major else 2 * SS)
-            d.line(T(e["pts"]), fill=(128, 134, 146) if e["klass"] == 0 else ((112, 118, 130) if major else (88, 93, 104)), width=int(round(w)), joint="curve")
-            if w > 6:
-                r = w / 2
-                for (x, z) in (T([e["pts"][0], e["pts"][-1]])): d.ellipse([x - r, z - r, x + r, z + r], fill=(128, 134, 146) if e["klass"] == 0 else ((112, 118, 130) if major else (88, 93, 104)))
+            col = (128, 134, 146) if e["klass"] == 0 else ((112, 118, 130) if major else (88, 93, 104))
+            op(e["pts"], "road", (e["pts"], e["width"], 3 if major else 2, col))
     for geom, h, kind in sorted(C["footprints"] + C["extra"].get("footprints", []), key=lambda f: f[1]):
         v = int(min(26, h * 0.22))
-        col = (62 + v, 66 + v, 75 + v)
         for p in polys(geom):
             if p.area < 6: continue
-            d.polygon(T(p.exterior.coords), fill=col, outline=(84 + v, 88 + v, 98 + v))
+            op(p.exterior.coords, "poly", (list(p.exterior.coords), (62 + v, 66 + v, 75 + v), (84 + v, 88 + v, 98 + v), [], BG))
     for lay, g in I["rail"].items():
-        for p in polys(g): d.polygon(T(p.exterior.coords), fill=(96, 86, 76))
+        for p in polys(g): op(p.exterior.coords, "poly", (list(p.exterior.coords), (96, 86, 76), None, [], BG))
     for w in osm.ways.values():
         t = w["tags"]
         if t.get("railway") in ("rail", "light_rail") and t.get("tunnel") != "yes" and (float(t.get("layer", 0) or 0) >= 0):
-            d.line(T(osm.coords(w)), fill=(176, 160, 138), width=SS * 1)
+            c = osm.coords(w)
+            if len(c) > 1: op(c, "line", (c, (176, 160, 138), 1))
     for dk in I["decks"]:
         if dk["kind"] == "road" and max(dk["hs"]) > 3:
-            d.line(T(dk["pts"]), fill=(86, 104, 140), width=int(max(dk["width"] * kx, 3 * SS)), joint="curve")
-            d.line(T(dk["pts"]), fill=(120, 140, 180), width=SS)
+            op(dk["pts"], "road", (dk["pts"], dk["width"], 3, (86, 104, 140), False))
+            op(dk["pts"], "line", (dk["pts"], (120, 140, 180), 1))
         elif dk["kind"] == "foot":
-            d.line(T(dk["pts"]), fill=(104, 108, 116), width=int(max(dk["width"] * kx * 0.8, SS)))
-    f = landmarks.FERRIS; cx, cz = T([(f["x"], f["z"])])[0]; rr = f["radius"] * kx
-    d.line([cx - rr, cz, cx + rr, cz], fill=(214, 60, 52), width=4 * SS)
-    im = im.resize((S, S), Image.LANCZOS)
+            op(dk["pts"], "road", (dk["pts"], dk["width"] * 0.8, 1, (104, 108, 116), False))
+    f = landmarks.FERRIS
+    op([(f["x"] - f["radius"], f["z"]), (f["x"] + f["radius"], f["z"])], "line", ([(f["x"] - f["radius"], f["z"]), (f["x"] + f["radius"], f["z"])], (214, 60, 52), 4))
+
+    def render(x0, z0, x1, z1, W, H, SS=2):
+        N, M = W * SS, H * SS
+        kx = N / (x1 - x0); kz = M / (z1 - z0)
+        T = lambda c: [((x - x0) * kx, (z - z0) * kz) for x, z in c]
+        im = Image.new("RGB", (N, M), BG); d = ImageDraw.Draw(im)
+        pad = 30
+        for mnx, mnz, mxx, mxz, kind, data in ops:
+            if mxx < x0 - pad or mnx > x1 + pad or mxz < z0 - pad or mnz > z1 + pad: continue
+            if kind == "poly":
+                ext, col, outline, holes, bg = data
+                d.polygon(T(ext), fill=col, outline=outline)
+                for hh in holes: d.polygon(T(hh), fill=bg)
+            elif kind == "line":
+                pts, col, wpx = data
+                d.line(T(pts), fill=col, width=SS * wpx)
+            else:
+                pts, width, minpx, col = data[:4]
+                w = max(width * kx, minpx * SS)
+                d.line(T(pts), fill=col, width=int(round(w)), joint="curve")
+                if w > 6 and len(data) == 4:
+                    r = w / 2
+                    for (x, z) in T([pts[0], pts[-1]]): d.ellipse([x - r, z - r, x + r, z + r], fill=col)
+        return im.resize((W, H), Image.LANCZOS)
+
+    S = 2048
+    ow = BB[2] - BB[0]; oh = BB[3] - BB[1]
+    OW, OH = (S, int(round(S * oh / ow))) if ow >= oh else (int(round(S * ow / oh)), S)
+    im = render(BB[0], BB[1], BB[2], BB[3], OW, OH, SS=1)
     im.save(os.path.join(OUT, "minimap.webp"), "WEBP", quality=86, method=6)
-    print("minimap", os.path.getsize(os.path.join(OUT, "minimap.webp")), "bytes")
+    print("minimap", im.size, os.path.getsize(os.path.join(OUT, "minimap.webp")), "bytes")
+    MMPX = 640           # pixels per tile edge (800 m tiles -> 1.25 m/px)
+    os.makedirs(os.path.join(OUT, "tiles"), exist_ok=True)
+    mm_tiles, tot = [], 0
+    for tx in range(math.floor(BB[0] / TILE), math.floor(BB[2] / TILE) + 1):
+        for tz in range(math.floor(BB[1] / TILE), math.floor(BB[3] / TILE) + 1):
+            x0, z0 = tx * TILE, tz * TILE
+            if not any(o[2] >= x0 and o[0] <= x0 + TILE and o[3] >= z0 and o[1] <= z0 + TILE for o in ops if o[4] == "road"): continue
+            tim = render(x0, z0, x0 + TILE, z0 + TILE, MMPX, MMPX)
+            fn = os.path.join(OUT, "tiles", f"mm_{tx}_{tz}.webp")
+            tim.save(fn, "WEBP", quality=80, method=6); tot += os.path.getsize(fn)
+            mm_tiles.append(f"{tx},{tz}")
+    print("minimap tiles", len(mm_tiles), tot, "bytes")
 
     # ---------------- map.json
     meta = dict(
         origin=dict(lat=LAT0, lon=LON0),
         bounds={k: r2(v) for k, v in BOUNDS.items()},
         streetNames=[localise(n) for n in R["names"]],
-        minimap=dict(file="minimap.webp", minX=r2(BB[0]), maxX=r2(BB[2]), minZ=r2(BB[1]), maxZ=r2(BB[3])),
-        meshes=["ground", "city", "infra"],
+        minimap=dict(file="minimap.webp", minX=r2(BB[0]), maxX=r2(BB[2]), minZ=r2(BB[1]), maxZ=r2(BB[3]),
+                     tiles=dict(size=TILE, pattern="tiles/mm_{x}_{z}.webp", keys=mm_tiles)),
+        meshes=[],
+        tiles=dict(index="tiles/index.json", size=TILE, meshes=["ground", "city", "infra"]),
         spawn=spawn,
         ferris=dict(mesh="ferris", x=f["x"], y=f["y"], z=f["z"], radius=f["radius"], axis=f["axis"]),
         props="props.json",
