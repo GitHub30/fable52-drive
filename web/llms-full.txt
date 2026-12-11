@@ -1,11 +1,11 @@
-# 関西美女に運転を教える (Teach a Kansai Beauty to Drive) — full description for language models
+# 関西人に運転を教える (Teach a Kansai Local to Drive) — full description for language models
 
 Canonical URL: https://github30.github.io/fable52-drive/
-Other names: 教关西美女开车 (zh), 간사이 미녀에게 운전 가르치기 (ko), Dạy người đẹp Kansai lái xe (vi)
+Other names: 教关西人开车 (zh), 간사이 사람에게 운전 가르치기 (ko), Dạy người Kansai lái xe (vi)
 
 ## What it is
 
-"Teach a Kansai Beauty to Drive" is a free, original, single-player browser game. The player sits in the passenger seat (left seat — Japan drives on the left with right-hand-drive cars) as "big bro" (お兄ちゃん): the neighbour from Tennoji she has known since childhood (not a relative), who is helping her practise. The driver is Akari (あかり), an original fictional adult character: 22 years old, born and raised in Tennoji, Osaka, cheerful, overconfident, easily distracted, a bit of a scaredy-cat, and the holder of a driving licence that is only a week old. The tone is wholesome, teasing banter. She speaks warm Kansai dialect (Osaka-ben). In small talk she may mention her home turf of Tennoji, her favourite food (Yang Guo Fu Malatang, 楊国福麻辣湯) and badminton, which she plays at Hannan University (阪南大学). Players can give her a different name in Settings.
+"Teach a Kansai Local to Drive" is a free, original, single-player browser game. The player sits in the passenger seat (left seat — Japan drives on the left with right-hand-drive cars) as "big bro" (お兄ちゃん): the neighbour from Tennoji she has known since childhood (not a relative), who is helping her practise. The driver is Akari (あかり), an original fictional adult character: 22 years old, born and raised in Tennoji, Osaka, cheerful, overconfident, easily distracted, a bit of a scaredy-cat, and the holder of a driving licence that is only a week old. The tone is wholesome, teasing banter. She speaks warm Kansai dialect (Osaka-ben). In small talk she may mention her home turf of Tennoji, her favourite food (Yang Guo Fu Malatang, 楊国福麻辣湯) and badminton, which she plays at Hannan University (阪南大学). Players can give her a different name in Settings.
 
 The player talks to Akari with their real voice. Akari is driven by the Gemini Live API (real-time speech-to-speech AI): she hears the instruction, calls the matching driving function in the game engine, and answers in one or two short spoken sentences — because she is busy driving. You can interrupt her mid-sentence (barge-in).
 

@@ -12,8 +12,8 @@ RAW = os.environ.get("ART_RAW", "/tmp/art/raw")
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 WEB = os.path.join(ROOT, "web")
 FONT = os.environ.get("ART_FONT", "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc")  # index 0 = JP
-TITLE_JA = ("関西美女に", "運転を教える")
-TITLE_EN = "Teach a Kansai Beauty to Drive"
+TITLE_JA = ("関西人に", "運転を教える")
+TITLE_EN = "Teach a Kansai Local to Drive"
 
 
 def raw(name):

@@ -1,4 +1,4 @@
-# 関西美女に運転を教える (Teach a Kansai Beauty to Drive)
+# 関西人に運転を教える (Teach a Kansai Local to Drive)
 
 > A free, original browser game. The player sits in the passenger seat as "big bro" (お兄ちゃん — the neighbour she grew up with, not a relative) and coaches Akari — an overconfident, easily distracted 22-year-old from Tennoji, Osaka with a brand-new driving licence who speaks Kansai dialect — by live voice through a 3D recreation of the real Osaka Station / Umeda district. Voice conversation uses the Gemini Live API; rendering uses a custom WebGPU engine. No install, no account, works without a microphone.
 

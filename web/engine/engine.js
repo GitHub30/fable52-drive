@@ -1,4 +1,4 @@
-// 「関西美女に運転を教える」 engine: Rust/WASM simulation + raw WebGPU renderer. No third-party libraries.
+// 「関西人に運転を教える」 engine: Rust/WASM simulation + raw WebGPU renderer. No third-party libraries.
 import { Renderer, MeshBuilder, INST_FLOATS } from './renderer.js';
 import { m4, v3, clamp, lerp, smooth } from './math.js';
 import { MAX_JOINTS } from './shaders.js';

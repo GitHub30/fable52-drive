@@ -1,6 +1,6 @@
 # Shared contract (all pipelines and the engine follow this)
 
-Game: 「関西美女に運転を教える」 / "Teach a Kansai Beauty to Drive" — original game. The player sits in the
+Game: 「関西人に運転を教える」 / "Teach a Kansai Local to Drive" — original game. The player sits in the
 PASSENGER seat (left seat, Japan = right-hand drive) of a compact car and coaches an AI driver
 ("あかり / Akari", 22, from Osaka, speaks Kansai dialect) by voice (Gemini Live) through the real
 Osaka Station / Umeda area. Original character, original car design (no real brands/logos), original art.

@@ -51,7 +51,7 @@ await page('title-light', { w: 1366, h: 768 }, async (p, shot) => { await shot()
 await page('title-dark', { w: 1366, h: 768, scheme: 'dark' }, async (p, shot) => { await shot(); });
 await page('title-mobile', { w: 412, h: 823, dpr: 2, mobile: true }, async (p, shot) => { await shot(); });
 await page('title-mobile-dark-en', { w: 412, h: 823, dpr: 2, mobile: true, scheme: 'dark', lang: 'en-US' }, async (p, shot) => { await shot(); });
-for (const [l, expect] of [['en', 'Teach a Kansai Beauty to Drive'], ['zh', '教关西美女开车'], ['ko', '간사이 미녀에게 운전 가르치기'], ['vi', 'Dạy người đẹp Kansai lái xe'], ['ja', '関西美女に運転を教える']]) {
+for (const [l, expect] of [['en', 'Teach a Kansai Local to Drive'], ['zh', '教关西人开车'], ['ko', '간사이 사람에게 운전 가르치기'], ['vi', 'Dạy người Kansai lái xe'], ['ja', '関西人に運転を教える']]) {
   await page(`title-${l}`, { w: 1024, h: 700, query: `?lang=${l}` }, async (p, shot) => {
     const got = await p.$eval('h1', (e) => e.textContent.trim().replace(/\u200b/g, '')), hl = await p.evaluate(() => document.documentElement.lang);
     if (got !== expect) throw new Error(`h1 = ${got}`);
@@ -62,7 +62,7 @@ for (const [l, expect] of [['en', 'Teach a Kansai Beauty to Drive'], ['zh', '教
   });
 }
 // ── static per-language entry pages (en/, zh/, ko/, vi/): must stay in their language for a Japanese browser ──
-for (const [l, expect] of [['en', 'Teach a Kansai Beauty to Drive'], ['zh', '教关西美女开车'], ['ko', '간사이 미녀에게 운전 가르치기'], ['vi', 'Dạy người đẹp Kansai lái xe']]) {
+for (const [l, expect] of [['en', 'Teach a Kansai Local to Drive'], ['zh', '教关西人开车'], ['ko', '간사이 사람에게 운전 가르치기'], ['vi', 'Dạy người Kansai lái xe']]) {
   await page(`page-${l}`, { w: 1024, h: 700, lang: 'ja-JP', query: `${l}/` }, async (p, shot) => {
     const got = await p.$eval('h1', (e) => e.textContent.trim().replace(/\u200b/g, '')), hl = await p.evaluate(() => document.documentElement.lang);
     if (got !== expect) throw new Error(`h1 = ${got}`);
@@ -73,11 +73,11 @@ for (const [l, expect] of [['en', 'Teach a Kansai Beauty to Drive'], ['zh', '教
     if (head.alts !== 6) throw new Error('hreflang alternates = ' + head.alts);
     if (new URL(head.manifest).pathname !== new URL('manifest.webmanifest', base).pathname) throw new Error('manifest = ' + head.manifest);
     if (!head.bg) throw new Error('title background did not load');
-    if (/関西美女/.test(head.title)) throw new Error('title not translated: ' + head.title);
+    if (/関西人/.test(head.title)) throw new Error('title not translated: ' + head.title);
     await shot();
     // ?lang= still overrides the page language
     await p.goto(`${base}${l}/?lang=ja`, { waitUntil: 'networkidle0' });
-    if (await p.$eval('h1', (e) => e.textContent.trim().replace(/\u200b/g, '')) !== '関西美女に運転を教える') throw new Error('?lang=ja did not override the page language');
+    if (await p.$eval('h1', (e) => e.textContent.trim().replace(/\u200b/g, '')) !== '関西人に運転を教える') throw new Error('?lang=ja did not override the page language');
     // …and the game starts from the sub-directory (css, assets, engine all resolve to the site root)
     await p.goto(`${base}${l}/?mock=1`, { waitUntil: 'networkidle0' });
     await p.evaluate(() => localStorage.setItem('kd.voice', '0'));

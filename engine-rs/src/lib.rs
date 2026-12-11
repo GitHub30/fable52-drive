@@ -1,4 +1,4 @@
-//! umeda_sim — simulation core for 「関西美女に運転を教える」.
+//! umeda_sim — simulation core for 「関西人に運転を教える」.
 //! Dependency-free Rust compiled to wasm32-unknown-unknown. Owns: road graph, routing, the
 //! novice-driver AI, vehicle kinematics, traffic signals, NPC traffic, collisions and scoring.
 //! JS only feeds it binary map data + coach commands and reads back flat f32 buffers.

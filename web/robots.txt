@@ -1,4 +1,4 @@
-# 関西美女に運転を教える / Teach a Kansai Beauty to Drive
+# 関西人に運転を教える / Teach a Kansai Local to Drive
 # Everything is public. Search engines and AI crawlers are explicitly welcome.
 
 User-agent: *
