@@ -144,7 +144,7 @@ def skin(mats):
     return out
 
 
-R_RIM = 0.5 * (A.get("steering_diameter", 0.37) - 0.032)
+R_RIM = A.get("steering_grip_radius", 0.5 * (A.get("steering_diameter", 0.37) - 0.032))
 
 
 def rim_dist(p, pivot, axv):

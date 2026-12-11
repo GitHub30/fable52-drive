@@ -1,29 +1,141 @@
 {
-  "_note": "CAR agent plan. Car model space: metres, +Y up, +Z forward, +X = car LEFT. RHD: driver at x<0. These values are FROZEN; the final car model is built around them.",
-  "dims": {"length": 3.995, "width": 1.695, "height": 1.50, "wheelbase": 2.55, "track": 1.48, "wheelRadius": 0.31},
-  "driver_hip": [-0.36, 0.55, 0.05],
-  "driver_eye": [-0.36, 1.17, -0.03],
-  "passenger_hip": [0.36, 0.55, -0.05],
-  "passenger_eye": [0.36, 1.18, -0.13],
-  "steering_pivot": [-0.36, 0.90, 0.47],
-  "steering_axis": [0.0, 0.4226, -0.9063],
-  "steering_note": "steering mesh local +Z (rotation axis, pointing at the driver) -> steering_axis; local +Y (top of rim) -> car (0, 0.9063, 0.4226); local +X -> car -X (driver's right hand side). Wheel plane is tilted 25 deg from vertical. Rim outer diameter 0.37 m, rim tube thickness ~0.032 m, so grip-centre circle radius ~0.169 m. 9-and-3 grips in car space: left hand (car +X side) at (-0.191, 0.90, 0.47), right hand at (-0.529, 0.90, 0.47).",
-  "steering_diameter": 0.37,
-  "seat": {
-    "back_angle_deg_from_vertical": 22,
-    "cushion_top_y_at_hip": 0.455,
-    "cushion_tilt_deg": 10,
-    "cushion_note": "cushion top surface passes ~0.095 m below the H-point and rises toward the front (knees) by 10 deg; cushion front edge at about z = hip_z + 0.38; seat width 0.50 m centred on x = -0.36 (driver) / +0.36 (passenger)",
-    "backrest_note": "backrest front surface passes ~0.11 m behind the H-point at hip height and leans back 22 deg; top of backrest y ~= 1.05, headrest centre ~ (x, 1.20, hip_z - 0.33)",
-    "floor_y": 0.25
-  },
-  "pedal_accel": [-0.50, 0.37, 0.83],
-  "pedal_brake": [-0.35, 0.39, 0.81],
-  "dead_pedal": [-0.17, 0.33, 0.84],
-  "heel_point_accel": [-0.50, 0.25, 0.73],
-  "gear_lever": [0.0, 0.56, 0.30],
-  "handbrake": [0.05, 0.50, -0.05],
-  "cluster_center": [-0.36, 0.975, 0.70],
-  "roof_inner_y": 1.42,
-  "door_inner_x": 0.72
+ "_note": "Player car = fable52-ds hybrid (the user's repo, tools/models/sources/hybrid.glb), imported by tools/blender/car/import_player_ds.py which MEASURES these values from the model and rewrites this file. Car model space: metres, +Y up, +Z forward, +X = car LEFT. RHD: driver at x<0. The character pose (tools/blender/char/07_pose.py) is built around them.",
+ "_previous": "Until 2026-12 the procedural car (build_*.py, 3.995 m) used: driver_hip [-0.36,0.55,0.05], driver_eye [-0.36,1.17,-0.03], steering_pivot [-0.36,0.90,0.47], axis [0,0.4226,-0.9063].",
+ "dims": {
+  "length": 4.6,
+  "width": 2.0427,
+  "width_mirrors": 2.0528,
+  "height": 1.4299,
+  "wheelbase": 2.75,
+  "track": 1.56,
+  "track_rear": 1.57,
+  "wheelRadius": 0.339,
+  "front_z": 2.355,
+  "rear_z": -2.245
+ },
+ "driver_hip": [
+  -0.37,
+  0.5796,
+  0.2303
+ ],
+ "driver_eye": [
+  -0.37,
+  1.2077,
+  0.1303
+ ],
+ "passenger_hip": [
+  0.37,
+  0.5794,
+  0.1786
+ ],
+ "passenger_eye": [
+  0.37,
+  1.2155,
+  0.0786
+ ],
+ "steering_pivot": [
+  -0.37,
+  0.9031,
+  0.6092
+ ],
+ "steering_axis": [
+  0.0,
+  0.4067,
+  -0.9135
+ ],
+ "steering_note": "steering mesh local +Z (rotation axis, pointing at the driver) -> steering_axis; local +Y (top of rim) -> car [0.0, 0.9136, 0.4067]; local +X -> car -X (driver's right hand side). Wheel plane tilted 24.0 deg from vertical. Rim outer diameter 0.387 m, tube radius 0.0147 m, grip-centre radius (9 and 3 o'clock) 0.1788 m. 9-and-3 grips in car space: left hand (car +X side) at [-0.1912, 0.9031, 0.6092], right hand at [-0.5488, 0.9031, 0.6092].",
+ "steering_diameter": 0.387,
+ "steering_grip_radius": 0.1788,
+ "steering_tube_radius": 0.0147,
+ "steering_rim_up": [
+  0.0,
+  0.9136,
+  0.4067
+ ],
+ "seat": {
+  "back_angle_deg_from_vertical": 22,
+  "cushion_top_y_at_hip": 0.4846,
+  "cushion_tilt_deg": 5,
+  "floor_y": 0.265,
+  "cushion_note": "source seat (fable52-ds interior.py seat()): cushion 0.50 m long, 0.40 m wide insert + bolsters, seat width 0.50 m centred on x = -0.37 (driver) / +0.37 (passenger); H-point 0.095 m above the cushion surface and 0.135 m in front of the backrest surface",
+  "backrest_note": "backrest leans back 22 deg, 0.60 m tall, headrest above"
+ },
+ "pedal_accel": [
+  -0.47,
+  0.3875,
+  0.8496
+ ],
+ "pedal_brake": [
+  -0.31,
+  0.4025,
+  0.8496
+ ],
+ "dead_pedal": [
+  -0.235,
+  0.352,
+  0.885
+ ],
+ "heel_point_accel": [
+  -0.47,
+  0.265,
+  0.675
+ ],
+ "gear_lever": [
+  -0.03,
+  0.68,
+  0.485
+ ],
+ "handbrake": [
+  0.04,
+  0.634,
+  0.355
+ ],
+ "cluster_center": [
+  -0.37,
+  1.052,
+  0.96
+ ],
+ "screen_center": [
+  0.0,
+  1.012,
+  0.827
+ ],
+ "mirror_l": [
+  0.9299,
+  1.04,
+  0.5328
+ ],
+ "mirror_r": [
+  -0.9299,
+  1.04,
+  0.5328
+ ],
+ "mirror_in": [
+  0.0,
+  1.272,
+  0.405
+ ],
+ "wheel_fl": [
+  0.78,
+  0.339,
+  1.375
+ ],
+ "wheel_fr": [
+  -0.78,
+  0.339,
+  1.375
+ ],
+ "wheel_rl": [
+  0.785,
+  0.339,
+  -1.375
+ ],
+ "wheel_rr": [
+  -0.785,
+  0.339,
+  -1.375
+ ],
+ "roof_inner_y": 1.3427,
+ "door_inner_x": 0.7694,
+ "headroom_above_driver_eye": 0.135
 }

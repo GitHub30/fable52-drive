@@ -114,9 +114,9 @@ P["root"].matrix = Matrix.Translation(H_T - hip_mid()) @ P["root"].matrix; upd()
 
 # ------------------------------------------------------------------ hands on the rim (9 and 3)
 piv = cb(A["steering_pivot"]); ax = cb(A["steering_axis"]).normalized()          # axis points at the driver
-rim_up = cb((0.0, 0.9063, 0.4226)).normalized()
-R_RIM = 0.5 * (A.get("steering_diameter", 0.37) - 0.032)                            # grip-centre circle radius
-TUBE = 0.016
+rim_up = (Vector((0, 0, 1)) - ax * ax.z).normalized()                              # top of the rim (in the wheel plane)
+R_RIM = A.get("steering_grip_radius", 0.5 * (A.get("steering_diameter", 0.37) - 0.032))  # grip-centre circle radius
+TUBE = A.get("steering_tube_radius", 0.016)
 grips = {"L": piv + Vector((1, 0, 0)) * R_RIM, "R": piv - Vector((1, 0, 0)) * R_RIM}   # car +X = her left
 
 

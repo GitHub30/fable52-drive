@@ -23,7 +23,7 @@ pub const NPC_MAX_FIRE: usize = 1;
 /// Instance tint alpha for NPCs: the shader then tints only `paint` materials (1.0 = tint everything).
 pub const NPC_TINT_ALPHA: f32 = 1.25;
 pub const STATE_LEN: usize = 40;
-const WHEELBASE: f32 = 2.55;
+const WHEELBASE: f32 = 2.75; // player car (fable52-ds hybrid: 4.60 m long, 2.75 m wheelbase, 0.339 m wheels)
 const MAX_STEER: f32 = 0.60;
 const KMH: f32 = 1.0 / 3.6;
 
@@ -1369,7 +1369,7 @@ impl World {
             }
             let phase = (self.kturn * 3.0).sin();
             self.delta += ((if phase > 0.0 { -MAX_STEER } else { MAX_STEER }) - self.delta).clamp(-1.4 * dt, 1.4 * dt);
-            self.wheel_spin = (self.wheel_spin + phase * 1.2 * dt / 0.31) % (2.0 * PI);
+            self.wheel_spin = (self.wheel_spin + phase * 1.2 * dt / 0.339) % (2.0 * PI);
             self.accel *= 0.9;
             self.throttle = 0.1;
             self.brake = 0.0;
@@ -1756,7 +1756,7 @@ impl World {
         let lat_acc = self.v * yaw_rate;
         self.pitch += ((-self.accel * 0.011) - self.pitch) * (dt * 5.0).min(1.0);
         self.roll += ((-lat_acc * 0.012) - self.roll) * (dt * 5.0).min(1.0); // body leans out of the turn
-        self.wheel_spin = (self.wheel_spin + self.v * dt / 0.31) % (2.0 * PI);
+        self.wheel_spin = (self.wheel_spin + self.v * dt / 0.339) % (2.0 * PI);
         let moved = self.v.abs() * dt;
         self.odo += moved;
         self.clean_odo += moved;
@@ -1770,9 +1770,9 @@ impl World {
         self.miss_cd = (self.miss_cd - dt).max(0.0);
         self.wrong_cd = (self.wrong_cd - dt).max(0.0);
         let fwd = (self.psi.sin(), -self.psi.cos());
-        for k in [-1.25f32, 0.0, 1.25] {
+        for k in [-1.38f32, 0.0, 1.38] {
             let (cx, cz) = (self.x + fwd.0 * k, self.z + fwd.1 * k);
-            if let Some((px, pz)) = self.collide_buildings(cx, cz, 0.88) {
+            if let Some((px, pz)) = self.collide_buildings(cx, cz, 0.9) {
                 self.x += px;
                 self.z += pz;
                 let pl = (px * px + pz * pz).sqrt().max(1e-5);
@@ -1960,9 +1960,9 @@ impl World {
         Cap { x: n.p.x, z: n.p.z, tx: n.p.tx, tz: n.p.tz, h: (Self::veh_len(n.typ) * 0.5 - r).max(0.0), r }
     }
 
-    /// The player car's footprint (4.3 m x 1.76 m).
+    /// The player car's footprint (4.60 m x 1.84 m).
     fn player_cap(&self) -> Cap {
-        Cap { x: self.x, z: self.z, tx: self.psi.sin(), tz: -self.psi.cos(), h: 1.27, r: 0.88 }
+        Cap { x: self.x, z: self.z, tx: self.psi.sin(), tz: -self.psi.cos(), h: 1.38, r: 0.92 }
     }
 
     /// Deepest overlap of a capsule with every other vehicle (NPC `skip` excluded) and the player car.
@@ -2122,7 +2122,7 @@ impl World {
             .map(|(j, n)| (j, n.de, n.s, n.off, Self::veh_len(n.typ) * 0.5))
             .collect();
         if !self.in_turn && !self.plan.is_empty() {
-            on_road.push((usize::MAX, self.plan[0], self.s, self.offs.first().copied().unwrap_or(0.0), 2.15));
+            on_road.push((usize::MAX, self.plan[0], self.s, self.offs.first().copied().unwrap_or(0.0), 2.3));
         }
         let pfwd = (self.psi.sin(), -self.psi.cos());
         let player_turn = if self.in_turn && self.plan.len() >= 2 { Some((self.plan[0], self.plan[1])) } else { None };
@@ -2136,6 +2136,7 @@ impl World {
             }
             let l = ed.len;
             let half = Self::veh_len(n.typ) * 0.5;
+            let mut yield_code = -2i32;
             if !n.in_turn {
                 let stop_d = l - self.r_end(n.de) - 2.0 - half - n.s;
                 let pe = self.point(n.de, l, 0.0);
@@ -2172,15 +2173,17 @@ impl World {
                         // two cars going straight from opposite sides pass each other
                         !(mk == 0 && ok == 0 && mt.0 * ot.0 + mt.1 * ot.1 < -0.7)
                     };
-                    let busy = turning.iter().any(|&(j, src, soff, dst, doff)| j != i && conflict(src, soff, dst, doff))
-                        || player_turn.map_or(false, |(src, dst)| conflict(src, self.offs.first().copied().unwrap_or(0.0), dst, self.offs.get(1).copied().unwrap_or(0.0)));
+                    // a player who has stopped mid-turn is waiting for us: after a few seconds, go first
+                    let player_waits = n.blocked > 4.0 && self.v.abs() < 0.5;
+                    let for_player = !player_waits && player_turn.map_or(false, |(src, dst)| conflict(src, self.offs.first().copied().unwrap_or(0.0), dst, self.offs.get(1).copied().unwrap_or(0.0)));
+                    let busy = for_player || turning.iter().any(|&(j, src, soff, dst, doff)| j != i && conflict(src, soff, dst, doff));
                     let _ = pfwd;
                     // don't block the box: enter only when the exit lane has room for this car
                     let full = n.v < 4.0
                         && on_road.iter().any(|&(j, de, os, ooff, oh)| j != i && de == nx && (ooff - n.noff).abs() < 1.6 && os - oh < 2.0 * half + 2.5);
                     let busy = busy || full;
                     if stop_d < 9.0 && busy {
-                        n.bby = 2000;
+                        yield_code = if for_player { 999 } else { 2000 };
                         target = target.min((2.0 * 2.6 * stop_d.max(0.0)).sqrt());
                         if stop_d < 0.7 {
                             target = 0.0;
@@ -2228,16 +2231,16 @@ impl World {
                     check(o.0, o.1, o.2, o.3, o.4, o.5, false, 1000 + j as i32);
                 }
             }
-            check(self.x, self.z, fwd.0, fwd.1, self.v, 4.3, true, 999);
+            check(self.x, self.z, fwd.0, fwd.1, self.v, 4.6, true, 999);
             target = target.min(gap_cap);
-            n.bby = if gap_cap < 0.5 { gap_by } else { -2 };
+            n.bby = if gap_cap < 0.5 { gap_by } else { yield_code };
             if n.ghost > 0.0 {
                 target = 0.0; // shaken after a collision
             }
             let a = ((target - n.v) * 1.4).clamp(-5.5, 1.7);
             n.braking = a < -0.6 || (target < 0.3 && n.v < 0.3);
             n.v = (n.v + a * dt).max(0.0);
-            if n.v < 0.2 && gap_cap < 0.5 {
+            if n.v < 0.2 && (gap_cap < 0.5 || yield_code == 999) {
                 n.blocked += dt;
             } else if n.v > 1.0 {
                 n.blocked = 0.0;
@@ -2315,7 +2318,11 @@ impl World {
                 self.npc_pick_next(&mut n);
             }
             }
-            if n.next.is_none() && n.s >= l - self.r_end(n.de) - half - 4.5 && n.v < 0.3 && (my_vis > 60.0 || n.blocked > 8.0 || pd2 > 30.0 * 30.0) {
+            let parked_end = n.next.is_none() && n.s >= l - self.r_end(n.de) - half - 4.5 && n.v < 0.3;
+            if parked_end {
+                n.blocked += dt;
+            }
+            if parked_end && (my_vis > 60.0 || n.blocked > 8.0 || pd2 > 30.0 * 30.0) {
                 alive = false; // parked at a dead end: it goes once out of sight (or if it is in the way)
             }
             let d2 = (n.p.x - self.x).powi(2) + (n.p.z - self.z).powi(2);

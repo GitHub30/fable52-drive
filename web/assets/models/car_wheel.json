@@ -1,16 +1,16 @@
 {
  "materials": [
   {
-   "name": "tyre",
+   "name": "wheel_fabric",
    "kind": "opaque",
    "color": [
-    0.0685,
-    0.0685,
-    0.0723,
+    1.0,
+    1.0,
+    1.0,
     1.0
    ],
-   "texture": "car_tyre",
-   "roughness": 0.9,
+   "texture": "car_wheels",
+   "roughness": 0.95,
    "metallic": 0.0,
    "emissive": [
     0.0,
@@ -19,16 +19,16 @@
    ]
   },
   {
-   "name": "rim",
+   "name": "wheel_metal",
    "kind": "opaque",
    "color": [
-    0.6105,
-    0.6308,
-    0.6584,
+    1.0,
+    1.0,
+    1.0,
     1.0
    ],
-   "texture": null,
-   "roughness": 0.25,
+   "texture": "car_wheels",
+   "roughness": 0.302,
    "metallic": 1.0,
    "emissive": [
     0.0,
@@ -37,17 +37,17 @@
    ]
   },
   {
-   "name": "rim_dark",
+   "name": "wheel_matte",
    "kind": "opaque",
    "color": [
-    0.0212,
-    0.0222,
-    0.0252,
+    1.0,
+    1.0,
+    1.0,
     1.0
    ],
-   "texture": null,
-   "roughness": 0.45,
-   "metallic": 0.85,
+   "texture": "car_wheels",
+   "roughness": 0.716,
+   "metallic": 0.0,
    "emissive": [
     0.0,
     0.0,
@@ -55,16 +55,16 @@
    ]
   },
   {
-   "name": "lug",
+   "name": "wheel_metal_satin",
    "kind": "opaque",
    "color": [
-    0.7758,
-    0.7758,
-    0.807,
+    1.0,
+    1.0,
+    1.0,
     1.0
    ],
-   "texture": null,
-   "roughness": 0.12,
+   "texture": "car_wheels",
+   "roughness": 0.38,
    "metallic": 1.0,
    "emissive": [
     0.0,
@@ -73,17 +73,17 @@
    ]
   },
   {
-   "name": "brake_disc",
+   "name": "wheel_satin",
    "kind": "opaque",
    "color": [
-    0.305,
-    0.305,
-    0.3231,
+    1.0,
+    1.0,
+    1.0,
     1.0
    ],
-   "texture": null,
-   "roughness": 0.4,
-   "metallic": 1.0,
+   "texture": "car_wheels",
+   "roughness": 0.269,
+   "metallic": 0.0,
    "emissive": [
     0.0,
     0.0,
@@ -91,16 +91,16 @@
    ]
   },
   {
-   "name": "caliper",
+   "name": "wheel_gloss",
    "kind": "opaque",
    "color": [
-    0.4342,
-    0.008,
-    0.007,
+    1.0,
+    1.0,
+    1.0,
     1.0
    ],
-   "texture": null,
-   "roughness": 0.45,
+   "texture": "car_wheels",
+   "roughness": 0.102,
    "metallic": 0.0,
    "emissive": [
     0.0,
@@ -110,11 +110,5 @@
   }
  ],
  "anchors": {},
- "dims": {
-  "radius": 0.31,
-  "width": 0.195,
-  "rimRadius": 0.2165,
-  "axis": "x",
-  "outerSide": "+x"
- }
+ "radius": 0.339
 }

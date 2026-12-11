@@ -105,7 +105,7 @@ fn traffic_is_solid() {
                 }
                 let (px, pz, ptx, ptz) = (w.x, w.z, w.psi.sin(), -w.psi.cos());
                 if (c.0 - px).hypot(c.1 - pz) < c.4 + c.5 + 2.2 {
-                    let pen = c.5 + 0.88 - seg(c.0, c.1, c.2, c.3, c.4, px, pz, ptx, ptz, 1.27);
+                    let pen = c.5 + 0.92 - seg(c.0, c.1, c.2, c.3, c.4, px, pz, ptx, ptz, 1.38);
                     worst_p = worst_p.max(pen);
                 }
             }

@@ -1,16 +1,16 @@
 {
  "materials": [
   {
-   "name": "dash_top",
+   "name": "int_d1_matte",
    "kind": "opaque",
    "color": [
-    0.0369,
-    0.0369,
-    0.0409,
+    1.0,
+    1.0,
+    1.0,
     1.0
    ],
-   "texture": "car_dash_grain",
-   "roughness": 0.72,
+   "texture": "car_details",
+   "roughness": 0.549,
    "metallic": 0.0,
    "emissive": [
     0.0,
@@ -19,87 +19,15 @@
    ]
   },
   {
-   "name": "dash_accent",
+   "name": "int_d1_fabric",
    "kind": "opaque",
    "color": [
-    0.4452,
-    0.3916,
-    0.314,
-    1.0
-   ],
-   "texture": "car_dash_grain",
-   "roughness": 0.62,
-   "metallic": 0.0,
-   "emissive": [
-    0.0,
-    0.0,
-    0.0
-   ]
-  },
-  {
-   "name": "trim_dark",
-   "kind": "opaque",
-   "color": [
-    0.0513,
-    0.0513,
-    0.0561,
-    1.0
-   ],
-   "texture": "car_dash_grain",
-   "roughness": 0.66,
-   "metallic": 0.0,
-   "emissive": [
-    0.0,
-    0.0,
-    0.0
-   ]
-  },
-  {
-   "name": "cluster",
-   "kind": "emissive",
-   "color": [
     1.0,
     1.0,
     1.0,
     1.0
    ],
-   "texture": "car_displays",
-   "roughness": 0.45,
-   "metallic": 0.0,
-   "emissive": [
-    0.05,
-    0.055,
-    0.06
-   ]
-  },
-  {
-   "name": "screen",
-   "kind": "emissive",
-   "color": [
-    1.0,
-    1.0,
-    1.0,
-    1.0
-   ],
-   "texture": "car_displays",
-   "roughness": 0.2,
-   "metallic": 0.0,
-   "emissive": [
-    0.05,
-    0.055,
-    0.065
-   ]
-  },
-  {
-   "name": "headliner",
-   "kind": "opaque",
-   "color": [
-    0.552,
-    0.5333,
-    0.491,
-    1.0
-   ],
-   "texture": "car_seat_fabric",
+   "texture": "car_details",
    "roughness": 0.95,
    "metallic": 0.0,
    "emissive": [
@@ -109,16 +37,16 @@
    ]
   },
   {
-   "name": "trim_light",
+   "name": "int_d1_gloss",
    "kind": "opaque",
    "color": [
-    0.402,
-    0.3916,
-    0.3613,
+    1.0,
+    1.0,
+    1.0,
     1.0
    ],
-   "texture": "car_dash_grain",
-   "roughness": 0.7,
+   "texture": "car_details",
+   "roughness": 0.102,
    "metallic": 0.0,
    "emissive": [
     0.0,
@@ -127,15 +55,69 @@
    ]
   },
   {
-   "name": "door_fabric",
+   "name": "int_d1_satin",
    "kind": "opaque",
    "color": [
-    0.1878,
-    0.1812,
-    0.1683,
+    1.0,
+    1.0,
+    1.0,
     1.0
    ],
-   "texture": "car_seat_fabric",
+   "texture": "car_details",
+   "roughness": 0.349,
+   "metallic": 0.0,
+   "emissive": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "int_d1_metal",
+   "kind": "opaque",
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "texture": "car_details",
+   "roughness": 0.078,
+   "metallic": 1.0,
+   "emissive": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "int_d1_metal_satin",
+   "kind": "opaque",
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "texture": "car_details",
+   "roughness": 0.502,
+   "metallic": 1.0,
+   "emissive": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "int_d2_fabric",
+   "kind": "opaque",
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "texture": "car_cabin",
    "roughness": 0.95,
    "metallic": 0.0,
    "emissive": [
@@ -145,16 +127,16 @@
    ]
   },
   {
-   "name": "gap_in",
+   "name": "int_d2_matte",
    "kind": "opaque",
    "color": [
-    0.006,
-    0.006,
-    0.006,
+    1.0,
+    1.0,
+    1.0,
     1.0
    ],
-   "texture": null,
-   "roughness": 0.9,
+   "texture": "car_cabin",
+   "roughness": 0.702,
    "metallic": 0.0,
    "emissive": [
     0.0,
@@ -163,17 +145,17 @@
    ]
   },
   {
-   "name": "carpet",
+   "name": "int_d2_metal",
    "kind": "opaque",
    "color": [
-    0.0212,
-    0.0212,
-    0.0232,
+    1.0,
+    1.0,
+    1.0,
     1.0
    ],
-   "texture": "car_carpet",
-   "roughness": 1.0,
-   "metallic": 0.0,
+   "texture": "car_cabin",
+   "roughness": 0.078,
+   "metallic": 1.0,
    "emissive": [
     0.0,
     0.0,
@@ -181,70 +163,16 @@
    ]
   },
   {
-   "name": "satin",
+   "name": "int_d2_gloss",
    "kind": "opaque",
    "color": [
-    0.3916,
-    0.402,
-    0.4233,
+    1.0,
+    1.0,
+    1.0,
     1.0
    ],
-   "texture": null,
-   "roughness": 0.32,
-   "metallic": 0.85,
-   "emissive": [
-    0.0,
-    0.0,
-    0.0
-   ]
-  },
-  {
-   "name": "vent",
-   "kind": "opaque",
-   "color": [
-    0.0044,
-    0.0044,
-    0.0048,
-    1.0
-   ],
-   "texture": null,
-   "roughness": 0.6,
-   "metallic": 0.0,
-   "emissive": [
-    0.0,
-    0.0,
-    0.0
-   ]
-  },
-  {
-   "name": "gloss_black",
-   "kind": "opaque",
-   "color": [
-    0.003,
-    0.003,
-    0.0037,
-    1.0
-   ],
-   "texture": null,
-   "roughness": 0.12,
-   "metallic": 0.0,
-   "emissive": [
-    0.0,
-    0.0,
-    0.0
-   ]
-  },
-  {
-   "name": "rubber",
-   "kind": "opaque",
-   "color": [
-    0.0091,
-    0.0091,
-    0.0097,
-    1.0
-   ],
-   "texture": null,
-   "roughness": 0.9,
+   "texture": "car_cabin",
+   "roughness": 0.122,
    "metallic": 0.0,
    "emissive": [
     0.0,
@@ -271,51 +199,15 @@
    ]
   },
   {
-   "name": "roof_lamp",
+   "name": "cushion",
    "kind": "opaque",
    "color": [
-    0.7529,
-    0.7305,
-    0.6445,
+    0.075,
+    0.075,
+    0.08,
     1.0
    ],
    "texture": null,
-   "roughness": 0.4,
-   "metallic": 0.0,
-   "emissive": [
-    0.0,
-    0.0,
-    0.0
-   ]
-  },
-  {
-   "name": "chrome_in",
-   "kind": "opaque",
-   "color": [
-    0.78,
-    0.78,
-    0.8,
-    1.0
-   ],
-   "texture": null,
-   "roughness": 0.15,
-   "metallic": 1.0,
-   "emissive": [
-    0.0,
-    0.0,
-    0.0
-   ]
-  },
-  {
-   "name": "seat",
-   "kind": "opaque",
-   "color": [
-    0.0423,
-    0.0423,
-    0.0467,
-    1.0
-   ],
-   "texture": "car_seat_fabric",
    "roughness": 0.95,
    "metallic": 0.0,
    "emissive": [
@@ -325,145 +217,147 @@
    ]
   },
   {
-   "name": "seat_insert",
-   "kind": "opaque",
+   "name": "cluster",
+   "kind": "emissive",
    "color": [
-    0.2159,
-    0.2051,
-    0.1878,
+    1.0,
+    1.0,
+    1.0,
     1.0
    ],
-   "texture": "car_seat_fabric",
-   "roughness": 0.95,
+   "texture": "car_cabin",
+   "roughness": 0.12,
    "metallic": 0.0,
    "emissive": [
-    0.0,
-    0.0,
-    0.0
+    0.05,
+    0.055,
+    0.06
    ]
   },
   {
-   "name": "belt",
-   "kind": "opaque",
+   "name": "screen",
+   "kind": "emissive",
    "color": [
-    0.0194,
-    0.0194,
-    0.0212,
+    1.0,
+    1.0,
+    1.0,
     1.0
    ],
-   "texture": "car_seat_fabric",
-   "roughness": 0.8,
+   "texture": "car_cabin",
+   "roughness": 0.08,
    "metallic": 0.0,
    "emissive": [
-    0.0,
-    0.0,
-    0.0
-   ]
-  },
-  {
-   "name": "leather",
-   "kind": "opaque",
-   "color": [
-    0.0103,
-    0.0103,
-    0.011,
-    1.0
-   ],
-   "texture": "car_dash_grain",
-   "roughness": 0.6,
-   "metallic": 0.0,
-   "emissive": [
-    0.0,
-    0.0,
-    0.0
+    0.05,
+    0.055,
+    0.065
    ]
   }
  ],
  "anchors": {
   "wheel_fl": [
-   0.74,
-   0.31,
-   1.275
+   0.78,
+   0.339,
+   1.375
   ],
   "wheel_fr": [
-   -0.74,
-   0.31,
-   1.275
+   -0.78,
+   0.339,
+   1.375
   ],
   "wheel_rl": [
-   0.74,
-   0.31,
-   -1.275
+   0.785,
+   0.339,
+   -1.375
   ],
   "wheel_rr": [
-   -0.74,
-   0.31,
-   -1.275
-  ],
-  "driver_hip": [
-   -0.36,
-   0.55,
-   0.05
-  ],
-  "driver_eye": [
-   -0.36,
-   1.17,
-   -0.03
-  ],
-  "passenger_hip": [
-   0.36,
-   0.55,
-   -0.05
-  ],
-  "passenger_eye": [
-   0.36,
-   1.18,
-   -0.13
+   -0.785,
+   0.339,
+   -1.375
   ],
   "steering_pivot": [
-   -0.36,
-   0.9,
-   0.47
+   -0.37,
+   0.9031,
+   0.6092
   ],
   "steering_axis": [
    0.0,
-   0.4226,
-   -0.9063
+   0.4067,
+   -0.9135
+  ],
+  "driver_hip": [
+   -0.37,
+   0.5796,
+   0.2303
+  ],
+  "driver_eye": [
+   -0.37,
+   1.2077,
+   0.1303
+  ],
+  "passenger_hip": [
+   0.37,
+   0.5794,
+   0.1786
+  ],
+  "passenger_eye": [
+   0.37,
+   1.2155,
+   0.0786
   ],
   "pedal_accel": [
-   -0.5,
-   0.37,
-   0.83
+   -0.47,
+   0.3875,
+   0.8496
   ],
   "pedal_brake": [
-   -0.35,
-   0.39,
-   0.81
+   -0.31,
+   0.4025,
+   0.8496
   ],
   "dead_pedal": [
-   -0.17,
-   0.33,
-   0.84
+   -0.235,
+   0.352,
+   0.885
   ],
   "heel_point_accel": [
-   -0.5,
-   0.25,
-   0.73
+   -0.47,
+   0.265,
+   0.675
   ],
   "gear_lever": [
-   0.0,
-   0.56,
-   0.3
+   -0.03,
+   0.68,
+   0.485
   ],
   "handbrake": [
-   0.05,
-   0.5,
-   -0.05
+   0.04,
+   0.634,
+   0.355
   ],
   "cluster_center": [
-   -0.36,
-   0.975,
-   0.7
+   -0.37,
+   1.052,
+   0.96
+  ],
+  "screen_center": [
+   0.0,
+   1.012,
+   0.827
+  ],
+  "mirror_in": [
+   0.0,
+   1.272,
+   0.405
+  ],
+  "mirror_l": [
+   0.9299,
+   1.04,
+   0.5328
+  ],
+  "mirror_r": [
+   -0.9299,
+   1.04,
+   0.5328
   ]
  }
 }
