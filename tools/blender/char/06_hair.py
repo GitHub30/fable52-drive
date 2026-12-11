@@ -22,7 +22,7 @@ M["eye"] = ux.make_material("eye", kind="opaque", color=(1, 1, 1, 1), roughness=
 M["mouth"] = ux.make_material("mouth", kind="opaque", color=(1, 1, 1, 1), roughness=0.3, texture="chr_skin_face")
 M["hair"] = ux.make_material("hair", kind="hair", color=(1, 1, 1, 1), roughness=0.55, texture="chr_hair", double_sided=True)
 M["hair_cap"] = ux.make_material("hair_cap", kind="hair", color=(1, 1, 1, 1), roughness=0.55, texture="chr_hair")
-M["lashes"] = ux.make_material("lashes", kind="cutout", color=(1, 1, 1, 1), roughness=0.6, texture="chr_hair", double_sided=True)
+M["lashes"] = ux.make_material("lashes", kind="hair", color=(1, 1, 1, 1), roughness=0.6, texture="chr_hair", double_sided=True)
 M["knit"] = ux.make_material("knit", kind="opaque", color=(1, 1, 1, 1), roughness=0.9, texture="chr_knit")
 M["denim"] = ux.make_material("denim", kind="opaque", color=(1, 1, 1, 1), roughness=0.82, texture="chr_denim")
 M["sneaker"] = ux.make_material("sneaker", kind="opaque", color=(1, 1, 1, 1), roughness=0.6, texture="chr_sneaker")
@@ -84,6 +84,24 @@ top = surf((0, 0, 1)); back = surf((0, 1, 0)); print("HEAD top", top, "back", ba
 gi = body.vertex_groups["scalp"].index
 me = body.data
 in_scalp = np.array([any(g.group == gi and g.weight > 0.5 for g in v.groups) for v in me.vertices])
+# MakeHuman's scalp group stops a little high at the forehead and temples for hair pulled straight back: grow it by
+# CAP_GROW vertex rings there (front half of the head above the ears; never onto the ears)
+eg_ = body.vertex_groups["ears"].index
+in_ear = np.array([any(g.group == eg_ and g.weight > 0.2 for g in v.groups) for v in me.vertices])
+nbr = [[] for _ in me.vertices]
+for e in me.edges:
+    a_, b_ = e.vertices; nbr[a_].append(b_); nbr[b_].append(a_)
+for _ in range(int(os.environ.get("CAP_GROW", "3"))):
+    grow = in_scalp.copy()
+    for i in np.nonzero(in_scalp)[0]:
+        for j in nbr[i]:
+            if in_scalp[j] or in_ear[j]: continue
+            d = me.vertices[j].co - C
+            if d.y < 0.0 and d.z > -0.008:              # front half, above the ear tops (C: head centre, see above)
+                grow[j] = True
+    in_scalp = grow
+_fr = [me.vertices[i].co for i in np.nonzero(in_scalp)[0] if abs(me.vertices[i].co.x) < 0.006 and me.vertices[i].co.y < C.y]
+if _fr: print("HAIRLINE front z %.4f (head top %.4f, C %.4f)" % (min(v.z for v in _fr), surf((0, 0, 1)).z, C.z))
 cap = body.copy(); cap.data = body.data.copy(); cap.name = "akari_hair_cap"; bpy.context.scene.collection.objects.link(cap)
 bm = bmesh.new(); bm.from_mesh(cap.data); bm.faces.ensure_lookup_table()
 bmesh.ops.delete(bm, geom=[f for f in bm.faces if not all(in_scalp[v.index] for v in f.verts)], context='FACES')
@@ -103,7 +121,7 @@ segA = np.array([e.verts[0].co[:] for e in bm.edges if e.is_boundary]); segB = n
 def dist_boundary(p):
     p = np.array(p); ab = segB - segA; t = np.clip(((p - segA) * ab).sum(1) / np.maximum((ab * ab).sum(1), 1e-12), 0, 1)
     return float(np.min(np.linalg.norm(segA + ab * t[:, None] - p, axis=1)))
-FADE = 0.030                                     # metres of wispy hairline
+FADE = float(os.environ.get("HAIR_FADE", "0.014"))   # metres of hairline over which the hair thins into fine strands
 def cap_param(p):
     a = math.acos(max(-1, min(1, (p - C).normalized().dot(axis))))
     dB = dist_boundary(p)
@@ -271,10 +289,10 @@ def strand(az0, el0, az1, el1, n=9, w0=0.024, w1=0.014, lift=0.011, tip_off=0.00
     u0, u1 = WISP(wisp_w)
     cards.ribbon(pts, ws, sd, ns, u0, u1, 0.498, 0.03)
 PART = -14.0     # hair part: slightly toward her right
-# The engine shades `hair` with an alpha TEST (discard below 0.42, no blending, mipmapped alpha): thin strand cards
-# turn into blocky stair-stepped patches there. The bangs are therefore ONE continuous curved sheet over the forehead
-# (no overlapping cards), textured with the tileable sheet region of chr_hair: opaque body, broad soft clumps along
-# the lower edge (see 06_textures.py). Side-swept toward her left.
+# The engine draws `hair` with alpha-to-coverage (MSAA; alpha test at 0.42 without MSAA). Optional bangs (BANGS=1;
+# off by default: the reference has all hair pulled back) are ONE continuous curved sheet over the forehead (no
+# overlapping cards), textured with the tileable sheet region of chr_hair, ending in fine strands (06_textures.py).
+# Side-swept toward her left.
 NB_AZ, NB_EL = 24, 9
 bang_v, bang_f, bang_uv, bang_n = [], [], [], []
 AZ0, AZ1 = -40.0, 40.0
@@ -294,13 +312,14 @@ for j in range(NB_EL):
 for j in range(NB_EL - 1):
     for i in range(NB_AZ - 1):
         a0 = j * NB_AZ + i; bang_f.append((a0, a0 + NB_AZ, a0 + 1 + NB_AZ, a0 + 1))      # outward winding
-base_ = len(cards.v)
-cards.v += bang_v; cards.uv += bang_uv; cards.n += bang_n
-cards.f += [tuple(base_ + k for k in f) for f in bang_f]
+if os.environ.get("BANGS", "0") == "1":
+    base_ = len(cards.v)
+    cards.v += bang_v; cards.uv += bang_uv; cards.n += bang_n
+    cards.f += [tuple(base_ + k for k in f) for f in bang_f]
 for sgn in (-1, 1):                                # face-framing locks in front of the ears
     for k, (az_r, az_t, el_t, w) in enumerate(((52, 57, -26, 0.018),)[:int(os.environ.get("SIDE_LOCKS", "0"))]):
         strand(sgn * az_r, 44, sgn * az_t, el_t, n=11, w0=w + 0.006, w1=w * 0.7, lift=0.010, tip_off=0.012, wisp_w=0.2, hang=0.010)
-hair = cards.build("akari_hair", "hair")
+hair = cards.build("akari_hair", "hair") if cards.f else None
 
 # tie (small elastic)
 bpy.ops.mesh.primitive_torus_add(major_radius=0.0135, minor_radius=0.0048, major_segments=20, minor_segments=8, location=tie_pos + out * 0.004)
@@ -326,6 +345,7 @@ for sgn in (-1, 1):
 
 # bind the new rigid head parts to the head bone
 for o in (hair, tail_core, tie, cap, bpy.data.objects["akari_earring_L"], bpy.data.objects["akari_earring_R"]):
+    if o is None: continue
     if o is not cap:
         o.vertex_groups.new(name="head").add(range(len(o.data.vertices)), 1.0, 'REPLACE')
     else:

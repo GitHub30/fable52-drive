@@ -13,8 +13,11 @@ skin = cv2.imread(os.path.join(U, "skins/young_asian_female/young_lightskinned_f
 SH, SW = skin.shape[:2]
 prgb = cv2.imread(os.path.join(WORK, "proj_rgb.png")).astype(np.float32)
 pm = cv2.imread(os.path.join(WORK, "proj_mask.png"), cv2.IMREAD_GRAYSCALE).astype(np.float32) / 255.0
-TARGET = np.median(prgb[pm > 0.97], 0)            # portrait skin tone (BGR)
-print("target skin tone BGR", TARGET)
+# ONE skin tone for face, neck, hands and arms: the de-lit portrait was normalised to it by 03_warp_photo.py
+tone_p = os.path.join(WORK, "skin_tone.json")
+TARGET = (np.array(json.load(open(tone_p))["srgb"][::-1], np.float32) if os.path.exists(tone_p)
+          else np.median(prgb[pm > 0.97], 0))     # (BGR)
+print("target skin tone BGR", TARGET, "portrait median", np.median(prgb[pm > 0.97], 0))
 # MakeHuman's skin has strong low-frequency colour differences between islands (tanned/stubbled head, pale torso).
 # Flatten them: keep the fine detail (pores, creases, nails) but force the large-scale tone to the portrait's.
 bgc = skin[4, 4].copy()
@@ -26,7 +29,7 @@ def flatten(img, sigma, strength):
     out = img * (1 - strength) + flat * strength
     return np.where(content[..., None] > 0, out, TARGET)
 skin_head = np.clip(flatten(skin, 28, 1.0), 0, 255).astype(np.float32)
-skin_body = np.clip(flatten(skin, 60, 0.85), 0, 255).astype(np.float32)
+skin_body = np.clip(flatten(skin, 60, 1.0), 0, 255).astype(np.float32)   # same tone as the head
 skin_raw = skin
 
 def box_px(b):

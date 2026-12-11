@@ -46,7 +46,7 @@ BOX = {"head": (0.004, 0.004, 0.780, 0.996), "mouth": (0.79, 0.80, 0.995, 0.995)
        "hand_L": (0.004, 0.504, 0.496, 0.996), "hand_R": (0.504, 0.504, 0.996, 0.996), "torso": (0.004, 0.004, 0.996, 0.496),
        "foot": (0.9, 0.0, 1.0, 0.05)}
 info = {}
-MAG = 3.2
+MAG = float(os.environ.get("HEAD_MAG", "4.0"))      # face magnification in the head island (more texels for the face)
 def magnify(u, v, cu, cv, a):
     """radial Moebius magnification of the unit box around (cu,cv); box boundary stays fixed. Shared with 03_compose.py"""
     du, dv = u - cu, v - cv

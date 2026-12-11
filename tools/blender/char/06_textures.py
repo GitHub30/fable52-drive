@@ -1,9 +1,9 @@
 """Character textures (host python):
   chr_knit / chr_denim : made tileable from the Nano Banana 3 sources tools/art/ref/chr_src_{knit,denim}.jpg
                          (procedural stockinette / 3-1 twill fallbacks when the sources are missing)
-  chr_hair             : RGBA hair atlas built for the engine's alpha-TESTED `hair` material: colour from the Nano Banana 3
-                         source chr_src_hair.jpg, alpha opaque in the body and breaking into broad, soft-edged pointed
-                         clumps at the tips (thin strands alias into blocky patches under alpha test + mipmaps);
+  chr_hair             : RGBA hair atlas for the engine's alpha-to-coverage `hair` material: colour from the Nano Banana 3
+                         source chr_src_hair.jpg, alpha opaque in the body and ending in fine tapered strands
+                         (fine_tips: a soft natural hairline, no clumps / scallops);
                          eyelash strip from MakeHuman eyelashes02 (CC0)
   chr_sneaker          : whitened MakeHuman shoes05 diffuse (CC0)
 usage: python 06_textures.py WORK USERDATA OUTDIR   (env CHAR_REF = dir of the source images)"""
@@ -181,6 +181,37 @@ def clumps(width, height, rng_, cw=(26, 50), tip=(0.62, 1.0), root=0.45, soft=0.
         x0 += w
     return cv2.GaussianBlur(a, (0, 0), 1.2)
 
+def fine_tips(width, height, rng_, root=0.25, tip=(0.55, 1.0), count=None, wrap=False, S=4):
+    """alpha mask (height x width) of a hairline / strand-end zone made of FINE tapered strands (no clumps, no
+    scallops): opaque above a jittered root line, then thousands of 1-3 px strands that end at random lengths, so
+    the coverage falls off smoothly from `root` to the longest tips. Drawn supersampled (S) and anti-aliased: under
+    the engine's alpha-to-coverage `hair` material this reads as a soft, natural hairline."""
+    W, H = width * S, height * S
+    a = np.zeros((H, W), np.float32)
+    yy = np.arange(H, dtype=np.float32)[:, None] / H
+    def noise1(sig):                                   # periodic 1-D gaussian noise, unit std
+        f = np.fft.fft(rng_.standard_normal(W)); fx = np.fft.fftfreq(W)
+        o = np.real(np.fft.ifft(f * np.exp(-2 * (np.pi * sig * fx) ** 2))); return o / (o.std() + 1e-9)
+    edge = root + 0.03 * np.clip(noise1(40.0 * S), -2, 2) + 0.012 * np.clip(noise1(4.0 * S), -2.5, 2.5)
+    body = np.clip((edge[None, :] - yy) / 0.03, 0, 1)
+    count = count or int(width * 2.2)
+    for _ in range(count):
+        x0 = rng_.uniform(0, W); L = root + (rng_.uniform(0, 1) ** 0.8) * (rng_.uniform(*tip) - root)
+        n = 16; t = np.linspace(0, 1, n)
+        y0 = min(root, float(edge[int(x0) % W])) - 0.03
+        y = (y0 + t * (L - y0)) * H
+        x = x0 + rng_.uniform(-1, 1) * 6 * S * t + rng_.uniform(-1, 1) * 1.5 * S * np.sin(t * 3 + rng_.uniform(0, 6))
+        w0 = rng_.uniform(0.9, 2.6) * S
+        val = float(rng_.uniform(0.75, 1.0))
+        for i in range(n - 1):                         # tapered: full width at the root, a point at the tip
+            w = max(1, int(round(w0 * (1 - t[i]) ** 0.7)))
+            for off in ((-W, 0, W) if wrap else (0,)):
+                p0 = (int(x[i] + off), int(y[i])); p1 = (int(x[i + 1] + off), int(y[i + 1]))
+                cv2.line(a, p0, p1, val * (1 - 0.35 * t[i]), w, cv2.LINE_AA)
+    a = np.maximum(a, body)
+    a = cv2.resize(cv2.GaussianBlur(a, (0, 0), 0.5 * S), (width, height), interpolation=cv2.INTER_AREA)
+    return np.clip(a, 0, 1)
+
 def hair_nb(hs):
     r = np.random.default_rng(42)
     H2 = N // 2; XB = N * 3 // 4
@@ -192,10 +223,11 @@ def hair_nb(hs):
     rgb[:H2] = cv2.resize(make_tileable(base, (1,)), (N, H2), interpolation=cv2.INTER_AREA)
     z0 = int(0.62 * H2)
     alpha[:z0] = 1.0
-    alpha[z0:H2] = clumps(N, H2 - z0, r, cw=(40, 70), tip=(0.78, 0.97), root=0.3, soft=0.08, wrap=True, taper=0.12)
+    alpha[z0:H2] = fine_tips(N, H2 - z0, r, root=0.35, tip=(0.62, 0.99), wrap=True)
     # B: lock/bang cards (rows H2..N, cols 0..XB): opaque core, tips split into broad clumps
     rgb[H2:, :XB] = cv2.resize(base[:, :XB], (XB, N - H2), interpolation=cv2.INTER_AREA)
-    alpha[H2:, :XB] = clumps(XB, N - H2, r, cw=(44, 80), tip=(0.80, 0.99), root=0.55, soft=0.06, taper=0.14)
+    alpha[H2:, :XB] = fine_tips(XB, N - H2, r, root=0.5, tip=(0.75, 0.99))
+    xs_ = np.arange(XB)[None, :]; alpha[H2:, :XB] *= np.clip(np.minimum(xs_, XB - 1 - xs_) / 12.0, 0, 1)
     # C: eyelashes (MakeHuman eyelashes02, CC0) into the block [0.75..1] x [0.5..1]
     la = cv2.imread(os.path.join(U, "eyelashes/eyelashes02/eyelashes02.png"), cv2.IMREAD_UNCHANGED)
     la = cv2.resize(la, (N // 4, N // 2), interpolation=cv2.INTER_AREA).astype(np.float32)

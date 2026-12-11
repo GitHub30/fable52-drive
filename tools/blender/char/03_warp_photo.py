@@ -1,6 +1,6 @@
 """Warp the reference portrait into the fit-render's pixel space (TPS on MediaPipe landmarks) so that it can be
 camera-projected onto the fitted head.  usage: python 03_warp_photo.py photo.png photo.npy render.npy out.png"""
-import sys, os, numpy as np, cv2
+import sys, os, json, numpy as np, cv2
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from tps import TPS, similarity
 photo = cv2.imread(sys.argv[1]); lp = np.load(sys.argv[2])[:, :2]; lr = np.load(sys.argv[3])[:, :2]
@@ -56,6 +56,44 @@ upper = np.clip((eye_y - yy) / 20.0, 0, 1)
 ramp = ramp * (1 - upper * (1 - side))
 if BANGS:
     mask = (mask.astype(np.float32) * ramp).astype(np.uint8)
+
+# ---- de-lighting: the photo is an albedo source, but it carries the studio lighting (darker, warmer face sides
+# and jaw, shadows under nose / chin, a white-balance cast). Divide the low-frequency colour of the SKIN by itself
+# and multiply by one target skin tone shared with the body atlas (written to skin_tone.json for 03_compose.py):
+# pores, freckles, lid creases and the features (eyes, brows, lips, nostrils, excluded from the estimate and so
+# measured against the surrounding skin) are kept, baked shading and colour shifts are removed.
+def poly_mask(idx, dil):
+    m_ = np.zeros((OUT, OUT), np.uint8)
+    cv2.fillPoly(m_, [np.round(lr[idx] * OUT / R).astype(np.int32)], 255)
+    return cv2.dilate(m_, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * dil + 1, 2 * dil + 1)))
+k2 = OUT // R
+FEAT = [([33, 7, 163, 144, 145, 153, 154, 155, 133, 173, 157, 158, 159, 160, 161, 246], 7),
+        ([263, 249, 390, 373, 374, 380, 381, 382, 362, 398, 384, 385, 386, 387, 388, 466], 7),
+        ([70, 63, 105, 66, 107, 55, 65, 52, 53, 46], 12), ([300, 293, 334, 296, 336, 285, 295, 282, 283, 276], 12),
+        ([61, 146, 91, 181, 84, 17, 314, 405, 321, 375, 291, 409, 270, 269, 267, 0, 37, 39, 40, 185], 10),
+        ([129, 64, 98, 97, 2, 326, 327, 294, 358, 279, 49], 8)]
+feat = np.zeros((OUT, OUT), np.uint8)
+for idx, dil in FEAT: feat = np.maximum(feat, poly_mask(idx, dil * k2))
+oval = np.zeros((OUT, OUT), np.uint8)
+cv2.fillPoly(oval, [np.round(lr[OVAL] * OUT / R).astype(np.int32)], 255)
+skinw = ((oval > 0) & (feat == 0)).astype(np.float32)
+lin = (warped.astype(np.float32) / 255.0) ** 2.2
+SIG = float(os.environ.get("DELIGHT_SIGMA", "18")) * k2           # render px (1024 space) -> about 1 cm on the face
+low = cv2.GaussianBlur(lin * skinw[..., None], (0, 0), SIG) / np.maximum(cv2.GaussianBlur(skinw, (0, 0), SIG), 1e-4)[..., None]
+tone_s = os.environ.get("SKIN_TONE", "")                          # sRGB 'r,g,b' (0..255); default: photo skin median
+if tone_s:
+    TONE = (np.array([float(x) for x in tone_s.split(",")][::-1], np.float32) / 255.0) ** 2.2   # -> BGR linear
+else:
+    TONE = np.median(lin[skinw > 0.5], 0)
+    lum = TONE @ np.array([0.0722, 0.7152, 0.2126], np.float32)
+    TONE = lum + (TONE - lum) * float(os.environ.get("SKIN_SAT", "0.85"))         # photo casts read too saturated
+gain = np.clip(TONE[None, None] / np.maximum(low, 1e-4), 0.45, 2.2)
+STR = float(os.environ.get("DELIGHT", "1.0"))
+lin = lin * (1 + (gain - 1) * STR)
+warped = np.clip(lin ** (1 / 2.2) * 255.0 + 0.5, 0, 255).astype(np.uint8)
+tone_srgb = (TONE ** (1 / 2.2) * 255.0)[::-1]
+json.dump({"srgb": [round(float(x), 1) for x in tone_srgb]}, open(os.path.join(os.path.dirname(sys.argv[4]), "skin_tone.json"), "w"))
+print("skin tone sRGB", tone_srgb.round(1))
 cv2.imwrite(sys.argv[4], np.dstack([warped, mask]))
 cv2.imwrite(sys.argv[4].replace(".png", "_prev.jpg"), cv2.resize((warped * (mask[..., None] / 255.0)).astype(np.uint8), (512, 512)))
 print("warped", sys.argv[4])

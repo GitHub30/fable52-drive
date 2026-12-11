@@ -12,10 +12,10 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 import addon_utils
 addon_utils.enable("bl_ext.user_default.mpfb")
 
-# NB: MakeHuman gender 0.0 = female, 1.0 = male. weight/muscle 0.45 on the 1.68 m young female give a slim model
-# build of BMI ~17 (see the volume estimate printed below).
+# NB: MakeHuman gender 0.0 = female, 1.0 = male. muscle 0.45 / weight 0.55 on the 1.68 m young female give a slender
+# but healthy fashion-model build of BMI ~18 (~51 kg; see the volume estimate printed below).
 macro = {"gender": float(os.environ.get("MH_GENDER", "0.0")), "age": 0.5, "muscle": float(os.environ.get("MH_MUSCLE", "0.45")),
-         "weight": float(os.environ.get("MH_WEIGHT", "0.45")), "proportions": 0.75, "height": 0.6,
+         "weight": float(os.environ.get("MH_WEIGHT", "0.55")), "proportions": 0.75, "height": 0.6,
          "cupsize": 0.42, "firmness": 0.62, "race": {"asian": 1.0, "caucasian": 0.0, "african": 0.0}}
 base = HumanService.create_human(mask_helpers=False, detailed_helpers=True, extra_vertex_groups=True,
                                  feet_on_ground=True, scale=0.1, macro_detail_dict=macro)

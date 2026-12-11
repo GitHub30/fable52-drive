@@ -116,11 +116,15 @@ fn dGGX(nh: f32, a: f32) -> f32 { let a2 = a * a; let d = nh * nh * (a2 - 1.0) +
 fn vSmith(nv: f32, nl: f32, a: f32) -> f32 { let k = a * 0.5 + 0.0001; return 0.25 / ((nv * (1.0 - k) + k) * (nl * (1.0 - k) + k)); }
 
 struct FOut { @location(0) color: vec4f };
+// 1 in the pipelines drawn with alpha-to-coverage (MSAA on): the 'hair' kind then turns its texture alpha into an
+// anti-aliased coverage edge instead of a hard alpha test, so fine strand tips stay soft instead of stair-stepped
+override A2C: f32 = 0.0;
 
 @fragment fn fs(i: VOut, @builtin(front_facing) front: bool) -> FOut {
   let kind = i32(M.params.w + 0.5);
   let layer = i32(max(M.params.z, 0.0) + 0.5);
   let tex = textureSample(albedoTex, albedoSamp, i.uv, layer);
+  let aw = fwidth(tex.a);   // (derivatives in uniform control flow, before any discard)
   let hasTex = step(-0.5, M.params.z);
   if (F.mirrorC[1].w > 0.5 && dot(F.mirrorC[2].xyz, i.wpos) + F.mirrorC[2].w < 0.0) { discard; }
   let t = mix(vec4f(1.0), tex, hasTex);
@@ -158,7 +162,11 @@ struct FOut { @location(0) color: vec4f };
   }
   // per-instance colour: alpha 1 tints every material (trees ...); NPC cars send alpha 1.25 = tint only the paint (7)
   else if (kind == 7 || i.tint.a < 1.1) { base *= i.tint.rgb; }
-  if (kind == 6 || kind == 5) { alpha = t.a * M.color.a; if (alpha < 0.42) { discard; } }
+  if (kind == 5 && A2C > 0.5) {
+    // alpha-to-coverage: the 0.42 iso-line of the texture alpha, widened to ~1.3 px so the MSAA samples resolve it
+    alpha = clamp((t.a * M.color.a - 0.42) / max(aw * 1.3, 1e-4) + 0.5, 0.0, 1.0);
+    if (alpha < 0.01) { discard; }
+  } else if (kind == 6 || kind == 5) { alpha = t.a * M.color.a; if (alpha < 0.42) { discard; } }
   var glass = 0.0;
   if (kind == 2) {
     // building facade: texture alpha marks glazing

@@ -259,11 +259,11 @@ export class Renderer {
     const instPos = { arrayStride: INST_STRIDE, stepMode: 'instance', attributes: instBuf.attributes.slice(0, 4) };
     const msaa = this.q.msaa;
     const layoutMain = d.createPipelineLayout({ bindGroupLayouts: [this.frameLayout, this.matLayout, this.jointLayout] });
-    const mk = (entry, buffers, cull, blend) => d.createRenderPipeline({
+    const mk = (entry, buffers, cull, blend, a2c = false) => d.createRenderPipeline({
       layout: layoutMain,
       vertex: { module: main, entryPoint: entry, buffers },
       fragment: {
-        module: main, entryPoint: 'fs',
+        module: main, entryPoint: 'fs', constants: { A2C: a2c ? 1 : 0 },
         targets: [{
           format: HDR,
           blend: blend ? { color: { srcFactor: 'src-alpha', dstFactor: 'one-minus-src-alpha' }, alpha: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' } } : undefined,
@@ -271,7 +271,7 @@ export class Renderer {
       },
       primitive: { topology: 'triangle-list', cullMode: cull, frontFace: 'ccw' },
       depthStencil: { format: DEPTH, depthWriteEnabled: !blend, depthCompare: 'greater' },
-      multisample: { count: msaa },
+      multisample: { count: msaa, alphaToCoverageEnabled: a2c },
     });
     this.pipes = {
       opaque: mk('vs', [meshBuf, instBuf], 'back', false),
@@ -279,6 +279,9 @@ export class Renderer {
       glass: mk('vs', [meshBuf, instBuf], 'none', true),
       skinned: mk('vsSkin', [meshBuf, instBuf, skinBuf], 'none', false),
     };
+    // 'hair' (kind 5) with MSAA: alpha-to-coverage pipelines (soft, anti-aliased strand tips; see shaders.js A2C)
+    this.pipes.hair = msaa > 1 ? mk('vs', [meshBuf, instBuf], 'none', false, true) : this.pipes.twoSided;
+    this.pipes.hairSkinned = msaa > 1 ? mk('vsSkin', [meshBuf, instBuf, skinBuf], 'none', false, true) : this.pipes.skinned;
     const layoutShadow = d.createPipelineLayout({ bindGroupLayouts: [this.shadowLayout, this.jointLayout] });
     const mkS = (entry, buffers) => d.createRenderPipeline({
       layout: layoutShadow,
@@ -569,7 +572,8 @@ export class Renderer {
           const k = this.materials[s.mat].kind;
           if (k === 8 && mirror) continue;
           if (k === 1) { glass.push([ob, s]); continue; }
-          drawSub(ob, s, m.skinned ? this.pipes.skinned : (k === 5 || k === 6 || ob.twoSided) ? this.pipes.twoSided : this.pipes.opaque);
+          drawSub(ob, s, k === 5 ? (m.skinned ? this.pipes.hairSkinned : this.pipes.hair)
+            : m.skinned ? this.pipes.skinned : (k === 6 || ob.twoSided) ? this.pipes.twoSided : this.pipes.opaque);
         }
       }
       for (const [ob, s] of glass) drawSub(ob, s, this.pipes.glass);
