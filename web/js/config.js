@@ -50,7 +50,7 @@ export const K = {
   theme: 'kd.theme', lang: 'kd.lang', quality: 'kd.quality', voice: 'kd.voice', apiKey: 'kd.geminiKey',
   profile: 'kd.profile', scores: 'kd.scores', pad: 'kd.pad', time: 'kd.time2', volume: 'kd.volume', voiceVolume: 'kd.voiceVol',
   micLang: 'kd.micLang', driverName: 'kd.driverName', mouseSens: 'kd.mouseSens',
-  liveVoice: 'kd.liveVoice', missions: 'kd.missions', nick: 'kd.nick', freeSubmitted: 'kd.freeSubmitted',
+  liveVoice: 'kd.liveVoice', qualityMig: 'kd.qualityMig', missions: 'kd.missions', nick: 'kd.nick', freeSubmitted: 'kd.freeSubmitted',
 };
 
 export const store = {

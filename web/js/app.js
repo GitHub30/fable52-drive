@@ -14,6 +14,9 @@ const CAMS = ['passenger', 'chase', 'hood', 'orbit'];
 const coarse = () => matchMedia('(pointer:coarse)').matches;
 const isLocal = /^(localhost|127\.|\[::1\])/.test(location.host);
 
+// One-time: the old default was "auto", which started phones on low. Move it to the new default, high.
+if (!store.get(K.qualityMig)) { if (store.get(K.quality) === 'auto') store.set(K.quality, 'high'); store.set(K.qualityMig, '1'); }
+
 let G = null; // live game instance (null on the title screen)
 
 function loadCss(href) {

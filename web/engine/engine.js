@@ -59,8 +59,8 @@ async function build(canvas, opts, gpu) {
   const emit = (ev) => { try { opts.onEvent && opts.onEvent(ev); } catch (e) { console.error(e); } };
   progress(0, 'gpu');
 
-  const mobile = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
-  let quality = opts.quality && opts.quality !== 'auto' ? opts.quality : (mobile ? 'low' : (navigator.hardwareConcurrency || 4) >= 8 ? 'high' : 'medium');
+  // "auto" starts at high on every device and only steps down if the frame rate stays low (watchdog below)
+  let quality = opts.quality && opts.quality !== 'auto' ? opts.quality : 'high';
   let autoQuality = !opts.quality || opts.quality === 'auto';
   const R = gpu.R = await Renderer.create(canvas, quality);
 
@@ -396,8 +396,8 @@ async function build(canvas, opts, gpu) {
       pumpEvents();
       // adaptive quality (auto mode only)
       if (autoQuality && simTime > 4) {
-        slowT = fps < 27 ? slowT + dt : Math.max(0, slowT - dt);
-        if (slowT > 3 && R.qualityName !== 'low') { setQuality(R.qualityName === 'high' ? 'medium' : 'low', true); slowT = 0; }
+        slowT = fps < 24 ? slowT + dt : Math.max(0, slowT - dt);
+        if (slowT > 5 && R.qualityName !== 'low') { setQuality(R.qualityName === 'high' ? 'medium' : 'low', true); slowT = 0; }
       }
     }
     if (!frozen) draw(dt, now / 1000);
