@@ -4,13 +4,34 @@
   "lon": 135.495951
  },
  "bounds": {
-  "minX": -1459.81,
-  "maxX": 3665.22,
-  "minZ": -3940.03,
-  "maxZ": 6710.21
+  "minX": -9238.87,
+  "maxX": 8790.24,
+  "minZ": -6158.83,
+  "maxZ": 13810.37
  },
  "streetNames": [
   "",
+  {
+   "ja": "国道479号",
+   "en": "National Highway Route 479",
+   "zh": "国道479号",
+   "ko": "National Highway Route 479",
+   "vi": "Đường National Highway Route 479"
+  },
+  {
+   "ja": "大阪中央環状線",
+   "en": "Osaka Central Outer Ring Road",
+   "zh": "大阪中央环状线",
+   "ko": "오사카추오칸조선",
+   "vi": "Đường Osaka Central Outer Ring Road"
+  },
+  {
+   "ja": "国道43号",
+   "en": "National Highway Route 43",
+   "zh": "国道43号",
+   "ko": "National Highway Route 43",
+   "vi": "Đường National Highway Route 43"
+  },
   {
    "ja": "中央大通",
    "en": "Chuo Odori Street",
@@ -26,32 +47,18 @@
    "vi": "Đường Shin Naniwa Street"
   },
   {
-   "ja": "谷町筋",
-   "en": "Tanimachi-suji",
-   "zh": "谷町筋",
-   "ko": "다니마치스지",
-   "vi": "Đường Tanimachi-suji"
+   "ja": "南港通",
+   "en": "Nanko-dori",
+   "zh": "南港通",
+   "ko": "난코도리",
+   "vi": "Đường Nanko-dori"
   },
   {
-   "ja": "なにわ筋",
-   "en": "Naniwa-suji",
-   "zh": "浪速筋",
-   "ko": "나니와스지",
-   "vi": "Đường Naniwa-suji"
-  },
-  {
-   "ja": "千日前通",
-   "en": "Sennichimae-dori",
-   "zh": "千日前通",
-   "ko": "센니치마에도리",
-   "vi": "Đường Sennichimae-dori"
-  },
-  {
-   "ja": "玉造筋",
-   "en": "Tamatsukuri-suji",
-   "zh": "玉造筋",
-   "ko": "다마쓰쿠리스지",
-   "vi": "Đường Tamatsukuri-suji"
+   "ja": "今里筋",
+   "en": "Imazato-suji",
+   "zh": "今里筋",
+   "ko": "이마자토스지",
+   "vi": "Đường Imazato-suji"
   },
   {
    "ja": "淀川通",
@@ -61,46 +68,25 @@
    "vi": "Đường Yodogawa Dōri Street"
   },
   {
-   "ja": "曽根崎通",
-   "en": "Sonezaki-dori",
-   "zh": "曾根崎通",
-   "ko": "소네자키도리",
-   "vi": "Đường Sonezaki-dori"
+   "ja": "国道26号",
+   "en": "National Highway Route 26",
+   "zh": "国道26号",
+   "ko": "국도 제26호선",
+   "vi": "Đường National Highway Route 26"
   },
   {
-   "ja": "長堀通",
-   "en": "Nagahori-dori",
-   "zh": "长堀通",
-   "ko": "나가호리도리",
-   "vi": "Đường Nagahori-dori"
+   "ja": "住吉八尾線",
+   "en": "Sumiyoshi Yao Line",
+   "zh": "住吉八尾线",
+   "ko": "스미요시야오선",
+   "vi": "Đường Sumiyoshi Yao Line"
   },
   {
-   "ja": "大阪市道赤川天王寺線",
-   "en": "Osaka City Route Akagawa Tennōji Line",
-   "zh": "大阪市道赤川天王寺线",
-   "ko": "오사카시도아카가와텐노지선",
-   "vi": "Đường Osaka City Route Akagawa Tennōji Line"
-  },
-  {
-   "ja": "城北公園通",
-   "en": "Shirokita Koen Dōri Street",
-   "zh": "城北公园通",
-   "ko": "시로키타코엔도리",
-   "vi": "Đường Shirokita Koen Dōri Street"
-  },
-  {
-   "ja": "都島通",
-   "en": "Miyakojima-dori",
-   "zh": "都岛通",
-   "ko": "미야코지마도리",
-   "vi": "Đường Miyakojima-dori"
-  },
-  {
-   "ja": "国道176号",
-   "en": "National Route 176",
-   "zh": "国道176号",
-   "ko": "국도 176호선",
-   "vi": "Quốc lộ 176"
+   "ja": "国道1号",
+   "en": "National Highway Route 1",
+   "zh": "国道1号",
+   "ko": "National Highway Route 1",
+   "vi": "Đường National Highway Route 1"
   },
   {
    "ja": "国道25号",
@@ -110,11 +96,270 @@
    "vi": "Đường National Highway Route 25"
   },
   {
+   "ja": "国道2号",
+   "en": "National Highway Route 2",
+   "zh": "国道2号",
+   "ko": "National Highway Route 2",
+   "vi": "Đường National Highway Route 2"
+  },
+  {
+   "ja": "長居公園通",
+   "en": "Nagai Koen Dōri Street",
+   "zh": "长居公园通",
+   "ko": "나가이코엔도리",
+   "vi": "Đường Nagai Koen Dōri Street"
+  },
+  {
+   "ja": "大堀堺線",
+   "en": "Obori Sakai Line",
+   "zh": "大堀堺线",
+   "ko": "오보리사카이선",
+   "vi": "Đường Obori Sakai Line"
+  },
+  {
+   "ja": "旧大阪中央環状線",
+   "en": "Old Osaka Central Outer Ring Road",
+   "zh": "旧大阪中央环状线",
+   "ko": "규오사카추오칸조선",
+   "vi": "Đường Old Osaka Central Outer Ring Road"
+  },
+  {
+   "ja": "千日前通",
+   "en": "Sennichimae-dori",
+   "zh": "千日前通",
+   "ko": "센니치마에도리",
+   "vi": "Đường Sennichimae-dori"
+  },
+  {
+   "ja": "みなと通",
+   "en": "Minato-dori",
+   "zh": "みなと通",
+   "ko": "미나토대로",
+   "vi": "Đường Minato-dori"
+  },
+  {
+   "ja": "あびこ筋",
+   "en": "Abiko-suji",
+   "zh": "あびこ筋",
+   "ko": "아비코스지",
+   "vi": "Đường Abiko-suji"
+  },
+  {
+   "ja": "なにわ筋",
+   "en": "Naniwa-suji",
+   "zh": "浪速筋",
+   "ko": "나니와스지",
+   "vi": "Đường Naniwa-suji"
+  },
+  {
+   "ja": "平野守口線",
+   "en": "Hirano Moriguchi Line",
+   "zh": "平野守口线",
+   "ko": "히라노모리구치선",
+   "vi": "Đường Hirano Moriguchi Line"
+  },
+  {
+   "ja": "大阪狭山線",
+   "en": "Osaka Sayama Line",
+   "zh": "大阪狭山线",
+   "ko": "오사카사야마선",
+   "vi": "Đường Osaka Sayama Line"
+  },
+  {
+   "ja": "あべの筋",
+   "en": "Abeno-suji",
+   "zh": "あべの筋",
+   "ko": "아베노스지",
+   "vi": "Đường Abeno-suji"
+  },
+  {
+   "ja": "大阪市道上新庄生野線",
+   "en": "Osaka City Road Kamishinjō Ikuno Line",
+   "zh": "大阪市道上新庄生野线",
+   "ko": "오사카시도카미신조이쿠노선",
+   "vi": "Đường Osaka City Road Kamishinjō Ikuno Line"
+  },
+  {
+   "ja": "国道176号",
+   "en": "National Route 176",
+   "zh": "国道176号",
+   "ko": "국도 176호선",
+   "vi": "Quốc lộ 176"
+  },
+  {
+   "ja": "谷町筋",
+   "en": "Tanimachi-suji",
+   "zh": "谷町筋",
+   "ko": "다니마치스지",
+   "vi": "Đường Tanimachi-suji"
+  },
+  {
+   "ja": "大正通",
+   "en": "Taisho-dori",
+   "zh": "大正通",
+   "ko": "다이쇼도리",
+   "vi": "Đường Taisho-dori"
+  },
+  {
+   "ja": "国道163号",
+   "en": "National Highway Route 163",
+   "zh": "国道163号",
+   "ko": "National Highway Route 163",
+   "vi": "Đường National Highway Route 163"
+  },
+  {
+   "ja": "紀州街道",
+   "en": "Kishu Highway",
+   "zh": "紀州街道",
+   "ko": "기슈카이도",
+   "vi": "Đường Kishu Highway"
+  },
+  {
+   "ja": "城北公園通",
+   "en": "Shirokita Koen Dōri Street",
+   "zh": "城北公园通",
+   "ko": "시로키타코엔도리",
+   "vi": "Đường Shirokita Koen Dōri Street"
+  },
+  {
+   "ja": "北港通",
+   "en": "Hokko-dori",
+   "zh": "北港通",
+   "ko": "홋코도리",
+   "vi": "Đường Hokko-dori"
+  },
+  {
+   "ja": "尼崎池田線",
+   "en": "Amagasaki Ikeda Line",
+   "zh": "尼崎池田线",
+   "ko": "아마가사키이케다선",
+   "vi": "Đường Amagasaki Ikeda Line"
+  },
+  {
+   "ja": "松虫通",
+   "en": "Matsumushi-dori",
+   "zh": "松虫通",
+   "ko": "마쓰무시도리",
+   "vi": "Đường Matsumushi-dori"
+  },
+  {
+   "ja": "長堀通",
+   "en": "Nagahori-dori",
+   "zh": "长堀通",
+   "ko": "나가호리도리",
+   "vi": "Đường Nagahori-dori"
+  },
+  {
+   "ja": "都島通",
+   "en": "Miyakojima-dori",
+   "zh": "都岛通",
+   "ko": "미야코지마도리",
+   "vi": "Đường Miyakojima-dori"
+  },
+  {
+   "ja": "国道308号",
+   "en": "National Highway Route 308",
+   "zh": "国道308号",
+   "ko": "National Highway Route 308",
+   "vi": "Đường National Highway Route 308"
+  },
+  {
+   "ja": "曽根崎通",
+   "en": "Sonezaki-dori",
+   "zh": "曾根崎通",
+   "ko": "소네자키도리",
+   "vi": "Đường Sonezaki-dori"
+  },
+  {
+   "ja": "国道309号",
+   "en": "National Highway Route 309",
+   "zh": "国道309号",
+   "ko": "National Highway Route 309",
+   "vi": "Đường National Highway Route 309"
+  },
+  {
+   "ja": "玉造筋",
+   "en": "Tamatsukuri-suji",
+   "zh": "玉造筋",
+   "ko": "다마쓰쿠리스지",
+   "vi": "Đường Tamatsukuri-suji"
+  },
+  {
+   "ja": "住之江通",
+   "en": "Suminoe-dori",
+   "zh": "住之江通",
+   "ko": "스미노에도리",
+   "vi": "Đường Suminoe-dori"
+  },
+  {
+   "ja": "大阪池田線",
+   "en": "Osaka Ikeda Line",
+   "zh": "大阪池田线",
+   "ko": "오사카이케다선",
+   "vi": "Đường Osaka Ikeda Line"
+  },
+  {
+   "ja": "西宮豊中線",
+   "en": "Nishinomiya-Toyonaka Line",
+   "zh": "西宮豊中线",
+   "ko": "니시노미야토요나카선",
+   "vi": "Đường Nishinomiya-Toyonaka Line"
+  },
+  {
+   "ja": "大阪市道九条梅田線",
+   "en": "Kujo-Umeda Line",
+   "zh": "大阪市道九条梅田线",
+   "ko": "구조 우메다선",
+   "vi": "Đường Kujo-Umeda Line"
+  },
+  {
+   "ja": "八尾茨木線",
+   "en": "Yao Ibaraki Line",
+   "zh": "八尾茨木线",
+   "ko": "야오이바라키선",
+   "vi": "Đường Yao Ibaraki Line"
+  },
+  {
+   "ja": "長居公園東筋",
+   "en": "Nagai Park East-suji",
+   "zh": "长居公园东筋",
+   "ko": "오사카사야마선",
+   "vi": "Đường Nagai Park East-suji"
+  },
+  {
+   "ja": "大阪市道赤川天王寺線",
+   "en": "Osaka City Route Akagawa Tennōji Line",
+   "zh": "大阪市道赤川天王寺线",
+   "ko": "오사카시도아카가와텐노지선",
+   "vi": "Đường Osaka City Route Akagawa Tennōji Line"
+  },
+  {
+   "ja": "勝山通",
+   "en": "Katsuyama-dori",
+   "zh": "勝山通",
+   "ko": "가쓰야마도리",
+   "vi": "Đường Katsuyama-dori"
+  },
+  {
    "ja": "土佐堀通",
    "en": "Tosabori-dori",
    "zh": "土佐堀通",
    "ko": "도사보리도리",
    "vi": "Đường Tosabori-dori"
+  },
+  {
+   "ja": "此花通",
+   "en": "Konohana-dori",
+   "zh": "此花通",
+   "ko": "고노하나도리",
+   "vi": "Đường Konohana-dori"
+  },
+  {
+   "ja": "堺筋",
+   "en": "Sakai-suji Street",
+   "zh": "堺筋",
+   "ko": "사카이스지",
+   "vi": "Đường Sakai-suji Street"
   },
   {
    "ja": "天神橋筋",
@@ -131,11 +376,11 @@
    "vi": "Đường Temmabashi-suji"
   },
   {
-   "ja": "堺筋",
-   "en": "Sakai-suji",
-   "zh": "堺筋",
-   "ko": "사카이스지",
-   "vi": "Đường Sakai-suji"
+   "ja": "石切大阪線",
+   "en": "Ishikiri Osaka Line",
+   "zh": "石切大阪线",
+   "ko": "이시키리오사카선",
+   "vi": "Đường Ishikiri Osaka Line"
   },
   {
    "ja": "あみだ池筋",
@@ -145,6 +390,13 @@
    "vi": "Đường Amidaike-suji"
   },
   {
+   "ja": "大阪羽曳野線",
+   "en": "Osaka Habikino Line",
+   "zh": "大阪羽曳野线",
+   "ko": "오사카하비키노선",
+   "vi": "Đường Osaka Habikino Line"
+  },
+  {
    "ja": "上町筋",
    "en": "Uemachi-suji",
    "zh": "上町筋",
@@ -152,116 +404,25 @@
    "vi": "Đường Uemachi-suji"
   },
   {
-   "ja": "御堂筋",
-   "en": "Midosuji",
-   "zh": "御堂筋",
-   "ko": "미도스지",
-   "vi": "Đại lộ Midosuji"
+   "ja": "大阪臨海線",
+   "en": "Osaka Coastal Line",
+   "zh": "大阪臨海线",
+   "ko": "오사카린카이선",
+   "vi": "Đường Osaka Coastal Line"
   },
   {
-   "ja": "本町通",
-   "en": "Honmachi-dori",
-   "zh": "本町通",
-   "ko": "혼마치대로",
-   "vi": "Đường Honmachi-dori"
+   "ja": "大阪高槻京都線",
+   "en": "Osaka Takatsuki Kyoto Line",
+   "zh": "大阪高槻京都线",
+   "ko": "오사카타카쓰키쿄토선",
+   "vi": "Đường Osaka Takatsuki Kyoto Line"
   },
   {
-   "ja": "四つ橋筋",
-   "en": "Yotsubashi-suji",
-   "zh": "四桥筋",
-   "ko": "요쓰바시스지",
-   "vi": "Đường Yotsubashi-suji"
-  },
-  {
-   "ja": "松屋町筋",
-   "en": "Matsuyamachi-suji",
-   "zh": "松屋町筋",
-   "ko": "마쓰야마치스지",
-   "vi": "Đường Matsuyamachi-suji"
-  },
-  {
-   "ja": "大阪市道九条梅田線",
-   "en": "Kujo-Umeda Line",
-   "zh": "大阪市道九条梅田线",
-   "ko": "구조 우메다선",
-   "vi": "Đường Kujo-Umeda Line"
-  },
-  {
-   "ja": "大阪市道上新庄生野線",
-   "en": "Osaka City Road Kamishinjō Ikuno Line",
-   "zh": "大阪市道上新庄生野线",
-   "ko": "오사카시도카미신조이쿠노선",
-   "vi": "Đường Osaka City Road Kamishinjō Ikuno Line"
-  },
-  {
-   "ja": "猫間川筋",
-   "en": "猫間川筋",
-   "zh": "猫間川筋",
-   "ko": "猫間川筋",
-   "vi": "猫間川筋"
-  },
-  {
-   "ja": "勝山通",
-   "en": "Katsuyama-dori",
-   "zh": "勝山通",
-   "ko": "가쓰야마도리",
-   "vi": "Đường Katsuyama-dori"
-  },
-  {
-   "ja": "国道26号",
-   "en": "National Highway Route 26",
-   "zh": "国道26号",
-   "ko": "국도 제26호선",
-   "vi": "Đường National Highway Route 26"
-  },
-  {
-   "ja": "尼崎平野線",
-   "en": "Amagasaki-Hirano Line",
-   "zh": "尼崎平野线",
-   "ko": "아마가사키히라노선",
-   "vi": "Đường Amagasaki-Hirano Line"
-  },
-  {
-   "ja": "紀州街道",
-   "en": "Kishu Kaidō",
-   "zh": "紀州街道",
-   "ko": "기슈카이도",
-   "vi": "Đường Kishu Kaidō"
-  },
-  {
-   "ja": "国道43号",
-   "en": "National Highway Route 43",
-   "zh": "国道43号",
-   "ko": "National Highway Route 43",
-   "vi": "Đường National Highway Route 43"
-  },
-  {
-   "ja": "中之島通",
-   "en": "Nakanoshima-dori",
-   "zh": "中之岛通",
-   "ko": "나카노시마도리",
-   "vi": "Đường Nakanoshima-dori"
-  },
-  {
-   "ja": "熊野大阪線",
-   "en": "Kumano Osaka Line",
-   "zh": "熊野大阪线",
-   "ko": "구마노오사카선",
-   "vi": "Đường Kumano Osaka Line"
-  },
-  {
-   "ja": "大阪吹田自転車道線",
-   "en": "Prefectural Road 801",
-   "zh": "大阪吹田自転車道线",
-   "ko": "오사카스이타지텐샤도선",
-   "vi": "Đường Prefectural Road 801"
-  },
-  {
-   "ja": "あびこ筋",
-   "en": "Abiko-suji",
-   "zh": "あびこ筋",
-   "ko": "아비코스지",
-   "vi": "Đường Abiko-suji"
+   "ja": "大阪高槻線",
+   "en": "Osaka Takatsuki Line",
+   "zh": "大阪高槻线",
+   "ko": "오사카타카쓰키선",
+   "vi": "Đường Osaka Takatsuki Line"
   },
   {
    "ja": "国道423号",
@@ -271,11 +432,424 @@
    "vi": "Đường National Highway Route 423"
   },
   {
+   "ja": "大阪八尾線",
+   "en": "Osaka Yao Line",
+   "zh": "大阪八尾线",
+   "ko": "오사카야오선",
+   "vi": "Đường Osaka Yao Line"
+  },
+  {
+   "ja": "道意線",
+   "en": "道意線",
+   "zh": "道意线",
+   "ko": "道意線",
+   "vi": "道意線"
+  },
+  {
+   "ja": "花博通",
+   "en": "Hanahaku Dōri Street",
+   "zh": "花博通",
+   "ko": "하나하쿠도리",
+   "vi": "Đường Hanahaku Dōri Street"
+  },
+  {
+   "ja": "大浪通",
+   "en": "Onami-dori",
+   "zh": "大浪通",
+   "ko": "오나미도리",
+   "vi": "Đường Onami-dori"
+  },
+  {
+   "ja": "大阪伊丹線",
+   "en": "Osaka Itami Line",
+   "zh": "大阪伊丹线",
+   "ko": "오사카이타미선",
+   "vi": "Đường Osaka Itami Line"
+  },
+  {
+   "ja": "鶴見通",
+   "en": "Tsurumi-dori",
+   "zh": "鶴見通",
+   "ko": "쓰루미도리",
+   "vi": "Đường Tsurumi-dori"
+  },
+  {
+   "ja": "熊野大阪線",
+   "en": "Kumano Osaka Line",
+   "zh": "熊野大阪线",
+   "ko": "구마노오사카선",
+   "vi": "Đường Kumano Osaka Line"
+  },
+  {
+   "ja": "庚申街道",
+   "en": "庚申街道",
+   "zh": "庚申街道",
+   "ko": "庚申街道",
+   "vi": "庚申街道"
+  },
+  {
+   "ja": "本町通",
+   "en": "Hommachi-dōri Avenue",
+   "zh": "本町通",
+   "ko": "혼마치대로",
+   "vi": "Đường Hommachi-dōri Avenue"
+  },
+  {
+   "ja": "深野南寺方大阪線",
+   "en": "Fukunominami Terakata Osaka Line",
+   "zh": "深野南寺方大阪线",
+   "ko": "후코노미나미테라카타오사카선",
+   "vi": "Đường Fukunominami Terakata Osaka Line"
+  },
+  {
+   "ja": "高田久々知線",
+   "en": "Takada Kukuchi Line",
+   "zh": "高田久々知线",
+   "ko": "다카다쿠쿠치선",
+   "vi": "Đường Takada Kukuchi Line"
+  },
+  {
+   "ja": "大阪東大阪線",
+   "en": "Osaka Higashiosaka Line",
+   "zh": "大阪东大阪线",
+   "ko": "오사카히가시오사카선",
+   "vi": "Đường Osaka Higashiosaka Line"
+  },
+  {
+   "ja": "大阪吹田自転車道線",
+   "en": "Prefectural Road 801",
+   "zh": "大阪吹田自転車道线",
+   "ko": "오사카스이타지텐샤도선",
+   "vi": "Đường Prefectural Road 801"
+  },
+  {
+   "ja": "大阪港八尾線",
+   "en": "Osaka Port Yao Line",
+   "zh": "大阪港八尾线",
+   "ko": "오사카코야오선",
+   "vi": "Đường Osaka Port Yao Line"
+  },
+  {
+   "ja": "御堂筋",
+   "en": "Midosuji",
+   "zh": "御堂筋",
+   "ko": "미도스지",
+   "vi": "Đại lộ Midosuji"
+  },
+  {
+   "ja": "大和川通",
+   "en": "Yamatogawa-dori",
+   "zh": "大和川通",
+   "ko": "야마토가와도리",
+   "vi": "Đường Yamatogawa-dori"
+  },
+  {
+   "ja": "城北筋",
+   "en": "Shirokita-suji",
+   "zh": "城北筋",
+   "ko": "시로키타스지",
+   "vi": "Đường Shirokita-suji"
+  },
+  {
+   "ja": "四つ橋筋",
+   "en": "Yotsubashi-suji",
+   "zh": "四桥筋",
+   "ko": "요쓰바시스지",
+   "vi": "Đường Yotsubashi-suji"
+  },
+  {
+   "ja": "大阪和泉泉南線",
+   "en": "Osaka Izumi Sennan Line",
+   "zh": "大阪和泉泉南线",
+   "ko": "오사카이즈미센난선",
+   "vi": "Đường Osaka Izumi Sennan Line"
+  },
+  {
+   "ja": "松屋町筋",
+   "en": "Matsuyamachi-suji",
+   "zh": "松屋町筋",
+   "ko": "마쓰야마치스지",
+   "vi": "Đường Matsuyamachi-suji"
+  },
+  {
+   "ja": "北大日竜田線",
+   "en": "Kitadainichi Tatsuta Line",
+   "zh": "北大日竜田线",
+   "ko": "기타다이니치타쓰타선",
+   "vi": "Đường Kitadainichi Tatsuta Line"
+  },
+  {
+   "ja": "米谷昆陽尼崎線",
+   "en": "Maitani Koya Amagasaki Line",
+   "zh": "米谷昆陽尼崎线",
+   "ko": "마이타니코야아마가사키선",
+   "vi": "Đường Maitani Koya Amagasaki Line"
+  },
+  {
+   "ja": "七松線",
+   "en": "七松線",
+   "zh": "七松线",
+   "ko": "七松線",
+   "vi": "七松線"
+  },
+  {
+   "ja": "神崎刀根山線",
+   "en": "神崎刀根山線",
+   "zh": "神崎刀根山线",
+   "ko": "神崎刀根山線",
+   "vi": "神崎刀根山線"
+  },
+  {
+   "ja": "山手幹線",
+   "en": "Yamate Trunk Road",
+   "zh": "山手幹线",
+   "ko": "야마테칸선",
+   "vi": "Đường Yamate Trunk Road"
+  },
+  {
+   "ja": "みてじま筋",
+   "en": "Mitejima-suji",
+   "zh": "みてじま筋",
+   "ko": "미테지마스지",
+   "vi": "Đường Mitejima-suji"
+  },
+  {
+   "ja": "姫島通",
+   "en": "Himejima Dōri Street",
+   "zh": "姫岛通",
+   "ko": "히메지마도리",
+   "vi": "Đường Himejima Dōri Street"
+  },
+  {
+   "ja": "園田橋線",
+   "en": "Sonodabashi-sen",
+   "zh": "园田桥线",
+   "ko": "Sonodabashi-sen",
+   "vi": "Đường Sonodabashi-sen"
+  },
+  {
+   "ja": "十三筋",
+   "en": "Juso-suji",
+   "zh": "十三筋",
+   "ko": "주소스지",
+   "vi": "Đường Juso-suji"
+  },
+  {
+   "ja": "猫間川筋",
+   "en": "猫間川筋",
+   "zh": "猫間川筋",
+   "ko": "猫間川筋",
+   "vi": "猫間川筋"
+  },
+  {
+   "ja": "波州通り",
+   "en": "Namisu-dori",
+   "zh": "波州通",
+   "ko": "Namisu-dori",
+   "vi": "Đường Namisu-dori"
+  },
+  {
+   "ja": "福島桜島線",
+   "en": "Sakurajima Line",
+   "zh": "福岛桜岛线",
+   "ko": "Sakurajima Line",
+   "vi": "Đường Sakurajima Line"
+  },
+  {
+   "ja": "阪南町中通",
+   "en": "阪南町中通",
+   "zh": "阪南町中通",
+   "ko": "阪南町中通",
+   "vi": "阪南町中通"
+  },
+  {
+   "ja": "尻無川右岸線",
+   "en": "尻無川右岸線",
+   "zh": "尻無川右岸线",
+   "ko": "尻無川右岸線",
+   "vi": "尻無川右岸線"
+  },
+  {
+   "ja": "フラワーロード",
+   "en": "フラワーロード",
+   "zh": "フラワーロード",
+   "ko": "フラワーロード",
+   "vi": "フラワーロード"
+  },
+  {
+   "ja": "百済大橋通",
+   "en": "百済大橋通",
+   "zh": "百済大桥通",
+   "ko": "百済大橋通",
+   "vi": "百済大橋通"
+  },
+  {
+   "ja": "海岸通",
+   "en": "Kaigan-dori",
+   "zh": "海岸通",
+   "ko": "가이간도리",
+   "vi": "Đường Kaigan-dori"
+  },
+  {
+   "ja": "尼崎港線",
+   "en": "Amagasaki Port Line",
+   "zh": "尼崎港线",
+   "ko": "아마가사키코선",
+   "vi": "Đường Amagasaki Port Line"
+  },
+  {
+   "ja": "尼崎平野線",
+   "en": "Amagasaki-Hirano Line",
+   "zh": "尼崎平野线",
+   "ko": "아마가사키히라노선",
+   "vi": "Đường Amagasaki-Hirano Line"
+  },
+  {
+   "ja": "城見通",
+   "en": "Shiromi-dori",
+   "zh": "城見通",
+   "ko": "시로미도리",
+   "vi": "Đường Shiromi-dori"
+  },
+  {
+   "ja": "大道筋",
+   "en": "Daido Street",
+   "zh": "大道筋",
+   "ko": "다이도스지",
+   "vi": "Đường Daido Street"
+  },
+  {
+   "ja": "大阪高石線",
+   "en": "Osaka Takaishi Line",
+   "zh": "大阪高石线",
+   "ko": "오사카타카이시선",
+   "vi": "Đường Osaka Takaishi Line"
+  },
+  {
+   "ja": "阪急西側南線",
+   "en": "阪急西側南線",
+   "zh": "阪急西側南线",
+   "ko": "阪急西側南線",
+   "vi": "阪急西側南線"
+  },
+  {
+   "ja": "阪南町西通",
+   "en": "阪南町西通",
+   "zh": "阪南町西通",
+   "ko": "阪南町西通",
+   "vi": "阪南町西通"
+  },
+  {
+   "ja": "美章園街道",
+   "en": "美章園街道",
+   "zh": "美章园街道",
+   "ko": "美章園街道",
+   "vi": "美章園街道"
+  },
+  {
+   "ja": "京阪国道",
+   "en": "Keihan-kokudo",
+   "zh": "京阪国道",
+   "ko": "Keihan-kokudo",
+   "vi": "Đường Keihan-kokudo"
+  },
+  {
+   "ja": "守口門真線",
+   "en": "Moriguchi Kadoma Line",
+   "zh": "守口门真线",
+   "ko": "모리구치카도마선",
+   "vi": "Đường Moriguchi Kadoma Line"
+  },
+  {
+   "ja": "中之島通",
+   "en": "Nakanoshima-dori",
+   "zh": "中之岛通",
+   "ko": "나카노시마도리",
+   "vi": "Đường Nakanoshima-dori"
+  },
+  {
+   "ja": "今川左岸通",
+   "en": "今川左岸通",
+   "zh": "今川左岸通",
+   "ko": "今川左岸通",
+   "vi": "今川左岸通"
+  },
+  {
+   "ja": "原田神崎川線",
+   "en": "原田神崎川線",
+   "zh": "原田神崎川线",
+   "ko": "原田神崎川線",
+   "vi": "原田神崎川線"
+  },
+  {
+   "ja": "布施停車場線",
+   "en": "Fuse Station Line",
+   "zh": "布施停車場线",
+   "ko": "후세테이샤조선",
+   "vi": "Đường Fuse Station Line"
+  },
+  {
+   "ja": "此花区第2013-01号線",
+   "en": "此花区第2013-01号線",
+   "zh": "此花区第2013-01号线",
+   "ko": "此花区第2013-01号線",
+   "vi": "此花区第2013-01号線"
+  },
+  {
+   "ja": "今川右岸通",
+   "en": "今川右岸通",
+   "zh": "今川右岸通",
+   "ko": "今川右岸通",
+   "vi": "今川右岸通"
+  },
+  {
+   "ja": "大阪市道浜口南港線",
+   "en": "Osaka City Road Hamaguchi Nnanko Line",
+   "zh": "大阪市道滨口南港线",
+   "ko": "오사카시도하마구치난코선",
+   "vi": "Đường Osaka City Road Hamaguchi Nnanko Line"
+  },
+  {
+   "ja": "金田門真停車場線",
+   "en": "Kinda Kadoma Station Line",
+   "zh": "金田门真停車場线",
+   "ko": "긴다카도마테이샤조선",
+   "vi": "Đường Kinda Kadoma Station Line"
+  },
+  {
+   "ja": "淀川区第2009-05号線",
+   "en": "淀川区第2009-05号線",
+   "zh": "淀川区第2009-05号线",
+   "ko": "淀川区第2009-05号線",
+   "vi": "淀川区第2009-05号線"
+  },
+  {
+   "ja": "弥生線",
+   "en": "弥生線",
+   "zh": "弥生线",
+   "ko": "弥生線",
+   "vi": "弥生線"
+  },
+  {
    "ja": "三休橋筋",
    "en": "Sankyubashi-suji",
    "zh": "三休桥筋",
    "ko": "Sankyubashi-suji",
    "vi": "Đường Sankyubashi-suji"
+  },
+  {
+   "ja": "市道第１６５号線",
+   "en": "市道第１６５号線",
+   "zh": "市道第１６５号线",
+   "ko": "市道第１６５号線",
+   "vi": "市道第１６５号線"
+  },
+  {
+   "ja": "川岸町線",
+   "en": "川岸町線",
+   "zh": "川岸町线",
+   "ko": "川岸町線",
+   "vi": "川岸町線"
   },
   {
    "ja": "新御堂筋",
@@ -299,11 +873,32 @@
    "vi": "Đường Fujinakabashisuji"
   },
   {
-   "ja": "国道1号",
-   "en": "National Highway Route 1",
-   "zh": "国道1号",
-   "ko": "National Highway Route 1",
-   "vi": "Đường National Highway Route 1"
+   "ja": "佃中央通",
+   "en": "Tsukuda-chuodori",
+   "zh": "佃中央通",
+   "ko": "Tsukuda-chuodori",
+   "vi": "Đường Tsukuda-chuodori"
+  },
+  {
+   "ja": "堺大和高田線",
+   "en": "Sakai Yamatotakada Line",
+   "zh": "堺大和高田线",
+   "ko": "사카이야마토타카다선",
+   "vi": "Đường Sakai Yamatotakada Line"
+  },
+  {
+   "ja": "市道神崎刀根山線",
+   "en": "市道神崎刀根山線",
+   "zh": "市道神崎刀根山线",
+   "ko": "市道神崎刀根山線",
+   "vi": "市道神崎刀根山線"
+  },
+  {
+   "ja": "昭和東本町線",
+   "en": "Showa Higashihonmachi Line",
+   "zh": "昭和东本町线",
+   "ko": "쇼와히가시혼마치선",
+   "vi": "Đường Showa Higashihonmachi Line"
   },
   {
    "ja": "八百屋町筋",
@@ -313,11 +908,39 @@
    "vi": "Đường Yaoyamachisuji"
   },
   {
+   "ja": "育和橋通",
+   "en": "育和橋通",
+   "zh": "育和桥通",
+   "ko": "育和橋通",
+   "vi": "育和橋通"
+  },
+  {
+   "ja": "五条通り",
+   "en": "五条通り",
+   "zh": "五条通",
+   "ko": "五条通り",
+   "vi": "五条通り"
+  },
+  {
+   "ja": "庄本牛立線",
+   "en": "Shomoto Ushidate Line",
+   "zh": "庄本牛立线",
+   "ko": "쇼모토시다테선",
+   "vi": "Đường Shomoto Ushidate Line"
+  },
+  {
    "ja": "堀川筋",
    "en": "堀川筋",
    "zh": "堀川筋",
    "ko": "堀川筋",
    "vi": "堀川筋"
+  },
+  {
+   "ja": "京都守口線",
+   "en": "Kyoto Moriguchi Line",
+   "zh": "京都守口线",
+   "ko": "교토모리구치선",
+   "vi": "Đường Kyoto Moriguchi Line"
   },
   {
    "ja": "パークス通",
@@ -348,11 +971,46 @@
    "vi": "Đường Teramachi-dori"
   },
   {
+   "ja": "橘通り",
+   "en": "橘通り",
+   "zh": "橘通",
+   "ko": "橘通り",
+   "vi": "橘通り"
+  },
+  {
+   "ja": "大阪枚岡奈良線",
+   "en": "Osaka Hiraoka Nara Line",
+   "zh": "大阪枚岡奈良线",
+   "ko": "오사카히라오카나라선",
+   "vi": "Đường Osaka Hiraoka Nara Line"
+  },
+  {
+   "ja": "庄内北回り線",
+   "en": "庄内北回り線",
+   "zh": "庄内北回线",
+   "ko": "庄内北回り線",
+   "vi": "庄内北回り線"
+  },
+  {
    "ja": "御祓筋",
    "en": "御祓筋",
    "zh": "御祓筋",
    "ko": "御祓筋",
    "vi": "御祓筋"
+  },
+  {
+   "ja": "天竺川右岸庄内線",
+   "en": "天竺川右岸庄内線",
+   "zh": "天竺川右岸庄内线",
+   "ko": "天竺川右岸庄内線",
+   "vi": "天竺川右岸庄内線"
+  },
+  {
+   "ja": "尼崎停車場西川線",
+   "en": "Amagasaki Station Nishikawa Line",
+   "zh": "尼崎停車場西川线",
+   "ko": "아마가사키테이샤조니시카와선",
+   "vi": "Đường Amagasaki Station Nishikawa Line"
   },
   {
    "ja": "市場筋",
@@ -376,6 +1034,13 @@
    "vi": "雲井橋筋"
   },
   {
+   "ja": "甲子園尼崎線",
+   "en": "Koshien Amagasaki Line",
+   "zh": "甲子园尼崎线",
+   "ko": "고시엔아마가사키선",
+   "vi": "Đường Koshien Amagasaki Line"
+  },
+  {
    "ja": "善安筋",
    "en": "善安筋",
    "zh": "善安筋",
@@ -390,11 +1055,25 @@
    "vi": "南堀江公園通"
   },
   {
+   "ja": "上柳原橋通",
+   "en": "上柳原橋通",
+   "zh": "上柳原桥通",
+   "ko": "上柳原橋通",
+   "vi": "上柳原橋通"
+  },
+  {
    "ja": "北堀江通",
    "en": "Kita Horie dori",
    "zh": "北堀江通",
    "ko": "Kita Horie dori",
    "vi": "Đường Kita Horie dori"
+  },
+  {
+   "ja": "堺港線",
+   "en": "Sakai Port Line",
+   "zh": "堺港线",
+   "ko": "사카이코선",
+   "vi": "Đường Sakai Port Line"
   },
   {
    "ja": "市道梅田線",
@@ -411,11 +1090,25 @@
    "vi": "東横堀浜筋"
   },
   {
+   "ja": "尼崎停車場線",
+   "en": "Amagasaki Station Line",
+   "zh": "尼崎停車場线",
+   "ko": "아마가사키테이샤조선",
+   "vi": "Đường Amagasaki Station Line"
+  },
+  {
    "ja": "蔵前通",
    "en": "Kuramae Dōri Street",
    "zh": "藏前通",
    "ko": "구라마에도리",
    "vi": "Đường Kuramae Dōri Street"
+  },
+  {
+   "ja": "大阪市道福島桜島線",
+   "en": "Osaka City Road Fukushima Sakurajima Line",
+   "zh": "大阪市道福岛桜岛线",
+   "ko": "오사카시도후쿠시마사쿠라지마선",
+   "vi": "Đường Osaka City Road Fukushima Sakurajima Line"
   },
   {
    "ja": "丼池筋",
@@ -425,18 +1118,39 @@
    "vi": "Đường Dobuikesuji"
   },
   {
-   "ja": "大阪高槻京都線",
-   "en": "Osaka Takatsuki Kyoto Line",
-   "zh": "大阪高槻京都线",
-   "ko": "오사카타카쓰키쿄토선",
-   "vi": "Đường Osaka Takatsuki Kyoto Line"
-  },
-  {
    "ja": "立売堀北通",
    "en": "立売堀北通",
    "zh": "立売堀北通",
    "ko": "立売堀北通",
    "vi": "立売堀北通"
+  },
+  {
+   "ja": "幸福橋通",
+   "en": "幸福橋通",
+   "zh": "幸福桥通",
+   "ko": "幸福橋通",
+   "vi": "幸福橋通"
+  },
+  {
+   "ja": "都橋通",
+   "en": "都橋通",
+   "zh": "都桥通",
+   "ko": "都橋通",
+   "vi": "都橋通"
+  },
+  {
+   "ja": "下丁之田橋通",
+   "en": "下丁之田橋通",
+   "zh": "下丁之田桥通",
+   "ko": "下丁之田橋通",
+   "vi": "下丁之田橋通"
+  },
+  {
+   "ja": "緑橋通",
+   "en": "緑橋通",
+   "zh": "緑桥通",
+   "ko": "緑橋通",
+   "vi": "緑橋通"
   },
   {
    "ja": "西長堀南通",
@@ -446,11 +1160,32 @@
    "vi": "西長堀南通"
   },
   {
+   "ja": "昭和橋通",
+   "en": "昭和橋通",
+   "zh": "昭和桥通",
+   "ko": "昭和橋通",
+   "vi": "昭和橋通"
+  },
+  {
    "ja": "京町堀通",
    "en": "京町堀通",
    "zh": "京町堀通",
    "ko": "京町堀通",
    "vi": "京町堀通"
+  },
+  {
+   "ja": "大阪生駒線",
+   "en": "Osaka Ikoma Line",
+   "zh": "大阪生駒线",
+   "ko": "오사카이코마선",
+   "vi": "Đường Osaka Ikoma Line"
+  },
+  {
+   "ja": "大物線",
+   "en": "Daimotsu sen",
+   "zh": "大物线",
+   "ko": "Daimotsu sen",
+   "vi": "Đường Daimotsu sen"
   },
   {
    "ja": "旧土佐堀通",
@@ -481,6 +1216,20 @@
    "vi": "立売堀南通"
   },
   {
+   "ja": "阪急西側庄内線",
+   "en": "阪急西側庄内線",
+   "zh": "阪急西側庄内线",
+   "ko": "阪急西側庄内線",
+   "vi": "阪急西側庄内線"
+  },
+  {
+   "ja": "伊予目橋通",
+   "en": "伊予目橋通",
+   "zh": "伊予目桥通",
+   "ko": "伊予目橋通",
+   "vi": "伊予目橋通"
+  },
+  {
    "ja": "堂島浜通",
    "en": "Dojima-Hama-dori",
    "zh": "堂岛滨通",
@@ -488,11 +1237,39 @@
    "vi": "Đường Dojima-Hama-dori"
   },
   {
+   "ja": "修徳橋通",
+   "en": "修徳橋通",
+   "zh": "修徳桥通",
+   "ko": "修徳橋通",
+   "vi": "修徳橋通"
+  },
+  {
    "ja": "大阪市道中津太子橋線",
    "en": "Nakatsu-Taishibashi Line",
    "zh": "大阪市道中津太子桥线",
    "ko": "나카쓰 다이시바시선",
    "vi": "Đường Nakatsu-Taishibashi Line"
+  },
+  {
+   "ja": "駒川左岸通",
+   "en": "駒川左岸通",
+   "zh": "駒川左岸通",
+   "ko": "駒川左岸通",
+   "vi": "駒川左岸通"
+  },
+  {
+   "ja": "生野橋通",
+   "en": "生野橋通",
+   "zh": "生野桥通",
+   "ko": "生野橋通",
+   "vi": "生野橋通"
+  },
+  {
+   "ja": "庄本神崎川線",
+   "en": "庄本神崎川線",
+   "zh": "庄本神崎川线",
+   "ko": "庄本神崎川線",
+   "vi": "庄本神崎川線"
   },
   {
    "ja": "内久宝寺町通",
@@ -509,6 +1286,20 @@
    "vi": "渡辺筋"
   },
   {
+   "ja": "大正橋通",
+   "en": "大正橋通",
+   "zh": "大正桥通",
+   "ko": "大正橋通",
+   "vi": "大正橋通"
+  },
+  {
+   "ja": "俊徳街道",
+   "en": "俊徳街道",
+   "zh": "俊徳街道",
+   "ko": "俊徳街道",
+   "vi": "俊徳街道"
+  },
+  {
    "ja": "新町通",
    "en": "新町通",
    "zh": "新町通",
@@ -523,11 +1314,39 @@
    "vi": "Đường Konohanacho-suji"
   },
   {
+   "ja": "東今川橋通",
+   "en": "東今川橋通",
+   "zh": "东今川桥通",
+   "ko": "東今川橋通",
+   "vi": "東今川橋通"
+  },
+  {
+   "ja": "市道第７５号線",
+   "en": "市道第７５号線",
+   "zh": "市道第７５号线",
+   "ko": "市道第７５号線",
+   "vi": "市道第７５号線"
+  },
+  {
+   "ja": "恵橋通",
+   "en": "恵橋通",
+   "zh": "恵桥通",
+   "ko": "恵橋通",
+   "vi": "恵橋通"
+  },
+  {
    "ja": "周防町筋",
    "en": "Suomachi-dori",
    "zh": "周防町筋",
    "ko": "스오마치스지",
    "vi": "Đường Suomachi-dori"
+  },
+  {
+   "ja": "庄内南１号線",
+   "en": "庄内南１号線",
+   "zh": "庄内南１号线",
+   "ko": "庄内南１号線",
+   "vi": "庄内南１号線"
   },
   {
    "ja": "三津寺筋",
@@ -558,11 +1377,39 @@
    "vi": "順慶町通"
   },
   {
-   "ja": "みなと通",
-   "en": "Minato-dori",
-   "zh": "みなと通",
-   "ko": "미나토대로",
-   "vi": "Đường Minato-dori"
+   "ja": "地友橋通",
+   "en": "地友橋通",
+   "zh": "地友桥通",
+   "ko": "地友橋通",
+   "vi": "地友橋通"
+  },
+  {
+   "ja": "今橋通",
+   "en": "Imabashi-dori",
+   "zh": "今桥通",
+   "ko": "Imabashi-dori",
+   "vi": "Đường Imabashi-dori"
+  },
+  {
+   "ja": "東港線通",
+   "en": "東港線通",
+   "zh": "东港线通",
+   "ko": "東港線通",
+   "vi": "東港線通"
+  },
+  {
+   "ja": "琴浦通り",
+   "en": "琴浦通り",
+   "zh": "琴浦通",
+   "ko": "琴浦通り",
+   "vi": "琴浦通り"
+  },
+  {
+   "ja": "芝美橋通",
+   "en": "芝美橋通",
+   "zh": "芝美桥通",
+   "ko": "芝美橋通",
+   "vi": "芝美橋通"
   },
   {
    "ja": "大宝寺通",
@@ -579,11 +1426,25 @@
    "vi": "Đường Koraibashi-dori"
   },
   {
+   "ja": "市道第４１号線の６",
+   "en": "市道第４１号線の６",
+   "zh": "市道第４１号线の６",
+   "ko": "市道第４１号線の６",
+   "vi": "市道第４１号線の６"
+  },
+  {
    "ja": "佐野屋橋筋",
    "en": "Sanoyabashi Street",
    "zh": "佐野屋桥筋",
    "ko": "사노야바시스지",
    "vi": "Đường Sanoyabashi Street"
+  },
+  {
+   "ja": "平等橋通",
+   "en": "平等橋通",
+   "zh": "平等桥通",
+   "ko": "平等橋通",
+   "vi": "平等橋通"
   },
   {
    "ja": "八幡筋",
@@ -600,11 +1461,74 @@
    "vi": "南久宝寺町通"
   },
   {
+   "ja": "記念橋通",
+   "en": "記念橋通",
+   "zh": "記念桥通",
+   "ko": "記念橋通",
+   "vi": "記念橋通"
+  },
+  {
+   "ja": "上辻橋通",
+   "en": "上辻橋通",
+   "zh": "上辻桥通",
+   "ko": "上辻橋通",
+   "vi": "上辻橋通"
+  },
+  {
+   "ja": "喜連環濠道",
+   "en": "喜連環濠道",
+   "zh": "喜連环濠道",
+   "ko": "喜連環濠道",
+   "vi": "喜連環濠道"
+  },
+  {
+   "ja": "吉野筋",
+   "en": "吉野筋",
+   "zh": "吉野筋",
+   "ko": "吉野筋",
+   "vi": "吉野筋"
+  },
+  {
+   "ja": "鍛冶屋町筋",
+   "en": "Kajiyachō-suji Street",
+   "zh": "鍛冶屋町筋",
+   "ko": "Kajiyachō-suji Street",
+   "vi": "Đường Kajiyachō-suji Street"
+  },
+  {
    "ja": "魚棚筋",
    "en": "魚棚筋",
    "zh": "魚棚筋",
    "ko": "魚棚筋",
    "vi": "魚棚筋"
+  },
+  {
+   "ja": "鶴浜通",
+   "en": "鶴浜通",
+   "zh": "鶴滨通",
+   "ko": "鶴浜通",
+   "vi": "鶴浜通"
+  },
+  {
+   "ja": "穂積菰江線",
+   "en": "穂積菰江線",
+   "zh": "穂積菰江线",
+   "ko": "穂積菰江線",
+   "vi": "穂積菰江線"
+  },
+  {
+   "ja": "我堂金岡線",
+   "en": "Gado Kanaoka Line",
+   "zh": "我堂金岡线",
+   "ko": "가도카나오카선",
+   "vi": "Đường Gado Kanaoka Line"
+  },
+  {
+   "ja": "北育和橋通",
+   "en": "北育和橋通",
+   "zh": "北育和桥通",
+   "ko": "北育和橋通",
+   "vi": "北育和橋通"
   },
   {
    "ja": "河内町筋",
@@ -628,11 +1552,25 @@
    "vi": "Đường Unagidani Minami-dori"
   },
   {
+   "ja": "東成通",
+   "en": "東成通",
+   "zh": "东成通",
+   "ko": "東成通",
+   "vi": "東成通"
+  },
+  {
    "ja": "塩町通",
    "en": "塩町通",
    "zh": "塩町通",
    "ko": "塩町通",
    "vi": "塩町通"
+  },
+  {
+   "ja": "福崎町通",
+   "en": "福崎町通",
+   "zh": "福崎町通",
+   "ko": "福崎町通",
+   "vi": "福崎町通"
   },
   {
    "ja": "博労町通",
@@ -663,11 +1601,18 @@
    "vi": "北久宝寺町通"
   },
   {
-   "ja": "今橋通",
-   "en": "Imabashi-dori",
-   "zh": "今桥通",
-   "ko": "Imabashi-dori",
-   "vi": "Đường Imabashi-dori"
+   "ja": "鳴門川右岸通",
+   "en": "鳴門川右岸通",
+   "zh": "鳴门川右岸通",
+   "ko": "鳴門川右岸通",
+   "vi": "鳴門川右岸通"
+  },
+  {
+   "ja": "広田橋通",
+   "en": "広田橋通",
+   "zh": "広田桥通",
+   "ko": "広田橋通",
+   "vi": "広田橋通"
   },
   {
    "ja": "与力町筋",
@@ -677,18 +1622,74 @@
    "vi": "Đường Yorikimachi-suji"
   },
   {
-   "ja": "城見通",
-   "en": "Shiromi-dori",
-   "zh": "城見通",
-   "ko": "시로미도리",
-   "vi": "Đường Shiromi-dori"
+   "ja": "若宮橋通",
+   "en": "若宮橋通",
+   "zh": "若宮桥通",
+   "ko": "若宮橋通",
+   "vi": "若宮橋通"
   },
   {
-   "ja": "あべの筋",
-   "en": "Abeno-suji",
-   "zh": "あべの筋",
-   "ko": "아베노스지",
-   "vi": "Đường Abeno-suji"
+   "ja": "此花区第８３０１号線",
+   "en": "此花区第８３０１号線",
+   "zh": "此花区第８３０１号线",
+   "ko": "此花区第８３０１号線",
+   "vi": "此花区第８３０１号線"
+  },
+  {
+   "ja": "尼崎市道戸ノ内52号伊勢田線の2",
+   "en": "尼崎市道戸ノ内52号伊勢田線の2",
+   "zh": "尼崎市道戸之内52号伊勢田线の2",
+   "ko": "尼崎市道戸ノ内52号伊勢田線の2",
+   "vi": "尼崎市道戸ノ内52号伊勢田線の2"
+  },
+  {
+   "ja": "駒川橋通",
+   "en": "駒川橋通",
+   "zh": "駒川桥通",
+   "ko": "駒川橋通",
+   "vi": "駒川橋通"
+  },
+  {
+   "ja": "六中東千成小学校線",
+   "en": "六中東千成小学校線",
+   "zh": "六中东千成小学校线",
+   "ko": "六中東千成小学校線",
+   "vi": "六中東千成小学校線"
+  },
+  {
+   "ja": "高川堤防線",
+   "en": "高川堤防線",
+   "zh": "高川堤防线",
+   "ko": "高川堤防線",
+   "vi": "高川堤防線"
+  },
+  {
+   "ja": "中吉橋通",
+   "en": "中吉橋通",
+   "zh": "中吉桥通",
+   "ko": "中吉橋通",
+   "vi": "中吉橋通"
+  },
+  {
+   "ja": "桜島堤防筋線",
+   "en": "桜島堤防筋線",
+   "zh": "桜岛堤防筋线",
+   "ko": "桜島堤防筋線",
+   "vi": "桜島堤防筋線"
+  },
+  {
+   "ja": "希望橋通",
+   "en": "希望橋通",
+   "zh": "希望桥通",
+   "ko": "希望橋通",
+   "vi": "希望橋通"
+  },
+  {
+   "ja": "庄内中央線",
+   "en": "庄内中央線",
+   "zh": "庄内中央线",
+   "ko": "庄内中央線",
+   "vi": "庄内中央線"
   },
   {
    "ja": "旧天満橋筋",
@@ -696,6 +1697,27 @@
    "zh": "旧天满桥筋",
    "ko": "旧天満橋筋",
    "vi": "旧天満橋筋"
+  },
+  {
+   "ja": "大阪市道大阪環状線",
+   "en": "Osaka-Kanjo Line",
+   "zh": "大阪市道大阪环状线",
+   "ko": "오사카 간조선",
+   "vi": "Đường Osaka-Kanjo Line"
+  },
+  {
+   "ja": "加美巽川通",
+   "en": "加美巽川通",
+   "zh": "加美巽川通",
+   "ko": "加美巽川通",
+   "vi": "加美巽川通"
+  },
+  {
+   "ja": "寿橋通",
+   "en": "寿橋通",
+   "zh": "寿桥通",
+   "ko": "寿橋通",
+   "vi": "寿橋通"
   },
   {
    "ja": "浮世小路",
@@ -712,6 +1734,13 @@
    "vi": "Đường Kanayacho-suji"
   },
   {
+   "ja": "柳田小の１橋通",
+   "en": "柳田小の１橋通",
+   "zh": "柳田小の１桥通",
+   "ko": "柳田小の１橋通",
+   "vi": "柳田小の１橋通"
+  },
+  {
    "ja": "岩井町筋",
    "en": "岩井町筋",
    "zh": "岩井町筋",
@@ -726,6 +1755,13 @@
    "vi": "Đường Shimmei-suji"
   },
   {
+   "ja": "繁栄橋通",
+   "en": "繁栄橋通",
+   "zh": "繁栄桥通",
+   "ko": "繁栄橋通",
+   "vi": "繁栄橋通"
+  },
+  {
    "ja": "淀川リバーサイド1号線",
    "en": "Yodogawa Riverside Line 1",
    "zh": "淀川リバーサイド1号线",
@@ -733,11 +1769,18 @@
    "vi": "Đường Yodogawa Riverside Line 1"
   },
   {
-   "ja": "大浪通",
-   "en": "Onami-dori",
-   "zh": "大浪通",
-   "ko": "오나미도리",
-   "vi": "Đường Onami-dori"
+   "ja": "近松線",
+   "en": "Chikamatu-sen",
+   "zh": "近松线",
+   "ko": "Chikamatu-sen",
+   "vi": "Đường Chikamatu-sen"
+  },
+  {
+   "ja": "長木橋通",
+   "en": "長木橋通",
+   "zh": "长木桥通",
+   "ko": "長木橋通",
+   "vi": "長木橋通"
   },
   {
    "ja": "常安町通",
@@ -754,6 +1797,13 @@
    "vi": "Đường Dojima-Kami-dori"
   },
   {
+   "ja": "野田小曽根線",
+   "en": "野田小曽根線",
+   "zh": "野田小曾根线",
+   "ko": "野田小曽根線",
+   "vi": "野田小曽根線"
+  },
+  {
    "ja": "溝之側筋",
    "en": "Mizonogawa Fuji",
    "zh": "溝之側筋",
@@ -768,6 +1818,27 @@
    "vi": "大手通"
   },
   {
+   "ja": "行当橋通",
+   "en": "行当橋通",
+   "zh": "行当桥通",
+   "ko": "行当橋通",
+   "vi": "行当橋通"
+  },
+  {
+   "ja": "大和田千舟線",
+   "en": "Owada Chifune Line",
+   "zh": "大和田千舟线",
+   "ko": "오와다치후네선",
+   "vi": "Đường Owada Chifune Line"
+  },
+  {
+   "ja": "楯原橋通",
+   "en": "楯原橋通",
+   "zh": "楯原桥通",
+   "ko": "楯原橋通",
+   "vi": "楯原橋通"
+  },
+  {
    "ja": "神山筋",
    "en": "神山筋",
    "zh": "神山筋",
@@ -780,6 +1851,13 @@
    "zh": "清堀町通",
    "ko": "清堀町通",
    "vi": "清堀町通"
+  },
+  {
+   "ja": "栄橋通",
+   "en": "栄橋通",
+   "zh": "栄桥通",
+   "ko": "栄橋通",
+   "vi": "栄橋通"
   },
   {
    "ja": "新町南通",
@@ -810,11 +1888,25 @@
    "vi": "Đường Unagidani Kita-dori"
   },
   {
-   "ja": "俊徳街道",
-   "en": "俊徳街道",
-   "zh": "俊徳街道",
-   "ko": "俊徳街道",
-   "vi": "俊徳街道"
+   "ja": "天神筋",
+   "en": "Tenjin-suji Street",
+   "zh": "天神筋",
+   "ko": "Tenjin-suji Street",
+   "vi": "Đường Tenjin-suji Street"
+  },
+  {
+   "ja": "水門橋通",
+   "en": "水門橋通",
+   "zh": "水门桥通",
+   "ko": "水門橋通",
+   "vi": "水門橋通"
+  },
+  {
+   "ja": "福永小の一橋通",
+   "en": "福永小の一橋通",
+   "zh": "福永小の一桥通",
+   "ko": "福永小の一橋通",
+   "vi": "福永小の一橋通"
   },
   {
    "ja": "久太郎町通",
@@ -838,6 +1930,13 @@
    "vi": "伊勢町筋"
   },
   {
+   "ja": "神社通",
+   "en": "神社通",
+   "zh": "神社通",
+   "ko": "神社通",
+   "vi": "神社通"
+  },
+  {
    "ja": "稲荷前筋",
    "en": "稲荷前筋",
    "zh": "稻荷前筋",
@@ -850,6 +1949,34 @@
    "zh": "内安堂寺町通",
    "ko": "内安堂寺町通",
    "vi": "内安堂寺町通"
+  },
+  {
+   "ja": "加美末次橋通",
+   "en": "加美末次橋通",
+   "zh": "加美末次桥通",
+   "ko": "加美末次橋通",
+   "vi": "加美末次橋通"
+  },
+  {
+   "ja": "北島通",
+   "en": "北島通",
+   "zh": "北岛通",
+   "ko": "北島通",
+   "vi": "北島通"
+  },
+  {
+   "ja": "生中橋通",
+   "en": "Iku-Chu Bashi",
+   "zh": "生中桥通",
+   "ko": "Iku-Chu Bashi",
+   "vi": "Đường Iku-Chu Bashi"
+  },
+  {
+   "ja": "二条通",
+   "en": "二条通",
+   "zh": "二条通",
+   "ko": "二条通",
+   "vi": "二条通"
   },
   {
    "ja": "表門筋",
@@ -873,6 +2000,13 @@
    "vi": "南同心町筋"
   },
   {
+   "ja": "梅町１号線",
+   "en": "梅町１号線",
+   "zh": "梅町１号线",
+   "ko": "梅町１号線",
+   "vi": "梅町１号線"
+  },
+  {
    "ja": "五十間筋",
    "en": "五十間筋",
    "zh": "五十間筋",
@@ -887,11 +2021,46 @@
    "vi": "靱中通"
   },
   {
+   "ja": "淀川区第8201号線",
+   "en": "淀川区第8201号線",
+   "zh": "淀川区第8201号线",
+   "ko": "淀川区第8201号線",
+   "vi": "淀川区第8201号線"
+  },
+  {
    "ja": "東梅ヶ枝町筋",
    "en": "Higashiumegaecho-suji",
    "zh": "东梅之枝町筋",
    "ko": "히가시우메가에초스지",
    "vi": "Đường Higashiumegaecho-suji"
+  },
+  {
+   "ja": "渋川橋通",
+   "en": "渋川橋通",
+   "zh": "渋川桥通",
+   "ko": "渋川橋通",
+   "vi": "渋川橋通"
+  },
+  {
+   "ja": "姫福通",
+   "en": "姫福通",
+   "zh": "姫福通",
+   "ko": "姫福通",
+   "vi": "姫福通"
+  },
+  {
+   "ja": "淀川区第1431号線",
+   "en": "淀川区第1431号線",
+   "zh": "淀川区第1431号线",
+   "ko": "淀川区第1431号線",
+   "vi": "淀川区第1431号線"
+  },
+  {
+   "ja": "旧放出街道",
+   "en": "旧放出街道",
+   "zh": "旧放出街道",
+   "ko": "旧放出街道",
+   "vi": "旧放出街道"
   },
   {
    "ja": "阿波堀通",
@@ -908,11 +2077,81 @@
    "vi": "阿波座南通"
   },
   {
+   "ja": "宮前橋通",
+   "en": "宮前橋通",
+   "zh": "宮前桥通",
+   "ko": "宮前橋通",
+   "vi": "宮前橋通"
+  },
+  {
+   "ja": "柳田小の2橋通",
+   "en": "柳田小の2橋通",
+   "zh": "柳田小の2桥通",
+   "ko": "柳田小の2橋通",
+   "vi": "柳田小の2橋通"
+  },
+  {
+   "ja": "中柳田橋通",
+   "en": "中柳田橋通",
+   "zh": "中柳田桥通",
+   "ko": "中柳田橋通",
+   "vi": "中柳田橋通"
+  },
+  {
+   "ja": "市道第８７号線の１",
+   "en": "市道第８７号線の１",
+   "zh": "市道第８７号线の１",
+   "ko": "市道第８７号線の１",
+   "vi": "市道第８７号線の１"
+  },
+  {
+   "ja": "市道第８７号線",
+   "en": "市道第８７号線",
+   "zh": "市道第８７号线",
+   "ko": "市道第８７号線",
+   "vi": "市道第８７号線"
+  },
+  {
+   "ja": "長洲線",
+   "en": "Nagasusen",
+   "zh": "长洲线",
+   "ko": "Nagasusen",
+   "vi": "Đường Nagasusen"
+  },
+  {
+   "ja": "四条橋通",
+   "en": "四条橋通",
+   "zh": "四条桥通",
+   "ko": "四条橋通",
+   "vi": "四条橋通"
+  },
+  {
    "ja": "大国町筋",
    "en": "Daikokuchō suji",
    "zh": "大国町筋",
    "ko": "Daikokuchō suji",
    "vi": "Đường Daikokuchō suji"
+  },
+  {
+   "ja": "公園通",
+   "en": "公園通",
+   "zh": "公园通",
+   "ko": "公園通",
+   "vi": "公園通"
+  },
+  {
+   "ja": "上高室橋通",
+   "en": "上高室橋通",
+   "zh": "上高室桥通",
+   "ko": "上高室橋通",
+   "vi": "上高室橋通"
+  },
+  {
+   "ja": "桜島本通線",
+   "en": "桜島本通線",
+   "zh": "桜岛本通线",
+   "ko": "桜島本通線",
+   "vi": "桜島本通線"
   },
   {
    "ja": "安土町通",
@@ -950,11 +2189,67 @@
    "vi": "Đường Tsuyunotenjin-Omotemon-suji"
   },
   {
+   "ja": "中桑原橋通",
+   "en": "中桑原橋通",
+   "zh": "中桑原桥通",
+   "ko": "中桑原橋通",
+   "vi": "中桑原橋通"
+  },
+  {
+   "ja": "潤橋通",
+   "en": "潤橋通",
+   "zh": "潤桥通",
+   "ko": "潤橋通",
+   "vi": "潤橋通"
+  },
+  {
+   "ja": "駒鳥橋通",
+   "en": "駒鳥橋通",
+   "zh": "駒鳥桥通",
+   "ko": "駒鳥橋通",
+   "vi": "駒鳥橋通"
+  },
+  {
+   "ja": "天神橋通",
+   "en": "天神橋通",
+   "zh": "天神桥通",
+   "ko": "天神橋通",
+   "vi": "天神橋通"
+  },
+  {
    "ja": "旅篭町筋",
    "en": "旅篭町筋",
    "zh": "旅篭町筋",
    "ko": "旅篭町筋",
    "vi": "旅篭町筋"
+  },
+  {
+   "ja": "大阪市道難波境川線",
+   "en": "Osaka City Road Nanba Sakaigawa Line",
+   "zh": "大阪市道難波境川线",
+   "ko": "오사카시도난바사카이가와선",
+   "vi": "Đường Osaka City Road Nanba Sakaigawa Line"
+  },
+  {
+   "ja": "上桑原橋通",
+   "en": "上桑原橋通",
+   "zh": "上桑原桥通",
+   "ko": "上桑原橋通",
+   "vi": "上桑原橋通"
+  },
+  {
+   "ja": "大地橋通",
+   "en": "大地橋通",
+   "zh": "大地桥通",
+   "ko": "大地橋通",
+   "vi": "大地橋通"
+  },
+  {
+   "ja": "新町筋",
+   "en": "Shimmachi-suji Street",
+   "zh": "新町筋",
+   "ko": "Shimmachi-suji Street",
+   "vi": "Đường Shimmachi-suji Street"
   },
   {
    "ja": "東雲町通",
@@ -964,18 +2259,18 @@
    "vi": "東雲町通"
   },
   {
-   "ja": "石切大阪線",
-   "en": "Ishikiri Osaka Line",
-   "zh": "石切大阪线",
-   "ko": "이시키리오사카선",
-   "vi": "Đường Ishikiri Osaka Line"
-  },
-  {
    "ja": "富田町筋",
    "en": "Tondacho-suji",
    "zh": "富田町筋",
    "ko": "돈다초스지",
    "vi": "Đường Tondacho-suji"
+  },
+  {
+   "ja": "下宮前橋通",
+   "en": "下宮前橋通",
+   "zh": "下宮前桥通",
+   "ko": "下宮前橋通",
+   "vi": "下宮前橋通"
   },
   {
    "ja": "高岸橋筋",
@@ -999,6 +2294,20 @@
    "vi": "阿波座中通"
   },
   {
+   "ja": "中道筋",
+   "en": "中道筋",
+   "zh": "中道筋",
+   "ko": "中道筋",
+   "vi": "中道筋"
+  },
+  {
+   "ja": "内代橋通",
+   "en": "内代橋通",
+   "zh": "内代桥通",
+   "ko": "内代橋通",
+   "vi": "内代橋通"
+  },
+  {
    "ja": "御霊筋",
    "en": "御霊筋",
    "zh": "御霊筋",
@@ -1013,11 +2322,60 @@
    "vi": "Đường Yazaemon bashi suji"
   },
   {
+   "ja": "上丁之田橋通",
+   "en": "上丁之田橋通",
+   "zh": "上丁之田桥通",
+   "ko": "上丁之田橋通",
+   "vi": "上丁之田橋通"
+  },
+  {
+   "ja": "南海岸通",
+   "en": "南海岸通",
+   "zh": "南海岸通",
+   "ko": "南海岸通",
+   "vi": "南海岸通"
+  },
+  {
+   "ja": "近大前商店街",
+   "en": "近大前商店街",
+   "zh": "近大前商店街",
+   "ko": "近大前商店街",
+   "vi": "近大前商店街"
+  },
+  {
+   "ja": "千成町第６号線",
+   "en": "千成町第６号線",
+   "zh": "千成町第６号线",
+   "ko": "千成町第６号線",
+   "vi": "千成町第６号線"
+  },
+  {
+   "ja": "大平橋通",
+   "en": "大平橋通",
+   "zh": "大平桥通",
+   "ko": "大平橋通",
+   "vi": "大平橋通"
+  },
+  {
+   "ja": "東海岸町線の１",
+   "en": "東海岸町線の１",
+   "zh": "东海岸町线の１",
+   "ko": "東海岸町線の１",
+   "vi": "東海岸町線の１"
+  },
+  {
    "ja": "勘助橋筋",
    "en": "Kansuke bashi suji",
    "zh": "勘助桥筋",
    "ko": "Kansuke bashi suji",
    "vi": "Đường Kansuke bashi suji"
+  },
+  {
+   "ja": "大和橋通",
+   "en": "大和橋通",
+   "zh": "大和桥通",
+   "ko": "大和橋通",
+   "vi": "大和橋通"
   },
   {
    "ja": "八尾町筋",
@@ -1034,11 +2392,53 @@
    "vi": "玉水橋筋"
   },
   {
+   "ja": "加美大芝町通",
+   "en": "加美大芝町通",
+   "zh": "加美大芝町通",
+   "ko": "加美大芝町通",
+   "vi": "加美大芝町通"
+  },
+  {
+   "ja": "庚申橋通",
+   "en": "庚申橋通",
+   "zh": "庚申桥通",
+   "ko": "庚申橋通",
+   "vi": "庚申橋通"
+  },
+  {
+   "ja": "触合橋通",
+   "en": "触合橋通",
+   "zh": "触合桥通",
+   "ko": "触合橋通",
+   "vi": "触合橋通"
+  },
+  {
+   "ja": "四条通",
+   "en": "四条通",
+   "zh": "四条通",
+   "ko": "四条通",
+   "vi": "四条通"
+  },
+  {
    "ja": "天王寺区第４２号線",
    "en": "天王寺区第４２号線",
    "zh": "天王寺区第４２号线",
    "ko": "天王寺区第４２号線",
    "vi": "天王寺区第４２号線"
+  },
+  {
+   "ja": "大市筋",
+   "en": "Ōichi-suji Street",
+   "zh": "大市筋",
+   "ko": "Ōichi-suji Street",
+   "vi": "Đường Ōichi-suji Street"
+  },
+  {
+   "ja": "竹島本通",
+   "en": "Camino St.",
+   "zh": "竹岛本通",
+   "ko": "Camino St.",
+   "vi": "Đường Camino St."
   },
   {
    "ja": "裏町筋",
@@ -1062,11 +2462,18 @@
    "vi": "内平野町通"
   },
   {
-   "ja": "都橋通",
-   "en": "都橋通",
-   "zh": "都桥通",
-   "ko": "都橋通",
-   "vi": "都橋通"
+   "ja": "堺狭山線",
+   "en": "Sakai Sayama Line",
+   "zh": "堺狭山线",
+   "ko": "사카이사야마선",
+   "vi": "Đường Sakai Sayama Line"
+  },
+  {
+   "ja": "桜通",
+   "en": "桜通",
+   "zh": "桜通",
+   "ko": "桜通",
+   "vi": "桜通"
   },
   {
    "ja": "島町通",
@@ -1076,6 +2483,55 @@
    "vi": "島町通"
   },
   {
+   "ja": "上水時橋通",
+   "en": "上水時橋通",
+   "zh": "上水時桥通",
+   "ko": "上水時橋通",
+   "vi": "上水時橋通"
+  },
+  {
+   "ja": "水時橋通",
+   "en": "水時橋通",
+   "zh": "水時桥通",
+   "ko": "水時橋通",
+   "vi": "水時橋通"
+  },
+  {
+   "ja": "服部西町穂積線",
+   "en": "服部西町穂積線",
+   "zh": "服部西町穂積线",
+   "ko": "服部西町穂積線",
+   "vi": "服部西町穂積線"
+  },
+  {
+   "ja": "市道第１５号線",
+   "en": "市道第１５号線",
+   "zh": "市道第１５号线",
+   "ko": "市道第１５号線",
+   "vi": "市道第１５号線"
+  },
+  {
+   "ja": "如意地蔵尊通",
+   "en": "如意地蔵尊通",
+   "zh": "如意地藏尊通",
+   "ko": "如意地蔵尊通",
+   "vi": "如意地蔵尊通"
+  },
+  {
+   "ja": "ピッコロ通",
+   "en": "ピッコロ通",
+   "zh": "ピッコロ通",
+   "ko": "ピッコロ通",
+   "vi": "ピッコロ通"
+  },
+  {
+   "ja": "下女辻橋通",
+   "en": "下女辻橋通",
+   "zh": "下女辻桥通",
+   "ko": "下女辻橋通",
+   "vi": "下女辻橋通"
+  },
+  {
    "ja": "天王寺町線",
    "en": "天王寺町線",
    "zh": "天王寺町线",
@@ -1083,11 +2539,32 @@
    "vi": "天王寺町線"
   },
   {
+   "ja": "本町通り",
+   "en": "Honmachidori",
+   "zh": "本町通",
+   "ko": "혼마치도리",
+   "vi": "Đường Honmachidori"
+  },
+  {
+   "ja": "音大通り線",
+   "en": "音大通り線",
+   "zh": "音大通线",
+   "ko": "音大通り線",
+   "vi": "音大通り線"
+  },
+  {
    "ja": "問屋町筋",
    "en": "問屋町筋",
    "zh": "問屋町筋",
    "ko": "問屋町筋",
    "vi": "問屋町筋"
+  },
+  {
+   "ja": "疎開道路",
+   "en": "Evacuation Road",
+   "zh": "疎開道路",
+   "ko": "소카이도로",
+   "vi": "Đường Evacuation Road"
   },
   {
    "ja": "釣鐘町通",
@@ -1118,6 +2595,13 @@
    "vi": "内淡路町通"
   },
   {
+   "ja": "彫刻の道",
+   "en": "彫刻の道",
+   "zh": "彫刻の道",
+   "ko": "彫刻の道",
+   "vi": "彫刻の道"
+  },
+  {
    "ja": "糸屋町通",
    "en": "糸屋町通",
    "zh": "糸屋町通",
@@ -1132,11 +2616,25 @@
    "vi": "北国分町筋"
   },
   {
+   "ja": "東小路商店街",
+   "en": "東小路商店街",
+   "zh": "东小路商店街",
+   "ko": "東小路商店街",
+   "vi": "東小路商店街"
+  },
+  {
    "ja": "竹屋町筋",
    "en": "竹屋町筋",
    "zh": "竹屋町筋",
    "ko": "竹屋町筋",
    "vi": "竹屋町筋"
+  },
+  {
+   "ja": "八幡屋宝町通",
+   "en": "八幡屋宝町通",
+   "zh": "八幡屋宝町通",
+   "ko": "八幡屋宝町通",
+   "vi": "八幡屋宝町通"
   },
   {
    "ja": "炭屋町筋",
@@ -1160,11 +2658,11 @@
    "vi": "八丁目東寺町筋"
   },
   {
-   "ja": "鍛冶屋町筋",
-   "en": "鍛冶屋町筋",
-   "zh": "鍛冶屋町筋",
-   "ko": "鍛冶屋町筋",
-   "vi": "鍛冶屋町筋"
+   "ja": "庄内中道線",
+   "en": "庄内中道線",
+   "zh": "庄内中道线",
+   "ko": "庄内中道線",
+   "vi": "庄内中道線"
   },
   {
    "ja": "中山下筋",
@@ -1179,6 +2677,34 @@
    "zh": "千年町筋",
    "ko": "센넨초스지",
    "vi": "Đường Senen-cho-suji"
+  },
+  {
+   "ja": "大小路通り",
+   "en": "Oshoji-dori",
+   "zh": "大小路通",
+   "ko": "Oshoji-dori",
+   "vi": "Đường Oshoji-dori"
+  },
+  {
+   "ja": "馬場先橋通",
+   "en": "馬場先橋通",
+   "zh": "馬場先桥通",
+   "ko": "馬場先橋通",
+   "vi": "馬場先橋通"
+  },
+  {
+   "ja": "地蔵橋通",
+   "en": "地蔵橋通",
+   "zh": "地藏桥通",
+   "ko": "地蔵橋通",
+   "vi": "地蔵橋通"
+  },
+  {
+   "ja": "播磨町東通",
+   "en": "播磨町東通",
+   "zh": "播磨町东通",
+   "ko": "播磨町東通",
+   "vi": "播磨町東通"
   },
   {
    "ja": "玉屋町筋",
@@ -1202,11 +2728,32 @@
    "vi": "心斎橋東通"
   },
   {
+   "ja": "耕整橋通",
+   "en": "耕整橋通",
+   "zh": "耕整桥通",
+   "ko": "耕整橋通",
+   "vi": "耕整橋通"
+  },
+  {
    "ja": "土佐稲荷筋",
    "en": "土佐稲荷筋",
    "zh": "土佐稻荷筋",
    "ko": "土佐稲荷筋",
    "vi": "土佐稲荷筋"
+  },
+  {
+   "ja": "豊南町南第23号線",
+   "en": "豊南町南第23号線",
+   "zh": "豊南町南第23号线",
+   "ko": "豊南町南第23号線",
+   "vi": "豊南町南第23号線"
+  },
+  {
+   "ja": "播磨町西通",
+   "en": "播磨町西通",
+   "zh": "播磨町西通",
+   "ko": "播磨町西通",
+   "vi": "播磨町西通"
   },
   {
    "ja": "東高津南之町通",
@@ -1230,6 +2777,13 @@
    "vi": "Đường Nijumon-suji"
   },
   {
+   "ja": "南口橋通",
+   "en": "南口橋通",
+   "zh": "南口桥通",
+   "ko": "南口橋通",
+   "vi": "南口橋通"
+  },
+  {
    "ja": "橘町筋",
    "en": "橘町筋",
    "zh": "橘町筋",
@@ -1237,11 +2791,53 @@
    "vi": "橘町筋"
   },
   {
+   "ja": "柳通",
+   "en": "柳通",
+   "zh": "柳通",
+   "ko": "柳通",
+   "vi": "柳通"
+  },
+  {
+   "ja": "鷹二橋通",
+   "en": "鷹二橋通",
+   "zh": "鷹二桥通",
+   "ko": "鷹二橋通",
+   "vi": "鷹二橋通"
+  },
+  {
+   "ja": "水道橋通",
+   "en": "水道橋通",
+   "zh": "水道桥通",
+   "ko": "水道橋通",
+   "vi": "水道橋通"
+  },
+  {
+   "ja": "東八橋通",
+   "en": "東八橋通",
+   "zh": "东八桥通",
+   "ko": "東八橋通",
+   "vi": "東八橋通"
+  },
+  {
+   "ja": "育英橋通",
+   "en": "育英橋通",
+   "zh": "育英桥通",
+   "ko": "育英橋通",
+   "vi": "育英橋通"
+  },
+  {
    "ja": "小橋寺町筋",
    "en": "小橋寺町筋",
    "zh": "小桥寺町筋",
    "ko": "小橋寺町筋",
    "vi": "小橋寺町筋"
+  },
+  {
+   "ja": "翠岩橋通",
+   "en": "翠岩橋通",
+   "zh": "翠岩桥通",
+   "ko": "翠岩橋通",
+   "vi": "翠岩橋通"
   },
   {
    "ja": "石町通",
@@ -1258,18 +2854,32 @@
    "vi": "Đường Kasayamachi-suji"
   },
   {
-   "ja": "公園通",
-   "en": "公園通",
-   "zh": "公园通",
-   "ko": "公園通",
-   "vi": "公園通"
+   "ja": "正雀一津屋線",
+   "en": "Shojaku Hitotsuya Line",
+   "zh": "正雀一津屋线",
+   "ko": "쇼자쿠히토쓰야선",
+   "vi": "Đường Shojaku Hitotsuya Line"
   },
   {
-   "ja": "疎開道路",
-   "en": "Evacuation Road",
-   "zh": "疎開道路",
-   "ko": "소카이도로",
-   "vi": "Đường Evacuation Road"
+   "ja": "松原橋通",
+   "en": "松原橋通",
+   "zh": "松原桥通",
+   "ko": "松原橋通",
+   "vi": "松原橋通"
+  },
+  {
+   "ja": "育和公園通",
+   "en": "育和公園通",
+   "zh": "育和公园通",
+   "ko": "育和公園通",
+   "vi": "育和公園通"
+  },
+  {
+   "ja": "桑の実橋通",
+   "en": "桑の実橋通",
+   "zh": "桑の実桥通",
+   "ko": "桑の実橋通",
+   "vi": "桑の実橋通"
   },
   {
    "ja": "堂島中通",
@@ -1286,6 +2896,34 @@
    "vi": "西道頓堀通"
   },
   {
+   "ja": "天竺川右岸服部線",
+   "en": "天竺川右岸服部線",
+   "zh": "天竺川右岸服部线",
+   "ko": "天竺川右岸服部線",
+   "vi": "天竺川右岸服部線"
+  },
+  {
+   "ja": "福永小の二橋通",
+   "en": "福永小の二橋通",
+   "zh": "福永小の二桥通",
+   "ko": "福永小の二橋通",
+   "vi": "福永小の二橋通"
+  },
+  {
+   "ja": "旧大阪高石線",
+   "en": "Old Osaka Takaishi Line",
+   "zh": "旧大阪高石线",
+   "ko": "규오사카타카이시선",
+   "vi": "Đường Old Osaka Takaishi Line"
+  },
+  {
+   "ja": "西殿橋通",
+   "en": "西殿橋通",
+   "zh": "西殿桥通",
+   "ko": "西殿橋通",
+   "vi": "西殿橋通"
+  },
+  {
    "ja": "北同心町筋",
    "en": "Kitadoshincho-suji",
    "zh": "北同心町筋",
@@ -1300,11 +2938,32 @@
    "vi": "裏門筋"
   },
   {
+   "ja": "三和町第９号線",
+   "en": "三和町第９号線",
+   "zh": "三和町第９号线",
+   "ko": "三和町第９号線",
+   "vi": "三和町第９号線"
+  },
+  {
    "ja": "建弘橋筋",
    "en": "建弘橋筋",
    "zh": "建弘桥筋",
    "ko": "建弘橋筋",
    "vi": "建弘橋筋"
+  },
+  {
+   "ja": "市道第２１５号線の２",
+   "en": "市道第２１５号線の２",
+   "zh": "市道第２１５号线の２",
+   "ko": "市道第２１５号線の２",
+   "vi": "市道第２１５号線の２"
+  },
+  {
+   "ja": "北今橋通",
+   "en": "北今橋通",
+   "zh": "北今桥通",
+   "ko": "北今橋通",
+   "vi": "北今橋通"
   },
   {
    "ja": "太融寺表門筋",
@@ -1314,11 +2973,39 @@
    "vi": "Đường Taiyuji-Omotemon-suji"
   },
   {
+   "ja": "京街道",
+   "en": "京街道",
+   "zh": "京街道",
+   "ko": "京街道",
+   "vi": "京街道"
+  },
+  {
    "ja": "八丁目中寺町筋",
    "en": "八丁目中寺町筋",
    "zh": "八丁目中寺町筋",
    "ko": "八丁目中寺町筋",
    "vi": "八丁目中寺町筋"
+  },
+  {
+   "ja": "天保山運河南岸通",
+   "en": "天保山運河南岸通",
+   "zh": "天保山運河南岸通",
+   "ko": "天保山運河南岸通",
+   "vi": "天保山運河南岸通"
+  },
+  {
+   "ja": "此花区第８３０３号線",
+   "en": "此花区第８３０３号線",
+   "zh": "此花区第８３０３号线",
+   "ko": "此花区第８３０３号線",
+   "vi": "此花区第８３０３号線"
+  },
+  {
+   "ja": "市道野江新喜多線",
+   "en": "市道野江新喜多線",
+   "zh": "市道野江新喜多线",
+   "ko": "市道野江新喜多線",
+   "vi": "市道野江新喜多線"
   },
   {
    "ja": "江之子島西之町筋",
@@ -1328,6 +3015,13 @@
    "vi": "江之子島西之町筋"
   },
   {
+   "ja": "東交橋通",
+   "en": "東交橋通",
+   "zh": "东交桥通",
+   "ko": "東交橋通",
+   "vi": "東交橋通"
+  },
+  {
    "ja": "稲荷中町筋",
    "en": "稲荷中町筋",
    "zh": "稻荷中町筋",
@@ -1335,11 +3029,11 @@
    "vi": "稲荷中町筋"
   },
   {
-   "ja": "生野橋通",
-   "en": "生野橋通",
-   "zh": "生野桥通",
-   "ko": "生野橋通",
-   "vi": "生野橋通"
+   "ja": "ブランドーリ布施",
+   "en": "ブランドーリ布施",
+   "zh": "ブランドーリ布施",
+   "ko": "ブランドーリ布施",
+   "vi": "ブランドーリ布施"
   },
   {
    "ja": "堂島船大工通",
@@ -1354,6 +3048,20 @@
    "zh": "南農人町通",
    "ko": "南農人町通",
    "vi": "南農人町通"
+  },
+  {
+   "ja": "常吉大橋",
+   "en": "常吉大橋",
+   "zh": "常吉大桥",
+   "ko": "常吉大橋",
+   "vi": "常吉大橋"
+  },
+  {
+   "ja": "鷹匠橋通",
+   "en": "鷹匠橋通",
+   "zh": "鷹匠桥通",
+   "ko": "鷹匠橋通",
+   "vi": "鷹匠橋通"
   },
   {
    "ja": "新地本通",
@@ -1377,6 +3085,13 @@
    "vi": "和泉町通"
   },
   {
+   "ja": "ふれあい新橋通",
+   "en": "ふれあい新橋通",
+   "zh": "ふれあい新桥通",
+   "ko": "ふれあい新橋通",
+   "vi": "ふれあい新橋通"
+  },
+  {
    "ja": "市道南北線",
    "en": "Namboku Line",
    "zh": "市道南北线",
@@ -1391,11 +3106,60 @@
    "vi": "興門小路"
   },
   {
+   "ja": "神崎川堤防２号線",
+   "en": "神崎川堤防２号線",
+   "zh": "神崎川堤防２号线",
+   "ko": "神崎川堤防２号線",
+   "vi": "神崎川堤防２号線"
+  },
+  {
    "ja": "岡山町通",
    "en": "岡山町通",
    "zh": "岡山町通",
    "ko": "岡山町通",
    "vi": "岡山町通"
+  },
+  {
+   "ja": "浜手区画第１５号線",
+   "en": "浜手区画第１５号線",
+   "zh": "滨手区画第１５号线",
+   "ko": "浜手区画第１５号線",
+   "vi": "浜手区画第１５号線"
+  },
+  {
+   "ja": "千鳥橋筋商店街",
+   "en": "千鳥橋筋商店街",
+   "zh": "千鳥桥筋商店街",
+   "ko": "千鳥橋筋商店街",
+   "vi": "千鳥橋筋商店街"
+  },
+  {
+   "ja": "春日出方面南北10号線",
+   "en": "春日出方面南北10号線",
+   "zh": "春日出方面南北10号线",
+   "ko": "春日出方面南北10号線",
+   "vi": "春日出方面南北10号線"
+  },
+  {
+   "ja": "出屋敷線",
+   "en": "Deyashikisen",
+   "zh": "出屋敷线",
+   "ko": "Deyashikisen",
+   "vi": "Đường Deyashikisen"
+  },
+  {
+   "ja": "市道第４１号線の４",
+   "en": "市道第４１号線の４",
+   "zh": "市道第４１号线の４",
+   "ko": "市道第４１号線の４",
+   "vi": "市道第４１号線の４"
+  },
+  {
+   "ja": "政所筋",
+   "en": "Mandokoro-suji Street",
+   "zh": "政所筋",
+   "ko": "Mandokoro-suji Street",
+   "vi": "Đường Mandokoro-suji Street"
   },
   {
    "ja": "助成橋筋",
@@ -1412,6 +3176,20 @@
    "vi": "江戸堀北通"
   },
   {
+   "ja": "下馬萩橋通",
+   "en": "下馬萩橋通",
+   "zh": "下馬萩桥通",
+   "ko": "下馬萩橋通",
+   "vi": "下馬萩橋通"
+  },
+  {
+   "ja": "下長田橋通",
+   "en": "下長田橋通",
+   "zh": "下长田桥通",
+   "ko": "下長田橋通",
+   "vi": "下長田橋通"
+  },
+  {
    "ja": "撞木橋筋",
    "en": "撞木橋筋",
    "zh": "撞木桥筋",
@@ -1426,11 +3204,53 @@
    "vi": "Đường Ogimachikoenkita-dori"
   },
   {
+   "ja": "随願橋通",
+   "en": "随願橋通",
+   "zh": "随願桥通",
+   "ko": "随願橋通",
+   "vi": "随願橋通"
+  },
+  {
+   "ja": "池島交番通",
+   "en": "池島交番通",
+   "zh": "池岛交番通",
+   "ko": "池島交番通",
+   "vi": "池島交番通"
+  },
+  {
+   "ja": "駒川６号橋通",
+   "en": "駒川６号橋通",
+   "zh": "駒川６号桥通",
+   "ko": "駒川６号橋通",
+   "vi": "駒川６号橋通"
+  },
+  {
    "ja": "南新町通",
    "en": "南新町通",
    "zh": "南新町通",
    "ko": "南新町通",
    "vi": "南新町通"
+  },
+  {
+   "ja": "宮の前通り",
+   "en": "宮の前通り",
+   "zh": "宮の前通",
+   "ko": "宮の前通り",
+   "vi": "宮の前通り"
+  },
+  {
+   "ja": "東富松御願塚線",
+   "en": "Higashitomatsu Gogazuka Line",
+   "zh": "东富松御願塚线",
+   "ko": "히가시토마쓰고가즈카선",
+   "vi": "Đường Higashitomatsu Gogazuka Line"
+  },
+  {
+   "ja": "酒君塚橋通",
+   "en": "酒君塚橋通",
+   "zh": "酒君塚桥通",
+   "ko": "酒君塚橋通",
+   "vi": "酒君塚橋通"
   },
   {
    "ja": "徳井町通",
@@ -1440,11 +3260,46 @@
    "vi": "徳井町通"
   },
   {
+   "ja": "西脇門筋",
+   "en": "Nishiwaki-mon-suji Street",
+   "zh": "西脇门筋",
+   "ko": "Nishiwaki-mon-suji Street",
+   "vi": "Đường Nishiwaki-mon-suji Street"
+  },
+  {
+   "ja": "尾浜商店街",
+   "en": "尾浜商店街",
+   "zh": "尾滨商店街",
+   "ko": "尾浜商店街",
+   "vi": "尾浜商店街"
+  },
+  {
    "ja": "長柄東2号線",
    "en": "長柄東2号線",
    "zh": "长柄东2号线",
    "ko": "長柄東2号線",
    "vi": "長柄東2号線"
+  },
+  {
+   "ja": "常徳橋通",
+   "en": "常徳橋通",
+   "zh": "常徳桥通",
+   "ko": "常徳橋通",
+   "vi": "常徳橋通"
+  },
+  {
+   "ja": "三和通り",
+   "en": "三和通り",
+   "zh": "三和通",
+   "ko": "三和通り",
+   "vi": "三和通り"
+  },
+  {
+   "ja": "駒川７号橋通",
+   "en": "駒川７号橋通",
+   "zh": "駒川７号桥通",
+   "ko": "駒川７号橋通",
+   "vi": "駒川７号橋通"
   },
   {
    "ja": "鎗屋町通",
@@ -1468,6 +3323,13 @@
    "vi": "吉野屋橋筋"
   },
   {
+   "ja": "八幡屋亀町通",
+   "en": "八幡屋亀町通",
+   "zh": "八幡屋亀町通",
+   "ko": "八幡屋亀町通",
+   "vi": "八幡屋亀町通"
+  },
+  {
    "ja": "常盤町通",
    "en": "常盤町通",
    "zh": "常盤町通",
@@ -1475,11 +3337,11 @@
    "vi": "常盤町通"
   },
   {
-   "ja": "大和橋通",
-   "en": "大和橋通",
-   "zh": "大和桥通",
-   "ko": "大和橋通",
-   "vi": "大和橋通"
+   "ja": "築地震災復興区画第９号線",
+   "en": "築地震災復興区画第９号線",
+   "zh": "筑地震災復興区画第９号线",
+   "ko": "築地震災復興区画第９号線",
+   "vi": "築地震災復興区画第９号線"
   },
   {
    "ja": "南堀江三番町筋",
@@ -1489,11 +3351,39 @@
    "vi": "南堀江三番町筋"
   },
   {
+   "ja": "上馬萩橋通",
+   "en": "上馬萩橋通",
+   "zh": "上馬萩桥通",
+   "ko": "上馬萩橋通",
+   "vi": "上馬萩橋通"
+  },
+  {
+   "ja": "撫子橋通",
+   "en": "撫子橋通",
+   "zh": "撫子桥通",
+   "ko": "撫子橋通",
+   "vi": "撫子橋通"
+  },
+  {
    "ja": "両国橋筋",
    "en": "両国橋筋",
    "zh": "両国桥筋",
    "ko": "両国橋筋",
    "vi": "両国橋筋"
+  },
+  {
+   "ja": "梅町２号線",
+   "en": "梅町２号線",
+   "zh": "梅町２号线",
+   "ko": "梅町２号線",
+   "vi": "梅町２号線"
+  },
+  {
+   "ja": "市道第６号線",
+   "en": "市道第６号線",
+   "zh": "市道第６号线",
+   "ko": "市道第６号線",
+   "vi": "市道第６号線"
   },
   {
    "ja": "船場・丼池ストリート",
@@ -1517,11 +3407,39 @@
    "vi": "黒橋町線"
   },
   {
+   "ja": "丸島通り",
+   "en": "Marushimadori",
+   "zh": "丸岛通",
+   "ko": "마루시마도리",
+   "vi": "Đường Marushimadori"
+  },
+  {
+   "ja": "初島１２号線",
+   "en": "初島１２号線",
+   "zh": "初岛１２号线",
+   "ko": "初島１２号線",
+   "vi": "初島１２号線"
+  },
+  {
+   "ja": "穂積上津島線",
+   "en": "穂積上津島線",
+   "zh": "穂積上津岛线",
+   "ko": "穂積上津島線",
+   "vi": "穂積上津島線"
+  },
+  {
    "ja": "阿波座町三番町筋",
    "en": "阿波座町三番町筋",
    "zh": "阿波座町三番町筋",
    "ko": "阿波座町三番町筋",
    "vi": "阿波座町三番町筋"
+  },
+  {
+   "ja": "初島１１号線",
+   "en": "初島１１号線",
+   "zh": "初岛１１号线",
+   "ko": "初島１１号線",
+   "vi": "初島１１号線"
   },
   {
    "ja": "大黒橋筋",
@@ -1531,11 +3449,53 @@
    "vi": "大黒橋筋"
   },
   {
+   "ja": "郡戸大堀線",
+   "en": "Kozu Obori Line",
+   "zh": "郡戸大堀线",
+   "ko": "고즈오보리선",
+   "vi": "Đường Kozu Obori Line"
+  },
+  {
+   "ja": "西青山線",
+   "en": "西青山線",
+   "zh": "西青山线",
+   "ko": "西青山線",
+   "vi": "西青山線"
+  },
+  {
+   "ja": "園田豊中線",
+   "en": "園田豊中線",
+   "zh": "园田豊中线",
+   "ko": "園田豊中線",
+   "vi": "園田豊中線"
+  },
+  {
+   "ja": "馬場門筋",
+   "en": "Baba-mon-suji Street",
+   "zh": "馬場门筋",
+   "ko": "Baba-mon-suji Street",
+   "vi": "Đường Baba-mon-suji Street"
+  },
+  {
+   "ja": "天保山運河北岸通",
+   "en": "天保山運河北岸通",
+   "zh": "天保山運河北岸通",
+   "ko": "天保山運河北岸通",
+   "vi": "天保山運河北岸通"
+  },
+  {
    "ja": "肥後島町通",
    "en": "Higojimacho-dori",
    "zh": "肥後岛町通",
    "ko": "히고지마초도리",
    "vi": "Đường Higojimacho-dori"
+  },
+  {
+   "ja": "此花区第９００２号線",
+   "en": "此花区第９００２号線",
+   "zh": "此花区第９００２号线",
+   "ko": "此花区第９００２号線",
+   "vi": "此花区第９００２号線"
   },
   {
    "ja": "安養寺通",
@@ -1545,6 +3505,27 @@
    "vi": "安養寺通"
   },
   {
+   "ja": "みの橋通",
+   "en": "みの橋通",
+   "zh": "みの桥通",
+   "ko": "みの橋通",
+   "vi": "みの橋通"
+  },
+  {
+   "ja": "八幡屋児童遊園通",
+   "en": "八幡屋児童遊園通",
+   "zh": "八幡屋児童遊园通",
+   "ko": "八幡屋児童遊園通",
+   "vi": "八幡屋児童遊園通"
+  },
+  {
+   "ja": "東明橋通",
+   "en": "東明橋通",
+   "zh": "东明桥通",
+   "ko": "東明橋通",
+   "vi": "東明橋通"
+  },
+  {
    "ja": "北辰橋筋",
    "en": "北辰橋筋",
    "zh": "北辰桥筋",
@@ -1552,11 +3533,25 @@
    "vi": "北辰橋筋"
   },
   {
-   "ja": "宮前橋通",
-   "en": "宮前橋通",
-   "zh": "宮前桥通",
-   "ko": "宮前橋通",
-   "vi": "宮前橋通"
+   "ja": "緑橋商店街",
+   "en": "緑橋商店街",
+   "zh": "緑桥商店街",
+   "ko": "緑橋商店街",
+   "vi": "緑橋商店街"
+  },
+  {
+   "ja": "宮下橋通",
+   "en": "宮下橋通",
+   "zh": "宮下桥通",
+   "ko": "宮下橋通",
+   "vi": "宮下橋通"
+  },
+  {
+   "ja": "上一本木橋通",
+   "en": "上一本木橋通",
+   "zh": "上一本木桥通",
+   "ko": "上一本木橋通",
+   "vi": "上一本木橋通"
   },
   {
    "ja": "籠屋町筋",
@@ -1573,6 +3568,13 @@
    "vi": "冷雲院東通"
   },
   {
+   "ja": "八幡屋保育所通",
+   "en": "八幡屋保育所通",
+   "zh": "八幡屋保育所通",
+   "ko": "八幡屋保育所通",
+   "vi": "八幡屋保育所通"
+  },
+  {
    "ja": "竜田町筋",
    "en": "竜田町筋",
    "zh": "竜田町筋",
@@ -1587,11 +3589,25 @@
    "vi": "瀬戸物町筋"
   },
   {
+   "ja": "梅ヶ枝通",
+   "en": "Umegae-dōri Street",
+   "zh": "梅之枝通",
+   "ko": "Umegae-dōri Street",
+   "vi": "Đường Umegae-dōri Street"
+  },
+  {
    "ja": "なんさん通り",
    "en": "Nansan-dori Street",
    "zh": "なんさん通",
    "ko": "난산도리",
    "vi": "Đường Nansan-dori Street"
+  },
+  {
+   "ja": "名神栄町線",
+   "en": "名神栄町線",
+   "zh": "名神栄町线",
+   "ko": "名神栄町線",
+   "vi": "名神栄町線"
   },
   {
    "ja": "滝川町筋",
@@ -1615,6 +3631,13 @@
    "vi": "天王寺師範学校裏通線"
   },
   {
+   "ja": "眼鏡橋通",
+   "en": "眼鏡橋通",
+   "zh": "眼鏡桥通",
+   "ko": "眼鏡橋通",
+   "vi": "眼鏡橋通"
+  },
+  {
    "ja": "茶染屋町筋",
    "en": "茶染屋町筋",
    "zh": "茶染屋町筋",
@@ -1629,11 +3652,18 @@
    "vi": "南堀江二番町筋"
   },
   {
-   "ja": "大阪八尾線",
-   "en": "Osaka Yao Line",
-   "zh": "大阪八尾线",
-   "ko": "오사카야오선",
-   "vi": "Đường Osaka Yao Line"
+   "ja": "万才橋通",
+   "en": "万才橋通",
+   "zh": "万才桥通",
+   "ko": "万才橋通",
+   "vi": "万才橋通"
+  },
+  {
+   "ja": "庄内東町第２８号線",
+   "en": "庄内東町第２８号線",
+   "zh": "庄内东町第２８号线",
+   "ko": "庄内東町第２８号線",
+   "vi": "庄内東町第２８号線"
   },
   {
    "ja": "北堀江一番町筋",
@@ -1650,6 +3680,41 @@
    "vi": "増井橋筋"
   },
   {
+   "ja": "市道第６９号線",
+   "en": "市道第６９号線",
+   "zh": "市道第６９号线",
+   "ko": "市道第６９号線",
+   "vi": "市道第６９号線"
+  },
+  {
+   "ja": "田畑門筋",
+   "en": "Tabata-mon-suji Street",
+   "zh": "田畑门筋",
+   "ko": "Tabata-mon-suji Street",
+   "vi": "Đường Tabata-mon-suji Street"
+  },
+  {
+   "ja": "入堀西通",
+   "en": "入堀西通",
+   "zh": "入堀西通",
+   "ko": "入堀西通",
+   "vi": "入堀西通"
+  },
+  {
+   "ja": "光琳寺筋",
+   "en": "光琳寺筋",
+   "zh": "光琳寺筋",
+   "ko": "光琳寺筋",
+   "vi": "光琳寺筋"
+  },
+  {
+   "ja": "開橋通",
+   "en": "Hiraki Bashi",
+   "zh": "開桥通",
+   "ko": "Hiraki Bashi",
+   "vi": "Đường Hiraki Bashi"
+  },
+  {
    "ja": "天王寺区第２０号線",
    "en": "天王寺区第２０号線",
    "zh": "天王寺区第２０号线",
@@ -1657,11 +3722,25 @@
    "vi": "天王寺区第２０号線"
   },
   {
+   "ja": "北境川通",
+   "en": "北境川通",
+   "zh": "北境川通",
+   "ko": "北境川通",
+   "vi": "北境川通"
+  },
+  {
    "ja": "新難波橋筋",
    "en": "新難波橋筋",
    "zh": "新難波桥筋",
    "ko": "新難波橋筋",
    "vi": "新難波橋筋"
+  },
+  {
+   "ja": "千船大橋線",
+   "en": "千船大橋線",
+   "zh": "千船大桥线",
+   "ko": "千船大橋線",
+   "vi": "千船大橋線"
   },
   {
    "ja": "老松通り",
@@ -1678,11 +3757,25 @@
    "vi": "天王寺方面南北８０－２号線"
   },
   {
+   "ja": "熊野街道",
+   "en": "Kumano-kaido road",
+   "zh": "熊野街道",
+   "ko": "Kumano-kaido road",
+   "vi": "Đường Kumano-kaido road"
+  },
+  {
    "ja": "伶人町線",
    "en": "伶人町線",
    "zh": "伶人町线",
    "ko": "伶人町線",
    "vi": "伶人町線"
+  },
+  {
+   "ja": "鷹合橋通",
+   "en": "鷹合橋通",
+   "zh": "鷹合桥通",
+   "ko": "鷹合橋通",
+   "vi": "鷹合橋通"
   },
   {
    "ja": "中崎町筋",
@@ -1706,6 +3799,13 @@
    "vi": "Đường Omon Street"
   },
   {
+   "ja": "北浜通り",
+   "en": "北浜通り",
+   "zh": "北滨通",
+   "ko": "北浜通り",
+   "vi": "北浜通り"
+  },
+  {
    "ja": "霊符筋",
    "en": "霊符筋",
    "zh": "霊符筋",
@@ -1718,6 +3818,13 @@
    "zh": "长柄桥筋",
    "ko": "長柄橋筋",
    "vi": "長柄橋筋"
+  },
+  {
+   "ja": "駒九橋通",
+   "en": "駒九橋通",
+   "zh": "駒九桥通",
+   "ko": "駒九橋通",
+   "vi": "駒九橋通"
   },
   {
    "ja": "真砂町通",
@@ -1734,11 +3841,32 @@
    "vi": "観音坂通"
   },
   {
-   "ja": "大阪高槻線",
-   "en": "Osaka Takatsuki Line",
-   "zh": "大阪高槻线",
-   "ko": "오사카타카쓰키선",
-   "vi": "Đường Osaka Takatsuki Line"
+   "ja": "杭全２号橋通",
+   "en": "杭全２号橋通",
+   "zh": "杭全２号桥通",
+   "ko": "杭全２号橋通",
+   "vi": "杭全２号橋通"
+  },
+  {
+   "ja": "興正寺筋",
+   "en": "Kōshōji-suji Street",
+   "zh": "興正寺筋",
+   "ko": "Kōshōji-suji Street",
+   "vi": "Đường Kōshōji-suji Street"
+  },
+  {
+   "ja": "庄内栄町第１８号線",
+   "en": "庄内栄町第１８号線",
+   "zh": "庄内栄町第１８号线",
+   "ko": "庄内栄町第１８号線",
+   "vi": "庄内栄町第１８号線"
+  },
+  {
+   "ja": "さつき橋通",
+   "en": "さつき橋通",
+   "zh": "さき桥通",
+   "ko": "さつき橋通",
+   "vi": "さつき橋通"
   },
   {
    "ja": "山ノ町通",
@@ -1746,6 +3874,13 @@
    "zh": "山之町通",
    "ko": "山ノ町通",
    "vi": "山ノ町通"
+  },
+  {
+   "ja": "西本町第１号線",
+   "en": "西本町第１号線",
+   "zh": "西本町第１号线",
+   "ko": "西本町第１号線",
+   "vi": "西本町第１号線"
   },
   {
    "ja": "権左衛門町筋",
@@ -1762,11 +3897,25 @@
    "vi": "Đường Uchikitahama-dori"
   },
   {
+   "ja": "五合橋線",
+   "en": "五合橋線",
+   "zh": "五合桥线",
+   "ko": "五合橋線",
+   "vi": "五合橋線"
+  },
+  {
    "ja": "東横堀高津入堀東岸線",
    "en": "東横堀高津入堀東岸線",
    "zh": "东横堀高津入堀东岸线",
    "ko": "東横堀高津入堀東岸線",
    "vi": "東横堀高津入堀東岸線"
+  },
+  {
+   "ja": "江坂イーストサイドストリート",
+   "en": "江坂イーストサイドストリート",
+   "zh": "江坂イーストサイドストリート",
+   "ko": "江坂イーストサイドストリート",
+   "vi": "江坂イーストサイドストリート"
   },
   {
    "ja": "茶臼山北横線",
@@ -1776,6 +3925,13 @@
    "vi": "茶臼山北横線"
   },
   {
+   "ja": "富松神社宮前本通り",
+   "en": "富松神社宮前本通り",
+   "zh": "富松神社宮前本通",
+   "ko": "富松神社宮前本通り",
+   "vi": "富松神社宮前本通り"
+  },
+  {
    "ja": "永楽町通",
    "en": "Eirakucho-dori",
    "zh": "永乐町通",
@@ -1783,11 +3939,39 @@
    "vi": "Đường Eirakucho-dori"
   },
   {
+   "ja": "田月町通",
+   "en": "田月町通",
+   "zh": "田月町通",
+   "ko": "田月町通",
+   "vi": "田月町通"
+  },
+  {
+   "ja": "西郷通商店街",
+   "en": "西郷通商店街",
+   "zh": "西郷通商店街",
+   "ko": "西郷通商店街",
+   "vi": "西郷通商店街"
+  },
+  {
    "ja": "与力町北筋",
    "en": "与力町北筋",
    "zh": "与力町北筋",
    "ko": "与力町北筋",
    "vi": "与力町北筋"
+  },
+  {
+   "ja": "江坂ウエストサイドストリート",
+   "en": "江坂ウエストサイドストリート",
+   "zh": "江坂ウエストサイドストリート",
+   "ko": "江坂ウエストサイドストリート",
+   "vi": "江坂ウエストサイドストリート"
+  },
+  {
+   "ja": "高砂橋通",
+   "en": "高砂橋通",
+   "zh": "高砂桥通",
+   "ko": "高砂橋通",
+   "vi": "高砂橋通"
   },
   {
    "ja": "なんば楽座",
@@ -1811,6 +3995,13 @@
    "vi": "天神橋天王寺線"
   },
   {
+   "ja": "京善寺筋",
+   "en": "京善寺筋",
+   "zh": "京善寺筋",
+   "ko": "京善寺筋",
+   "vi": "京善寺筋"
+  },
+  {
    "ja": "大路治",
    "en": "Ojiji",
    "zh": "大路治",
@@ -1823,6 +4014,13 @@
    "zh": "大和町通",
    "ko": "大和町通",
    "vi": "大和町通"
+  },
+  {
+   "ja": "市道第５９０号線",
+   "en": "市道第５９０号線",
+   "zh": "市道第５９０号线",
+   "ko": "市道第５９０号線",
+   "vi": "市道第５９０号線"
   },
   {
    "ja": "叶田筋",
@@ -1839,11 +4037,39 @@
    "vi": "庚申堂北横線"
   },
   {
+   "ja": "長洲久々知線",
+   "en": "長洲久々知線",
+   "zh": "长洲久々知线",
+   "ko": "長洲久々知線",
+   "vi": "長洲久々知線"
+  },
+  {
+   "ja": "高田町通",
+   "en": "高田町通",
+   "zh": "高田町通",
+   "ko": "高田町通",
+   "vi": "高田町通"
+  },
+  {
    "ja": "高橋筋",
    "en": "高橋筋",
    "zh": "高桥筋",
    "ko": "高橋筋",
    "vi": "高橋筋"
+  },
+  {
+   "ja": "西本町第３号線",
+   "en": "西本町第３号線",
+   "zh": "西本町第３号线",
+   "ko": "西本町第３号線",
+   "vi": "西本町第３号線"
+  },
+  {
+   "ja": "大原町通",
+   "en": "大原町通",
+   "zh": "大原町通",
+   "ko": "大原町通",
+   "vi": "大原町通"
   },
   {
    "ja": "淀川リバーサイド2号線",
@@ -1874,6 +4100,13 @@
    "vi": "日二本通"
   },
   {
+   "ja": "野田阪神本通り商店街",
+   "en": "野田阪神本通り商店街",
+   "zh": "野田阪神本通商店街",
+   "ko": "野田阪神本通り商店街",
+   "vi": "野田阪神本通り商店街"
+  },
+  {
    "ja": "立売堀裏町筋",
    "en": "立売堀裏町筋",
    "zh": "立売堀裏町筋",
@@ -1895,11 +4128,32 @@
    "vi": "阿波座奥美町通"
   },
   {
+   "ja": "突抜小路",
+   "en": "Tsukinuke-kōji Street",
+   "zh": "突抜小路",
+   "ko": "Tsukinuke-kōji Street",
+   "vi": "Đường Tsukinuke-kōji Street"
+  },
+  {
+   "ja": "淀川区第2009-0６号線",
+   "en": "淀川区第2009-0６号線",
+   "zh": "淀川区第2009-0６号线",
+   "ko": "淀川区第2009-0６号線",
+   "vi": "淀川区第2009-0６号線"
+  },
+  {
    "ja": "新町北通",
    "en": "新町北通",
    "zh": "新町北通",
    "ko": "新町北通",
    "vi": "新町北通"
+  },
+  {
+   "ja": "八幡屋浮島町通",
+   "en": "八幡屋浮島町通",
+   "zh": "八幡屋浮岛町通",
+   "ko": "八幡屋浮島町通",
+   "vi": "八幡屋浮島町通"
   },
   {
    "ja": "大阪市道四天王寺巽線",
@@ -1923,11 +4177,32 @@
    "vi": "Đường Okura-ato Hakimono Tonyagai Street"
   },
   {
+   "ja": "文化橋通",
+   "en": "文化橋通",
+   "zh": "文化桥通",
+   "ko": "文化橋通",
+   "vi": "文化橋通"
+  },
+  {
+   "ja": "湯上橋通",
+   "en": "湯上橋通",
+   "zh": "湯上桥通",
+   "ko": "湯上橋通",
+   "vi": "湯上橋通"
+  },
+  {
    "ja": "市之町筋",
    "en": "市之町筋",
    "zh": "市之町筋",
    "ko": "市之町筋",
    "vi": "市之町筋"
+  },
+  {
+   "ja": "山田町通",
+   "en": "山田町通",
+   "zh": "山田町通",
+   "ko": "山田町通",
+   "vi": "山田町通"
   },
   {
    "ja": "九郎右衛門町通",
@@ -1944,11 +4219,53 @@
    "vi": "Đường Gakuenzaka"
   },
   {
-   "ja": "天神筋",
-   "en": "天神筋",
-   "zh": "天神筋",
-   "ko": "天神筋",
-   "vi": "天神筋"
+   "ja": "東海岸町線の５",
+   "en": "東海岸町線の５",
+   "zh": "东海岸町线の５",
+   "ko": "東海岸町線の５",
+   "vi": "東海岸町線の５"
+  },
+  {
+   "ja": "泥堂筋",
+   "en": "Deidō-suji Street",
+   "zh": "泥堂筋",
+   "ko": "Deidō-suji Street",
+   "vi": "Đường Deidō-suji Street"
+  },
+  {
+   "ja": "鳴門川左岸通",
+   "en": "鳴門川左岸通",
+   "zh": "鳴门川左岸通",
+   "ko": "鳴門川左岸通",
+   "vi": "鳴門川左岸通"
+  },
+  {
+   "ja": "大宮橋通",
+   "en": "大宮橋通",
+   "zh": "大宮桥通",
+   "ko": "大宮橋通",
+   "vi": "大宮橋通"
+  },
+  {
+   "ja": "臨港線西通",
+   "en": "臨港線西通",
+   "zh": "臨港线西通",
+   "ko": "臨港線西通",
+   "vi": "臨港線西通"
+  },
+  {
+   "ja": "大阪港咲洲トンネル",
+   "en": "大阪港咲洲トンネル",
+   "zh": "大阪港咲洲トンネル",
+   "ko": "大阪港咲洲トンネル",
+   "vi": "大阪港咲洲トンネル"
+  },
+  {
+   "ja": "庄内栄町第２０号線",
+   "en": "庄内栄町第２０号線",
+   "zh": "庄内栄町第２０号线",
+   "ko": "庄内栄町第２０号線",
+   "vi": "庄内栄町第２０号線"
   },
   {
    "ja": "犬斎橋筋",
@@ -1958,6 +4275,20 @@
    "vi": "犬斎橋筋"
   },
   {
+   "ja": "港中学校通",
+   "en": "港中学校通",
+   "zh": "港中学校通",
+   "ko": "港中学校通",
+   "vi": "港中学校通"
+  },
+  {
+   "ja": "流門筋（中高野街道）",
+   "en": "Nagare-mon-suji Street (Naka-kōya Highway)",
+   "zh": "流门筋（中高野街道）",
+   "ko": "Nagare-mon-suji Street (Naka-kōya Highway)",
+   "vi": "Đường Nagare-mon-suji Street (Naka-kōya Highway)"
+  },
+  {
    "ja": "仁右衛門町筋",
    "en": "仁右衛門町筋",
    "zh": "仁右衛门町筋",
@@ -1965,11 +4296,53 @@
    "vi": "仁右衛門町筋"
   },
   {
+   "ja": "光源寺筋",
+   "en": "Kōgenji-suji Street",
+   "zh": "光源寺筋",
+   "ko": "Kōgenji-suji Street",
+   "vi": "Đường Kōgenji-suji Street"
+  },
+  {
+   "ja": "山北町通",
+   "en": "山北町通",
+   "zh": "山北町通",
+   "ko": "山北町通",
+   "vi": "山北町通"
+  },
+  {
+   "ja": "市道第７１８号線",
+   "en": "市道第７１８号線",
+   "zh": "市道第７１８号线",
+   "ko": "市道第７１８号線",
+   "vi": "市道第７１８号線"
+  },
+  {
+   "ja": "駒川右岸通",
+   "en": "駒川右岸通",
+   "zh": "駒川右岸通",
+   "ko": "駒川右岸通",
+   "vi": "駒川右岸通"
+  },
+  {
+   "ja": "元町通",
+   "en": "元町通",
+   "zh": "元町通",
+   "ko": "元町通",
+   "vi": "元町通"
+  },
+  {
    "ja": "堂島北町通",
    "en": "Dojima-Kitamachi-dori",
    "zh": "堂岛北町通",
    "ko": "도지마 기타마치도리",
    "vi": "Đường Dojima-Kitamachi-dori"
+  },
+  {
+   "ja": "学院通",
+   "en": "学院通",
+   "zh": "学院通",
+   "ko": "学院通",
+   "vi": "学院通"
   },
   {
    "ja": "南堀江立花通",
@@ -1986,11 +4359,32 @@
    "vi": "Đường Eirakucho-Kita-dori"
   },
   {
+   "ja": "中小路",
+   "en": "中小路",
+   "zh": "中小路",
+   "ko": "中小路",
+   "vi": "中小路"
+  },
+  {
+   "ja": "帝塚山町通",
+   "en": "帝塚山町通",
+   "zh": "帝塚山町通",
+   "ko": "帝塚山町通",
+   "vi": "帝塚山町通"
+  },
+  {
    "ja": "老松通",
    "en": "Oimatsu-dori",
    "zh": "老松通",
    "ko": "오이마쓰도리",
    "vi": "Đường Oimatsu-dori"
+  },
+  {
+   "ja": "入舟町通",
+   "en": "入舟町通",
+   "zh": "入舟町通",
+   "ko": "入舟町通",
+   "vi": "入舟町通"
   },
   {
    "ja": "立売堀上通",
@@ -2007,6 +4401,20 @@
    "vi": "Đường Kobatacho-suji"
   },
   {
+   "ja": "桜小路",
+   "en": "桜小路",
+   "zh": "桜小路",
+   "ko": "桜小路",
+   "vi": "桜小路"
+  },
+  {
+   "ja": "東光本通商店街",
+   "en": "東光本通商店街",
+   "zh": "东光本通商店街",
+   "ko": "東光本通商店街",
+   "vi": "東光本通商店街"
+  },
+  {
    "ja": "水晶橋筋",
    "en": "Suishobashi-suji",
    "zh": "水晶桥筋",
@@ -2021,11 +4429,25 @@
    "vi": "産湯通"
   },
   {
+   "ja": "此花区第８２０１号線",
+   "en": "此花区第８２０１号線",
+   "zh": "此花区第８２０１号线",
+   "ko": "此花区第８２０１号線",
+   "vi": "此花区第８２０１号線"
+  },
+  {
    "ja": "江戸堀上通",
    "en": "江戸堀上通",
    "zh": "江戸堀上通",
    "ko": "江戸堀上通",
    "vi": "江戸堀上通"
+  },
+  {
+   "ja": "円満寺筋",
+   "en": "Emmanji-suji Street",
+   "zh": "円满寺筋",
+   "ko": "Emmanji-suji Street",
+   "vi": "Đường Emmanji-suji Street"
   },
   {
    "ja": "北堀江三番町筋",
@@ -2035,6 +4457,13 @@
    "vi": "北堀江三番町筋"
   },
   {
+   "ja": "姫松町通",
+   "en": "姫松町通",
+   "zh": "姫松町通",
+   "ko": "姫松町通",
+   "vi": "姫松町通"
+  },
+  {
    "ja": "南堀江一番町筋",
    "en": "南堀江一番町筋",
    "zh": "南堀江一番町筋",
@@ -2042,11 +4471,25 @@
    "vi": "南堀江一番町筋"
   },
   {
+   "ja": "新木津川大橋",
+   "en": "新木津川大橋",
+   "zh": "新木津川大桥",
+   "ko": "新木津川大橋",
+   "vi": "新木津川大橋"
+  },
+  {
    "ja": "木戸小路",
    "en": "木戸小路",
    "zh": "木戸小路",
    "ko": "木戸小路",
    "vi": "木戸小路"
+  },
+  {
+   "ja": "いつみ商店街",
+   "en": "いつみ商店街",
+   "zh": "いみ商店街",
+   "ko": "いつみ商店街",
+   "vi": "いつみ商店街"
   },
   {
    "ja": "靱下通",
@@ -2063,11 +4506,39 @@
    "vi": "鐘筋"
   },
   {
+   "ja": "東海岸町線の４",
+   "en": "東海岸町線の４",
+   "zh": "东海岸町线の４",
+   "ko": "東海岸町線の４",
+   "vi": "東海岸町線の４"
+  },
+  {
+   "ja": "此花区第８２０２号線",
+   "en": "此花区第８２０２号線",
+   "zh": "此花区第８２０２号线",
+   "ko": "此花区第８２０２号線",
+   "vi": "此花区第８２０２号線"
+  },
+  {
+   "ja": "近鉄今里駅前通",
+   "en": "近鉄今里駅前通",
+   "zh": "近鉄今里站前通",
+   "ko": "近鉄今里駅前通",
+   "vi": "近鉄今里駅前通"
+  },
+  {
    "ja": "新屋敷筋",
    "en": "新屋敷筋",
    "zh": "新屋敷筋",
    "ko": "新屋敷筋",
    "vi": "新屋敷筋"
+  },
+  {
+   "ja": "市道第１６号線",
+   "en": "市道第１６号線",
+   "zh": "市道第１６号线",
+   "ko": "市道第１６号線",
+   "vi": "市道第１６号線"
   },
   {
    "ja": "清水寺南手線",
@@ -2098,6 +4569,27 @@
    "vi": "Đường Ōgimachi Underpass"
   },
   {
+   "ja": "市道第２１５号線",
+   "en": "市道第２１５号線",
+   "zh": "市道第２１５号线",
+   "ko": "市道第２１５号線",
+   "vi": "市道第２１５号線"
+  },
+  {
+   "ja": "中通り",
+   "en": "Nakadori",
+   "zh": "中通",
+   "ko": "나카도리",
+   "vi": "Đường Nakadori"
+  },
+  {
+   "ja": "穂積橋",
+   "en": "穂積橋",
+   "zh": "穂積桥",
+   "ko": "穂積橋",
+   "vi": "穂積橋"
+  },
+  {
    "ja": "馬場先筋",
    "en": "Babasaki Fuji",
    "zh": "馬場先筋",
@@ -2105,18 +4597,39 @@
    "vi": "Đường Babasaki Fuji"
   },
   {
-   "ja": "十三筋",
-   "en": "Juso-suji",
-   "zh": "十三筋",
-   "ko": "주소스지",
-   "vi": "Đường Juso-suji"
+   "ja": "天保山渡場筋線",
+   "en": "天保山渡場筋線",
+   "zh": "天保山渡場筋线",
+   "ko": "天保山渡場筋線",
+   "vi": "天保山渡場筋線"
   },
   {
-   "ja": "中道筋",
-   "en": "中道筋",
-   "zh": "中道筋",
-   "ko": "中道筋",
-   "vi": "中道筋"
+   "ja": "臨港線東通",
+   "en": "臨港線東通",
+   "zh": "臨港线东通",
+   "ko": "臨港線東通",
+   "vi": "臨港線東通"
+  },
+  {
+   "ja": "此花区第８２１２号線",
+   "en": "此花区第８２１２号線",
+   "zh": "此花区第８２１２号线",
+   "ko": "此花区第８２１２号線",
+   "vi": "此花区第８２１２号線"
+  },
+  {
+   "ja": "大阪市道築港深江線",
+   "en": "大阪市道築港深江線",
+   "zh": "大阪市道筑港深江线",
+   "ko": "大阪市道築港深江線",
+   "vi": "大阪市道築港深江線"
+  },
+  {
+   "ja": "此花区第１０１２号線",
+   "en": "此花区第１０１２号線",
+   "zh": "此花区第１０１２号线",
+   "ko": "此花区第１０１２号線",
+   "vi": "此花区第１０１２号線"
   },
   {
    "ja": "下山下筋",
@@ -2154,11 +4667,32 @@
    "vi": "弓町筋"
   },
   {
+   "ja": "桑津東堀通",
+   "en": "桑津東堀通",
+   "zh": "桑津东堀通",
+   "ko": "桑津東堀通",
+   "vi": "桑津東堀通"
+  },
+  {
+   "ja": "桜通商店街",
+   "en": "桜通商店街",
+   "zh": "桜通商店街",
+   "ko": "桜通商店街",
+   "vi": "桜通商店街"
+  },
+  {
    "ja": "阿波座町一番町筋",
    "en": "阿波座町一番町筋",
    "zh": "阿波座町一番町筋",
    "ko": "阿波座町一番町筋",
    "vi": "阿波座町一番町筋"
+  },
+  {
+   "ja": "出先町通",
+   "en": "出先町通",
+   "zh": "出先町通",
+   "ko": "出先町通",
+   "vi": "出先町通"
   },
   {
    "ja": "久左衛門町通",
@@ -2168,11 +4702,67 @@
    "vi": "Đường Kyuzaemoncho"
   },
   {
+   "ja": "市道第３０号線",
+   "en": "市道第３０号線",
+   "zh": "市道第３０号线",
+   "ko": "市道第３０号線",
+   "vi": "市道第３０号線"
+  },
+  {
    "ja": "吹子屋町筋",
    "en": "吹子屋町筋",
    "zh": "吹子屋町筋",
    "ko": "吹子屋町筋",
    "vi": "吹子屋町筋"
+  },
+  {
+   "ja": "新地中央通",
+   "en": "新地中央通",
+   "zh": "新地中央通",
+   "ko": "新地中央通",
+   "vi": "新地中央通"
+  },
+  {
+   "ja": "東口橋通",
+   "en": "東口橋通",
+   "zh": "东口桥通",
+   "ko": "東口橋通",
+   "vi": "東口橋通"
+  },
+  {
+   "ja": "地下鉄あびこ中央商店街",
+   "en": "地下鉄あびこ中央商店街",
+   "zh": "地下鉄あびこ中央商店街",
+   "ko": "地下鉄あびこ中央商店街",
+   "vi": "地下鉄あびこ中央商店街"
+  },
+  {
+   "ja": "阪急千里線",
+   "en": "阪急千里線",
+   "zh": "阪急千里线",
+   "ko": "阪急千里線",
+   "vi": "阪急千里線"
+  },
+  {
+   "ja": "西本町第２号線",
+   "en": "西本町第２号線",
+   "zh": "西本町第２号线",
+   "ko": "西本町第２号線",
+   "vi": "西本町第２号線"
+  },
+  {
+   "ja": "FLOWER ROADほんまち",
+   "en": "FLOWER ROADほんまち",
+   "zh": "FLOWER ROADほんまち",
+   "ko": "FLOWER ROADほんまち",
+   "vi": "FLOWER ROADほんまち"
+  },
+  {
+   "ja": "猿屋小路",
+   "en": "Saruya-kōji Street",
+   "zh": "猿屋小路",
+   "ko": "Saruya-kōji Street",
+   "vi": "Đường Saruya-kōji Street"
   },
   {
    "ja": "堂島北通",
@@ -2182,6 +4772,13 @@
    "vi": "Đường Dojima-Kita-dori"
   },
   {
+   "ja": "鳴門橋通",
+   "en": "鳴門橋通",
+   "zh": "鳴门桥通",
+   "ko": "鳴門橋通",
+   "vi": "鳴門橋通"
+  },
+  {
    "ja": "新門筋",
    "en": "新門筋",
    "zh": "新门筋",
@@ -2189,11 +4786,32 @@
    "vi": "新門筋"
   },
   {
+   "ja": "市道第６９０号線",
+   "en": "市道第６９０号線",
+   "zh": "市道第６９０号线",
+   "ko": "市道第６９０号線",
+   "vi": "市道第６９０号線"
+  },
+  {
+   "ja": "一條通商店街",
+   "en": "一條通商店街",
+   "zh": "一條通商店街",
+   "ko": "一條通商店街",
+   "vi": "一條通商店街"
+  },
+  {
    "ja": "ハナミズキ通り",
    "en": "ハナミズキ通り",
    "zh": "ハナミズキ通",
    "ko": "ハナミズキ通り",
    "vi": "ハナミズキ通り"
+  },
+  {
+   "ja": "市道第４１号線の３",
+   "en": "市道第４１号線の３",
+   "zh": "市道第４１号线の３",
+   "ko": "市道第４１号線の３",
+   "vi": "市道第４１号線の３"
   },
   {
    "ja": "国道25号（逢坂通）",
@@ -2210,11 +4828,74 @@
    "vi": "Đường Nishi-suji"
   },
   {
+   "ja": "東中川商店街",
+   "en": "東中川商店街",
+   "zh": "东中川商店街",
+   "ko": "東中川商店街",
+   "vi": "東中川商店街"
+  },
+  {
+   "ja": "国道479号線",
+   "en": "national route 479",
+   "zh": "国道479号线",
+   "ko": "national route 479",
+   "vi": "Đường national route 479"
+  },
+  {
+   "ja": "市道片町野江森小路線",
+   "en": "市道片町野江森小路線",
+   "zh": "市道片町野江森小路线",
+   "ko": "市道片町野江森小路線",
+   "vi": "市道片町野江森小路線"
+  },
+  {
    "ja": "淀川橋筋",
    "en": "淀川橋筋",
    "zh": "淀川桥筋",
    "ko": "淀川橋筋",
    "vi": "淀川橋筋"
+  },
+  {
+   "ja": "晒屋小路",
+   "en": "Sarashiya-kōji Street",
+   "zh": "晒屋小路",
+   "ko": "Sarashiya-kōji Street",
+   "vi": "Đường Sarashiya-kōji Street"
+  },
+  {
+   "ja": "新光橋通",
+   "en": "新光橋通",
+   "zh": "新光桥通",
+   "ko": "新光橋通",
+   "vi": "新光橋通"
+  },
+  {
+   "ja": "観音寺小路",
+   "en": "Kannonji-kōji Street",
+   "zh": "观音寺小路",
+   "ko": "Kannonji-kōji Street",
+   "vi": "Đường Kannonji-kōji Street"
+  },
+  {
+   "ja": "桑津西堀通",
+   "en": "桑津西堀通",
+   "zh": "桑津西堀通",
+   "ko": "桑津西堀通",
+   "vi": "桑津西堀通"
+  },
+  {
+   "ja": "暗越奈良街道",
+   "en": "暗越奈良街道",
+   "zh": "暗越奈良街道",
+   "ko": "暗越奈良街道",
+   "vi": "暗越奈良街道"
+  },
+  {
+   "ja": "金屋小路",
+   "en": "Kanaya-kōji Street",
+   "zh": "金屋小路",
+   "ko": "Kanaya-kōji Street",
+   "vi": "Đường Kanaya-kōji Street"
   },
   {
    "ja": "靭中通",
@@ -2245,11 +4926,53 @@
    "vi": "小橋西之町通"
   },
   {
+   "ja": "港商店街",
+   "en": "港商店街",
+   "zh": "港商店街",
+   "ko": "港商店街",
+   "vi": "港商店街"
+  },
+  {
+   "ja": "一條通南部商店街",
+   "en": "一條通南部商店街",
+   "zh": "一條通南部商店街",
+   "ko": "一條通南部商店街",
+   "vi": "一條通南部商店街"
+  },
+  {
+   "ja": "旧中高野街道",
+   "en": "旧中高野街道",
+   "zh": "旧中高野街道",
+   "ko": "旧中高野街道",
+   "vi": "旧中高野街道"
+  },
+  {
+   "ja": "清水橋通",
+   "en": "清水橋通",
+   "zh": "清水桥通",
+   "ko": "清水橋通",
+   "vi": "清水橋通"
+  },
+  {
    "ja": "清水坂筋線",
    "en": "清水坂筋線",
    "zh": "清水坂筋线",
    "ko": "清水坂筋線",
    "vi": "清水坂筋線"
+  },
+  {
+   "ja": "長瀬駅南商店街",
+   "en": "長瀬駅南商店街",
+   "zh": "长瀬站南商店街",
+   "ko": "長瀬駅南商店街",
+   "vi": "長瀬駅南商店街"
+  },
+  {
+   "ja": "中高野街道",
+   "en": "Naka-kōya Highway",
+   "zh": "中高野街道",
+   "ko": "Naka-kōya Highway",
+   "vi": "Đường Naka-kōya Highway"
   },
   {
    "ja": "若菜通り",
@@ -2271,6 +4994,13 @@
    "zh": "信保町筋",
    "ko": "信保町筋",
    "vi": "信保町筋"
+  },
+  {
+   "ja": "琴城橋線",
+   "en": "Kinjobashisen",
+   "zh": "琴城桥线",
+   "ko": "긴조바시선",
+   "vi": "Đường Kinjobashisen"
   },
   {
    "ja": "西福寺筋",
@@ -2301,11 +5031,25 @@
    "vi": "Đường Sennichimae chūō dōri"
   },
   {
+   "ja": "大池商店街",
+   "en": "大池商店街",
+   "zh": "大池商店街",
+   "ko": "大池商店街",
+   "vi": "大池商店街"
+  },
+  {
    "ja": "藤右衛門町筋",
    "en": "藤右衛門町筋",
    "zh": "藤右衛门町筋",
    "ko": "藤右衛門町筋",
    "vi": "藤右衛門町筋"
+  },
+  {
+   "ja": "三和町第１号線",
+   "en": "三和町第１号線",
+   "zh": "三和町第１号线",
+   "ko": "三和町第１号線",
+   "vi": "三和町第１号線"
   },
   {
    "ja": "鶴橋駅前商店街",
@@ -2329,6 +5073,13 @@
    "vi": "北堀江二番町筋"
   },
   {
+   "ja": "浜手区画第１８号線",
+   "en": "浜手区画第１８号線",
+   "zh": "滨手区画第１８号线",
+   "ko": "浜手区画第１８号線",
+   "vi": "浜手区画第１８号線"
+  },
+  {
    "ja": "天王寺区第２１号線",
    "en": "天王寺区第２１号線",
    "zh": "天王寺区第２１号线",
@@ -2341,6 +5092,20 @@
    "zh": "通天通",
    "ko": "通天通",
    "vi": "通天通"
+  },
+  {
+   "ja": "河骨池門筋",
+   "en": "Kōnoike-mon-suji Street",
+   "zh": "河骨池门筋",
+   "ko": "Kōnoike-mon-suji Street",
+   "vi": "Đường Kōnoike-mon-suji Street"
+  },
+  {
+   "ja": "入堀南通",
+   "en": "入堀南通",
+   "zh": "入堀南通",
+   "ko": "入堀南通",
+   "vi": "入堀南通"
   },
   {
    "ja": "庚申堂北手線",
@@ -2362,6 +5127,20 @@
    "zh": "北新町通",
    "ko": "北新町通",
    "vi": "北新町通"
+  },
+  {
+   "ja": "東海岸町線の３",
+   "en": "東海岸町線の３",
+   "zh": "东海岸町线の３",
+   "ko": "東海岸町線の３",
+   "vi": "東海岸町線の３"
+  },
+  {
+   "ja": "市道第７１９号線",
+   "en": "市道第７１９号線",
+   "zh": "市道第７１９号线",
+   "ko": "市道第７１９号線",
+   "vi": "市道第７１９号線"
   },
   {
    "ja": "稲生公園西筋線",
@@ -2399,11 +5178,25 @@
    "vi": "孫左衛門町筋"
   },
   {
+   "ja": "此花区第９００４号線",
+   "en": "此花区第９００４号線",
+   "zh": "此花区第９００４号线",
+   "ko": "此花区第９００４号線",
+   "vi": "此花区第９００４号線"
+  },
+  {
    "ja": "常安裏町通",
    "en": "常安裏町通",
    "zh": "常安裏町通",
    "ko": "常安裏町通",
    "vi": "常安裏町通"
+  },
+  {
+   "ja": "太鼓橋通",
+   "en": "太鼓橋通",
+   "zh": "太鼓桥通",
+   "ko": "太鼓橋通",
+   "vi": "太鼓橋通"
   },
   {
    "ja": "北之上通",
@@ -2434,6 +5227,13 @@
    "vi": "堀越神社北横線"
   },
   {
+   "ja": "港晴小学校南通",
+   "en": "港晴小学校南通",
+   "zh": "港晴小学校南通",
+   "ko": "港晴小学校南通",
+   "vi": "港晴小学校南通"
+  },
+  {
    "ja": "玉造町筋",
    "en": "玉造町筋",
    "zh": "玉造町筋",
@@ -2448,11 +5248,39 @@
    "vi": "伶人町西線"
   },
   {
-   "ja": "大阪臨海線",
-   "en": "Osaka Coastal Line",
-   "zh": "大阪臨海线",
-   "ko": "오사카린카이선",
-   "vi": "Đường Osaka Coastal Line"
+   "ja": "塚口停車場線",
+   "en": "Tsukaguchi Station Line",
+   "zh": "塚口停車場线",
+   "ko": "쓰카구치테이샤조선",
+   "vi": "Đường Tsukaguchi Station Line"
+  },
+  {
+   "ja": "あぜりあ・どーり",
+   "en": "あぜりあ・どーり",
+   "zh": "あぜあ・どー",
+   "ko": "あぜりあ・どーり",
+   "vi": "あぜりあ・どーり"
+  },
+  {
+   "ja": "中央大通り",
+   "en": "中央大通り",
+   "zh": "中央大通",
+   "ko": "中央大通り",
+   "vi": "中央大通り"
+  },
+  {
+   "ja": "舎利寺二丁目本通",
+   "en": "舎利寺二丁目本通",
+   "zh": "舎利寺二丁目本通",
+   "ko": "舎利寺二丁目本通",
+   "vi": "舎利寺二丁目本通"
+  },
+  {
+   "ja": "庄内宝町第１６号線",
+   "en": "庄内宝町第１６号線",
+   "zh": "庄内宝町第１６号线",
+   "ko": "庄内宝町第１６号線",
+   "vi": "庄内宝町第１６号線"
   },
   {
    "ja": "元伊勢町通",
@@ -2462,11 +5290,39 @@
    "vi": "元伊勢町通"
   },
   {
+   "ja": "桑津北堀通",
+   "en": "桑津北堀通",
+   "zh": "桑津北堀通",
+   "ko": "桑津北堀通",
+   "vi": "桑津北堀通"
+  },
+  {
+   "ja": "市道第１９０号線の１",
+   "en": "市道第１９０号線の１",
+   "zh": "市道第１９０号线の１",
+   "ko": "市道第１９０号線の１",
+   "vi": "市道第１９０号線の１"
+  },
+  {
+   "ja": "三国第７号線",
+   "en": "三国第７号線",
+   "zh": "三国第７号线",
+   "ko": "三国第７号線",
+   "vi": "三国第７号線"
+  },
+  {
    "ja": "銭観音筋",
    "en": "Zenikannon-suji",
    "zh": "钱观音筋",
    "ko": "제니칸논스지",
    "vi": "Đường Zenikannon-suji"
+  },
+  {
+   "ja": "市道鶴町線",
+   "en": "市道鶴町線",
+   "zh": "市道鶴町线",
+   "ko": "市道鶴町線",
+   "vi": "市道鶴町線"
   },
   {
    "ja": "メイン通り",
@@ -2483,6 +5339,13 @@
    "vi": "大目橋筋"
   },
   {
+   "ja": "福橋通",
+   "en": "福橋通",
+   "zh": "福桥通",
+   "ko": "福橋通",
+   "vi": "福橋通"
+  },
+  {
    "ja": "高倉筋",
    "en": "高倉筋",
    "zh": "高倉筋",
@@ -2490,11 +5353,46 @@
    "vi": "高倉筋"
   },
   {
+   "ja": "此花区第８３０４号線",
+   "en": "此花区第８３０４号線",
+   "zh": "此花区第８３０４号线",
+   "ko": "此花区第８３０４号線",
+   "vi": "此花区第８３０４号線"
+  },
+  {
+   "ja": "市道第１１号線",
+   "en": "市道第１１号線",
+   "zh": "市道第１１号线",
+   "ko": "市道第１１号線",
+   "vi": "市道第１１号線"
+  },
+  {
+   "ja": "千林栄通商店街",
+   "en": "千林栄通商店街",
+   "zh": "千林栄通商店街",
+   "ko": "千林栄通商店街",
+   "vi": "千林栄通商店街"
+  },
+  {
    "ja": "芝居裏",
    "en": "Shibai Ura",
    "zh": "芝居裏",
    "ko": "Shibai Ura",
    "vi": "Đường Shibai Ura"
+  },
+  {
+   "ja": "北之山橋通",
+   "en": "北之山橋通",
+   "zh": "北之山桥通",
+   "ko": "北之山橋通",
+   "vi": "北之山橋通"
+  },
+  {
+   "ja": "大阪羽曳野線（旧道）",
+   "en": "大阪羽曳野線（旧道）",
+   "zh": "大阪羽曳野线（旧道）",
+   "ko": "大阪羽曳野線（旧道）",
+   "vi": "大阪羽曳野線（旧道）"
   },
   {
    "ja": "中筋",
@@ -2511,6 +5409,13 @@
    "vi": "佐官町通"
   },
   {
+   "ja": "市道第２号線",
+   "en": "市道第２号線",
+   "zh": "市道第２号线",
+   "ko": "市道第２号線",
+   "vi": "市道第２号線"
+  },
+  {
    "ja": "長堀高橋筋",
    "en": "長堀高橋筋",
    "zh": "长堀高桥筋",
@@ -2525,11 +5430,18 @@
    "vi": "紀伊國橋筋"
   },
   {
-   "ja": "福島桜島線",
-   "en": "Sakurajima Line",
-   "zh": "福岛桜岛线",
-   "ko": "Sakurajima Line",
-   "vi": "Đường Sakurajima Line"
+   "ja": "御幸筋",
+   "en": "Miyuki-suji Street",
+   "zh": "御幸筋",
+   "ko": "Miyuki-suji Street",
+   "vi": "Đường Miyuki-suji Street"
+  },
+  {
+   "ja": "市道第４９１号線",
+   "en": "市道第４９１号線",
+   "zh": "市道第４９１号线",
+   "ko": "市道第４９１号線",
+   "vi": "市道第４９１号線"
   },
   {
    "ja": "玉造橋筋",
@@ -2537,6 +5449,27 @@
    "zh": "玉造桥筋",
    "ko": "玉造橋筋",
    "vi": "玉造橋筋"
+  },
+  {
+   "ja": "初島４号線",
+   "en": "初島４号線",
+   "zh": "初岛４号线",
+   "ko": "初島４号線",
+   "vi": "初島４号線"
+  },
+  {
+   "ja": "庄内栄町第５号線",
+   "en": "庄内栄町第５号線",
+   "zh": "庄内栄町第５号线",
+   "ko": "庄内栄町第５号線",
+   "vi": "庄内栄町第５号線"
+  },
+  {
+   "ja": "築地震災復興区画第６号線",
+   "en": "築地震災復興区画第６号線",
+   "zh": "筑地震災復興区画第６号线",
+   "ko": "築地震災復興区画第６号線",
+   "vi": "築地震災復興区画第６号線"
   },
   {
    "ja": "北之端通",
@@ -2567,6 +5500,20 @@
    "vi": "薩摩堀北之町筋"
   },
   {
+   "ja": "東海岸町線の２",
+   "en": "東海岸町線の２",
+   "zh": "东海岸町线の２",
+   "ko": "東海岸町線の２",
+   "vi": "東海岸町線の２"
+  },
+  {
+   "ja": "東浦橋通",
+   "en": "東浦橋通",
+   "zh": "东浦桥通",
+   "ko": "東浦橋通",
+   "vi": "東浦橋通"
+  },
+  {
    "ja": "南地中筋",
    "en": "Houzenji Mizukakefudo Omotesando",
    "zh": "南地中筋",
@@ -2588,11 +5535,39 @@
    "vi": "Đường Tsukishimacho-suji"
   },
   {
+   "ja": "大学通",
+   "en": "Daigaku-dōri Street",
+   "zh": "大学通",
+   "ko": "Daigaku-dōri Street",
+   "vi": "Đường Daigaku-dōri Street"
+  },
+  {
+   "ja": "七条通",
+   "en": "七条通",
+   "zh": "七条通",
+   "ko": "七条通",
+   "vi": "七条通"
+  },
+  {
    "ja": "与力町南筋",
    "en": "与力町南筋",
    "zh": "与力町南筋",
    "ko": "与力町南筋",
    "vi": "与力町南筋"
+  },
+  {
+   "ja": "六条通",
+   "en": "六条通",
+   "zh": "六条通",
+   "ko": "六条通",
+   "vi": "六条通"
+  },
+  {
+   "ja": "馬屋小路",
+   "en": "Umaya-kōji Street",
+   "zh": "馬屋小路",
+   "ko": "Umaya-kōji Street",
+   "vi": "Đường Umaya-kōji Street"
   },
   {
    "ja": "青春通り",
@@ -2602,6 +5577,13 @@
    "vi": "Đường Seishun Street"
   },
   {
+   "ja": "五輪橋通",
+   "en": "五輪橋通",
+   "zh": "五輪桥通",
+   "ko": "五輪橋通",
+   "vi": "五輪橋通"
+  },
+  {
    "ja": "天王寺区第４０号線",
    "en": "天王寺区第４０号線",
    "zh": "天王寺区第４０号线",
@@ -2609,11 +5591,32 @@
    "vi": "天王寺区第４０号線"
   },
   {
+   "ja": "土居商店街 (ポポラーレ土居)",
+   "en": "土居商店街 (ポポラーレ土居)",
+   "zh": "土居商店街 (ポポラーレ土居)",
+   "ko": "土居商店街 (ポポラーレ土居)",
+   "vi": "土居商店街 (ポポラーレ土居)"
+  },
+  {
    "ja": "心眼寺坂",
    "en": "Shinganjizaka",
    "zh": "心眼寺坂",
    "ko": "Shinganjizaka",
    "vi": "Đường Shinganjizaka"
+  },
+  {
+   "ja": "御幸通商店街",
+   "en": "御幸通商店街",
+   "zh": "御幸通商店街",
+   "ko": "御幸通商店街",
+   "vi": "御幸通商店街"
+  },
+  {
+   "ja": "残在橋筋（中高野街道）",
+   "en": "Zanzaibashi-suji Street (Naka-kōya Highway)",
+   "zh": "残在桥筋（中高野街道）",
+   "ko": "Zanzaibashi-suji Street (Naka-kōya Highway)",
+   "vi": "Đường Zanzaibashi-suji Street (Naka-kōya Highway)"
   },
   {
    "ja": "合邦通",
@@ -2637,6 +5640,13 @@
    "vi": "生玉表門商店街"
   },
   {
+   "ja": "毛斯倫大橋",
+   "en": "毛斯倫大橋",
+   "zh": "毛斯倫大桥",
+   "ko": "毛斯倫大橋",
+   "vi": "毛斯倫大橋"
+  },
+  {
    "ja": "南木幡町通",
    "en": "Minamikobatacho-dori",
    "zh": "南木幡町通",
@@ -2651,11 +5661,88 @@
    "vi": "Đường Kinugasacho-Nibancho-dori"
   },
   {
+   "ja": "日出町第５号線",
+   "en": "日出町第５号線",
+   "zh": "日出町第５号线",
+   "ko": "日出町第５号線",
+   "vi": "日出町第５号線"
+  },
+  {
+   "ja": "市道第１３号線",
+   "en": "市道第１３号線",
+   "zh": "市道第１３号线",
+   "ko": "市道第１３号線",
+   "vi": "市道第１３号線"
+  },
+  {
+   "ja": "駒川駅前商店街",
+   "en": "駒川駅前商店街",
+   "zh": "駒川站前商店街",
+   "ko": "駒川駅前商店街",
+   "vi": "駒川駅前商店街"
+  },
+  {
+   "ja": "港晴会館通",
+   "en": "港晴会館通",
+   "zh": "港晴会館通",
+   "ko": "港晴会館通",
+   "vi": "港晴会館通"
+  },
+  {
+   "ja": "平野馬場アンダーパス",
+   "en": "平野馬場アンダーパス",
+   "zh": "平野馬場アンダーパス",
+   "ko": "平野馬場アンダーパス",
+   "vi": "平野馬場アンダーパス"
+  },
+  {
+   "ja": "千林大宮商店街",
+   "en": "千林大宮商店街",
+   "zh": "千林大宮商店街",
+   "ko": "千林大宮商店街",
+   "vi": "千林大宮商店街"
+  },
+  {
+   "ja": "万来通り",
+   "en": "万来通り",
+   "zh": "万来通",
+   "ko": "万来通り",
+   "vi": "万来通り"
+  },
+  {
    "ja": "森ノ宮西之町通",
    "en": "森ノ宮西之町通",
    "zh": "森之宮西之町通",
    "ko": "森ノ宮西之町通",
    "vi": "森ノ宮西之町通"
+  },
+  {
+   "ja": "宝町住宅通",
+   "en": "宝町住宅通",
+   "zh": "宝町住宅通",
+   "ko": "宝町住宅通",
+   "vi": "宝町住宅通"
+  },
+  {
+   "ja": "築地震災復興区画第４号線",
+   "en": "築地震災復興区画第４号線",
+   "zh": "筑地震災復興区画第４号线",
+   "ko": "築地震災復興区画第４号線",
+   "vi": "築地震災復興区画第４号線"
+  },
+  {
+   "ja": "築地震災復興区画第５号線",
+   "en": "築地震災復興区画第５号線",
+   "zh": "筑地震災復興区画第５号线",
+   "ko": "築地震災復興区画第５号線",
+   "vi": "築地震災復興区画第５号線"
+  },
+  {
+   "ja": "市道第４４３号線",
+   "en": "市道第４４３号線",
+   "zh": "市道第４４３号线",
+   "ko": "市道第４４３号線",
+   "vi": "市道第４４３号線"
   },
   {
    "ja": "山下筋",
@@ -2679,18 +5766,18 @@
    "vi": "Đường South Road Sennichimae"
   },
   {
+   "ja": "市道第１７号線",
+   "en": "市道第１７号線",
+   "zh": "市道第１７号线",
+   "ko": "市道第１７号線",
+   "vi": "市道第１７号線"
+  },
+  {
    "ja": "京橋前之町通",
    "en": "京橋前之町通",
    "zh": "京桥前之町通",
    "ko": "京橋前之町通",
    "vi": "京橋前之町通"
-  },
-  {
-   "ja": "御幸通商店街",
-   "en": "御幸通商店街",
-   "zh": "御幸通商店街",
-   "ko": "御幸通商店街",
-   "vi": "御幸通商店街"
   },
   {
    "ja": "雑魚場町筋",
@@ -2700,6 +5787,13 @@
    "vi": "雑魚場町筋"
   },
   {
+   "ja": "穂積第９号線",
+   "en": "穂積第９号線",
+   "zh": "穂積第９号线",
+   "ko": "穂積第９号線",
+   "vi": "穂積第９号線"
+  },
+  {
    "ja": "稲荷町",
    "en": "稲荷町",
    "zh": "稻荷町",
@@ -2707,11 +5801,39 @@
    "vi": "稲荷町"
   },
   {
+   "ja": "保税上屋通",
+   "en": "保税上屋通",
+   "zh": "保税上屋通",
+   "ko": "保税上屋通",
+   "vi": "保税上屋通"
+  },
+  {
+   "ja": "立花東通り商店街",
+   "en": "立花東通り商店街",
+   "zh": "立花东通商店街",
+   "ko": "立花東通り商店街",
+   "vi": "立花東通り商店街"
+  },
+  {
    "ja": "越中町筋",
    "en": "越中町筋",
    "zh": "越中町筋",
    "ko": "越中町筋",
    "vi": "越中町筋"
+  },
+  {
+   "ja": "港保育所通",
+   "en": "港保育所通",
+   "zh": "港保育所通",
+   "ko": "港保育所通",
+   "vi": "港保育所通"
+  },
+  {
+   "ja": "市道稲津町第15号線",
+   "en": "市道稲津町第15号線",
+   "zh": "市道稻津町第15号线",
+   "ko": "市道稲津町第15号線",
+   "vi": "市道稲津町第15号線"
   },
   {
    "ja": "鰻小路",
@@ -2735,11 +5857,32 @@
    "vi": "渡場筋"
   },
   {
+   "ja": "京橋通",
+   "en": "京橋通",
+   "zh": "京桥通",
+   "ko": "京橋通",
+   "vi": "京橋通"
+  },
+  {
+   "ja": "市道第２０号線",
+   "en": "市道第２０号線",
+   "zh": "市道第２０号线",
+   "ko": "市道第２０号線",
+   "vi": "市道第２０号線"
+  },
+  {
    "ja": "春日通",
    "en": "春日通",
    "zh": "春日通",
    "ko": "春日通",
    "vi": "春日通"
+  },
+  {
+   "ja": "水防倉庫通",
+   "en": "水防倉庫通",
+   "zh": "水防倉庫通",
+   "ko": "水防倉庫通",
+   "vi": "水防倉庫通"
   },
   {
    "ja": "黒門筋",
@@ -2777,11 +5920,46 @@
    "vi": "西信町通"
   },
   {
+   "ja": "寺町参道",
+   "en": "寺町参道",
+   "zh": "寺町参道",
+   "ko": "寺町参道",
+   "vi": "寺町参道"
+  },
+  {
+   "ja": "西口通",
+   "en": "西口通",
+   "zh": "西口通",
+   "ko": "西口通",
+   "vi": "西口通"
+  },
+  {
+   "ja": "睦橋通",
+   "en": "睦橋通",
+   "zh": "睦桥通",
+   "ko": "睦橋通",
+   "vi": "睦橋通"
+  },
+  {
+   "ja": "浜手区画第４号線の１",
+   "en": "浜手区画第４号線の１",
+   "zh": "滨手区画第４号线の１",
+   "ko": "浜手区画第４号線の１",
+   "vi": "浜手区画第４号線の１"
+  },
+  {
    "ja": "南森町アンダーパス",
    "en": "南森町アンダーパス",
    "zh": "南森町アンダーパス",
    "ko": "南森町アンダーパス",
    "vi": "南森町アンダーパス"
+  },
+  {
+   "ja": "築地区画第６号線",
+   "en": "築地区画第６号線",
+   "zh": "筑地区画第６号线",
+   "ko": "築地区画第６号線",
+   "vi": "築地区画第６号線"
   },
   {
    "ja": "大劇南通",
@@ -2798,11 +5976,32 @@
    "vi": "出世地蔵尊筋"
   },
   {
+   "ja": "小松商店街",
+   "en": "小松商店街",
+   "zh": "小松商店街",
+   "ko": "小松商店街",
+   "vi": "小松商店街"
+  },
+  {
+   "ja": "国道43号 (Route 43)",
+   "en": "国道43号 (Route 43)",
+   "zh": "国道43号 (Route 43)",
+   "ko": "国道43号 (Route 43)",
+   "vi": "国道43号 (Route 43)"
+  },
+  {
    "ja": "絹張小路",
    "en": "絹張小路",
    "zh": "绢張小路",
    "ko": "絹張小路",
    "vi": "絹張小路"
+  },
+  {
+   "ja": "南田中小路",
+   "en": "Minami-Tanaka-kōji Street",
+   "zh": "南田中小路",
+   "ko": "Minami-Tanaka-kōji Street",
+   "vi": "Đường Minami-Tanaka-kōji Street"
   },
   {
    "ja": "宗是町通",
@@ -2826,6 +6025,13 @@
    "vi": "天王寺停車場北手線"
   },
   {
+   "ja": "神洲橋",
+   "en": "神洲橋",
+   "zh": "神洲桥",
+   "ko": "神洲橋",
+   "vi": "神洲橋"
+  },
+  {
    "ja": "稲荷山筋",
    "en": "Inariyama-suji",
    "zh": "稻荷山筋",
@@ -2838,6 +6044,13 @@
    "zh": "千秋桥筋",
    "ko": "千秋橋筋",
    "vi": "千秋橋筋"
+  },
+  {
+   "ja": "市道第１８号線",
+   "en": "市道第１８号線",
+   "zh": "市道第１８号线",
+   "ko": "市道第１８号線",
+   "vi": "市道第１８号線"
   },
   {
    "ja": "百番通り",
@@ -2868,6 +6081,13 @@
    "vi": "北盛町"
   },
   {
+   "ja": "御旅通",
+   "en": "Ontabi-dōri Street",
+   "zh": "御旅通",
+   "ko": "Ontabi-dōri Street",
+   "vi": "Đường Ontabi-dōri Street"
+  },
+  {
    "ja": "塩屋六左衛門町通",
    "en": "塩屋六左衛門町通",
    "zh": "塩屋六左衛门町通",
@@ -2880,6 +6100,34 @@
    "zh": "松之枝町南通",
    "ko": "松ヶ枝町南通",
    "vi": "松ヶ枝町南通"
+  },
+  {
+   "ja": "神路筋",
+   "en": "神路筋",
+   "zh": "神路筋",
+   "ko": "神路筋",
+   "vi": "神路筋"
+  },
+  {
+   "ja": "浜手区画第１２号線",
+   "en": "浜手区画第１２号線",
+   "zh": "滨手区画第１２号线",
+   "ko": "浜手区画第１２号線",
+   "vi": "浜手区画第１２号線"
+  },
+  {
+   "ja": "市道第１６号線の２",
+   "en": "市道第１６号線の２",
+   "zh": "市道第１６号线の２",
+   "ko": "市道第１６号線の２",
+   "vi": "市道第１６号線の２"
+  },
+  {
+   "ja": "三和町第７号線",
+   "en": "三和町第７号線",
+   "zh": "三和町第７号线",
+   "ko": "三和町第７号線",
+   "vi": "三和町第７号線"
   },
   {
    "ja": "松ヶ枝町北通",
@@ -2910,11 +6158,67 @@
    "vi": "雑魚場浜筋"
   },
   {
+   "ja": "稲津町第14号線",
+   "en": "稲津町第14号線",
+   "zh": "稻津町第14号线",
+   "ko": "稲津町第14号線",
+   "vi": "稲津町第14号線"
+  },
+  {
    "ja": "靱北通",
    "en": "靱北通",
    "zh": "靱北通",
    "ko": "靱北通",
    "vi": "靱北通"
+  },
+  {
+   "ja": "御幸通中央商店街",
+   "en": "御幸通中央商店街",
+   "zh": "御幸通中央商店街",
+   "ko": "御幸通中央商店街",
+   "vi": "御幸通中央商店街"
+  },
+  {
+   "ja": "瓦町筋",
+   "en": "Kawaramachi-suji Street",
+   "zh": "瓦町筋",
+   "ko": "Kawaramachi-suji Street",
+   "vi": "Đường Kawaramachi-suji Street"
+  },
+  {
+   "ja": "市道第４９０号線",
+   "en": "市道第４９０号線",
+   "zh": "市道第４９０号线",
+   "ko": "市道第４９０号線",
+   "vi": "市道第４９０号線"
+  },
+  {
+   "ja": "谷上町通",
+   "en": "谷上町通",
+   "zh": "谷上町通",
+   "ko": "谷上町通",
+   "vi": "谷上町通"
+  },
+  {
+   "ja": "市道第４４２号線",
+   "en": "市道第４４２号線",
+   "zh": "市道第４４２号线",
+   "ko": "市道第４４２号線",
+   "vi": "市道第４４２号線"
+  },
+  {
+   "ja": "淀川区第2009-07号線",
+   "en": "淀川区第2009-07号線",
+   "zh": "淀川区第2009-07号线",
+   "ko": "淀川区第2009-07号線",
+   "vi": "淀川区第2009-07号線"
+  },
+  {
+   "ja": "市道大正区第1号線",
+   "en": "市道大正区第1号線",
+   "zh": "市道大正区第1号线",
+   "ko": "市道大正区第1号線",
+   "vi": "市道大正区第1号線"
   },
   {
    "ja": "天王寺第３小学校西横線",
@@ -2924,6 +6228,13 @@
    "vi": "天王寺第３小学校西横線"
   },
   {
+   "ja": "船入筋",
+   "en": "Funairi-suji Street",
+   "zh": "船入筋",
+   "ko": "Funairi-suji Street",
+   "vi": "Đường Funairi-suji Street"
+  },
+  {
    "ja": "大里筋",
    "en": "大里筋",
    "zh": "大里筋",
@@ -2931,11 +6242,39 @@
    "vi": "大里筋"
   },
   {
-   "ja": "昭和橋通",
-   "en": "昭和橋通",
-   "zh": "昭和桥通",
-   "ko": "昭和橋通",
-   "vi": "昭和橋通"
+   "ja": "団の小路",
+   "en": "Danno-kōji Street",
+   "zh": "団の小路",
+   "ko": "Danno-kōji Street",
+   "vi": "Đường Danno-kōji Street"
+  },
+  {
+   "ja": "大庄区画第１１号線の１",
+   "en": "大庄区画第１１号線の１",
+   "zh": "大庄区画第１１号线の１",
+   "ko": "大庄区画第１１号線の１",
+   "vi": "大庄区画第１１号線の１"
+  },
+  {
+   "ja": "西ナニワ商店街",
+   "en": "西ナニワ商店街",
+   "zh": "西ナニワ商店街",
+   "ko": "西ナニワ商店街",
+   "vi": "西ナニワ商店街"
+  },
+  {
+   "ja": "御幸通東商店街",
+   "en": "御幸通東商店街",
+   "zh": "御幸通东商店街",
+   "ko": "御幸通東商店街",
+   "vi": "御幸通東商店街"
+  },
+  {
+   "ja": "桐木小路",
+   "en": "Kinnoki-kōji Street",
+   "zh": "桐木小路",
+   "ko": "Kinnoki-kōji Street",
+   "vi": "Đường Kinnoki-kōji Street"
   },
   {
    "ja": "東筋",
@@ -2945,11 +6284,60 @@
    "vi": "Đường Higashi-suji"
   },
   {
+   "ja": "小流筋",
+   "en": "Konagare-suji Street",
+   "zh": "小流筋",
+   "ko": "Konagare-suji Street",
+   "vi": "Đường Konagare-suji Street"
+  },
+  {
+   "ja": "庄内栄町第１９号線",
+   "en": "庄内栄町第１９号線",
+   "zh": "庄内栄町第１９号线",
+   "ko": "庄内栄町第１９号線",
+   "vi": "庄内栄町第１９号線"
+  },
+  {
+   "ja": "下一本木橋通",
+   "en": "下一本木橋通",
+   "zh": "下一本木桥通",
+   "ko": "下一本木橋通",
+   "vi": "下一本木橋通"
+  },
+  {
+   "ja": "三国第１号線",
+   "en": "三国第１号線",
+   "zh": "三国第１号线",
+   "ko": "三国第１号線",
+   "vi": "三国第１号線"
+  },
+  {
+   "ja": "浜手区画第１４号線",
+   "en": "浜手区画第１４号線",
+   "zh": "滨手区画第１４号线",
+   "ko": "浜手区画第１４号線",
+   "vi": "浜手区画第１４号線"
+  },
+  {
+   "ja": "此花区第９００３号線",
+   "en": "此花区第９００３号線",
+   "zh": "此花区第９００３号线",
+   "ko": "此花区第９００３号線",
+   "vi": "此花区第９００３号線"
+  },
+  {
    "ja": "長堀地下駐車場出口",
    "en": "長堀地下駐車場出口",
    "zh": "长堀地下駐車場出口",
    "ko": "長堀地下駐車場出口",
    "vi": "長堀地下駐車場出口"
+  },
+  {
+   "ja": "築地震災復興区画第７号線",
+   "en": "築地震災復興区画第７号線",
+   "zh": "筑地震災復興区画第７号线",
+   "ko": "築地震災復興区画第７号線",
+   "vi": "築地震災復興区画第７号線"
   },
   {
    "ja": "若松町三番町通",
@@ -2964,6 +6352,13 @@
    "zh": "公东町＜旧南陽新地＞",
    "ko": "公東町＜旧南陽新地＞",
    "vi": "公東町＜旧南陽新地＞"
+  },
+  {
+   "ja": "市道大正内港浪速線",
+   "en": "市道大正内港浪速線",
+   "zh": "市道大正内港浪速线",
+   "ko": "市道大正内港浪速線",
+   "vi": "市道大正内港浪速線"
   },
   {
    "ja": "弥生通り",
@@ -2994,11 +6389,32 @@
    "vi": "Đường Kinugasacho-Sambancho-dori"
   },
   {
-   "ja": "庚申橋通",
-   "en": "庚申橋通",
-   "zh": "庚申桥通",
-   "ko": "庚申橋通",
-   "vi": "庚申橋通"
+   "ja": "港晴南公園通",
+   "en": "港晴南公園通",
+   "zh": "港晴南公园通",
+   "ko": "港晴南公園通",
+   "vi": "港晴南公園通"
+  },
+  {
+   "ja": "千船大橋",
+   "en": "千船大橋",
+   "zh": "千船大桥",
+   "ko": "千船大橋",
+   "vi": "千船大橋"
+  },
+  {
+   "ja": "千北橋",
+   "en": "千北橋",
+   "zh": "千北桥",
+   "ko": "千北橋",
+   "vi": "千北橋"
+  },
+  {
+   "ja": "築地区画第１２号線",
+   "en": "築地区画第１２号線",
+   "zh": "筑地区画第１２号线",
+   "ko": "築地区画第１２号線",
+   "vi": "築地区画第１２号線"
   },
   {
    "ja": "若松町二番町通",
@@ -3008,6 +6424,20 @@
    "vi": "Đường Wakamatsuchonibancho-dori"
   },
   {
+   "ja": "三国橋",
+   "en": "三国橋",
+   "zh": "三国桥",
+   "ko": "三国橋",
+   "vi": "三国橋"
+  },
+  {
+   "ja": "服部団地西側線",
+   "en": "服部団地西側線",
+   "zh": "服部団地西側线",
+   "ko": "服部団地西側線",
+   "vi": "服部団地西側線"
+  },
+  {
    "ja": "羽子板橋筋",
    "en": "羽子板橋筋",
    "zh": "羽子板桥筋",
@@ -3015,11 +6445,18 @@
    "vi": "羽子板橋筋"
   },
   {
-   "ja": "大阪市道大阪環状線",
-   "en": "Osaka-Kanjo Line",
-   "zh": "大阪市道大阪环状线",
-   "ko": "오사카 간조선",
-   "vi": "Đường Osaka-Kanjo Line"
+   "ja": "東園田橋",
+   "en": "東園田橋",
+   "zh": "东园田桥",
+   "ko": "東園田橋",
+   "vi": "東園田橋"
+  },
+  {
+   "ja": "稲荷小路",
+   "en": "Inari-kōji Street",
+   "zh": "稻荷小路",
+   "ko": "Inari-kōji Street",
+   "vi": "Đường Inari-kōji Street"
   },
   {
    "ja": "鳴尾町筋",
@@ -3043,6 +6480,20 @@
    "vi": "豊後町通"
   },
   {
+   "ja": "市道第４３号線",
+   "en": "市道第４３号線",
+   "zh": "市道第４３号线",
+   "ko": "市道第４３号線",
+   "vi": "市道第４３号線"
+  },
+  {
+   "ja": "庄内東駅前線",
+   "en": "庄内東駅前線",
+   "zh": "庄内东站前线",
+   "ko": "庄内東駅前線",
+   "vi": "庄内東駅前線"
+  },
+  {
    "ja": "泰聖寺前通線",
    "en": "泰聖寺前通線",
    "zh": "泰聖寺前通线",
@@ -3057,6 +6508,13 @@
    "vi": "樽屋町筋"
   },
   {
+   "ja": "馬場道",
+   "en": "馬場道",
+   "zh": "馬場道",
+   "ko": "馬場道",
+   "vi": "馬場道"
+  },
+  {
    "ja": "地下町筋",
    "en": "地下町筋",
    "zh": "地下町筋",
@@ -3064,11 +6522,53 @@
    "vi": "地下町筋"
   },
   {
+   "ja": "上津島第６号線",
+   "en": "上津島第６号線",
+   "zh": "上津岛第６号线",
+   "ko": "上津島第６号線",
+   "vi": "上津島第６号線"
+  },
+  {
+   "ja": "旭通商店街",
+   "en": "旭通商店街",
+   "zh": "旭通商店街",
+   "ko": "旭通商店街",
+   "vi": "旭通商店街"
+  },
+  {
+   "ja": "浜手区画第５号線",
+   "en": "浜手区画第５号線",
+   "zh": "滨手区画第５号线",
+   "ko": "浜手区画第５号線",
+   "vi": "浜手区画第５号線"
+  },
+  {
+   "ja": "長瀬駅前商店街",
+   "en": "長瀬駅前商店街",
+   "zh": "长瀬站前商店街",
+   "ko": "長瀬駅前商店街",
+   "vi": "長瀬駅前商店街"
+  },
+  {
    "ja": "樋上町三番町通",
    "en": "樋上町三番町通",
    "zh": "樋上町三番町通",
    "ko": "樋上町三番町通",
    "vi": "樋上町三番町通"
+  },
+  {
+   "ja": "田島中央商店街",
+   "en": "田島中央商店街",
+   "zh": "田岛中央商店街",
+   "ko": "田島中央商店街",
+   "vi": "田島中央商店街"
+  },
+  {
+   "ja": "市道第１０号線",
+   "en": "市道第１０号線",
+   "zh": "市道第１０号线",
+   "ko": "市道第１０号線",
+   "vi": "市道第１０号線"
   },
   {
    "ja": "清水寺東手線",
@@ -3092,6 +6592,13 @@
    "vi": "Dốc Umeshin-Minami"
   },
   {
+   "ja": "城北中宮住宅",
+   "en": "城北中宮住宅",
+   "zh": "城北中宮住宅",
+   "ko": "城北中宮住宅",
+   "vi": "城北中宮住宅"
+  },
+  {
    "ja": "一心寺東横線",
    "en": "一心寺東横線",
    "zh": "一心寺东横线",
@@ -3099,11 +6606,25 @@
    "vi": "一心寺東横線"
   },
   {
+   "ja": "地蔵小路",
+   "en": "Jizō-kōji",
+   "zh": "地藏小路",
+   "ko": "Jizō-kōji",
+   "vi": "Đường Jizō-kōji"
+  },
+  {
    "ja": "三輪明神通",
    "en": "三輪明神通",
    "zh": "三輪明神通",
    "ko": "三輪明神通",
    "vi": "三輪明神通"
+  },
+  {
+   "ja": "稲津町第１９号線",
+   "en": "稲津町第１９号線",
+   "zh": "稻津町第１９号线",
+   "ko": "稲津町第１９号線",
+   "vi": "稲津町第１９号線"
   },
   {
    "ja": "難波橋筋",
@@ -3120,11 +6641,67 @@
    "vi": "崎吉橋筋"
   },
   {
+   "ja": "初島３号線",
+   "en": "初島３号線",
+   "zh": "初岛３号线",
+   "ko": "初島３号線",
+   "vi": "初島３号線"
+  },
+  {
+   "ja": "市道第４１６号線",
+   "en": "市道第４１６号線",
+   "zh": "市道第４１６号线",
+   "ko": "市道第４１６号線",
+   "vi": "市道第４１６号線"
+  },
+  {
+   "ja": "薬師小路",
+   "en": "Yakushi-kōji Street",
+   "zh": "薬師小路",
+   "ko": "Yakushi-kōji Street",
+   "vi": "Đường Yakushi-kōji Street"
+  },
+  {
+   "ja": "園田橋",
+   "en": "園田橋",
+   "zh": "园田桥",
+   "ko": "園田橋",
+   "vi": "園田橋"
+  },
+  {
+   "ja": "庄内東町第２号線",
+   "en": "庄内東町第２号線",
+   "zh": "庄内东町第２号线",
+   "ko": "庄内東町第２号線",
+   "vi": "庄内東町第２号線"
+  },
+  {
+   "ja": "大高洲線",
+   "en": "大高洲線",
+   "zh": "大高洲线",
+   "ko": "大高洲線",
+   "vi": "大高洲線"
+  },
+  {
    "ja": "堀越町線",
    "en": "堀越町線",
    "zh": "堀越町线",
    "ko": "堀越町線",
    "vi": "堀越町線"
+  },
+  {
+   "ja": "庄本町第２４号線",
+   "en": "庄本町第２４号線",
+   "zh": "庄本町第２４号线",
+   "ko": "庄本町第２４号線",
+   "vi": "庄本町第２４号線"
+  },
+  {
+   "ja": "浜手区画第１３号線",
+   "en": "浜手区画第１３号線",
+   "zh": "滨手区画第１３号线",
+   "ko": "浜手区画第１３号線",
+   "vi": "浜手区画第１３号線"
   },
   {
    "ja": "薩摩堀裏町筋",
@@ -3139,6 +6716,20 @@
    "zh": "栴檀木桥筋",
    "ko": "센단노키바시스지",
    "vi": "Đường Sendannokibashi-suji"
+  },
+  {
+   "ja": "一条通",
+   "en": "一条通",
+   "zh": "一条通",
+   "ko": "一条通",
+   "vi": "一条通"
+  },
+  {
+   "ja": "庄内東町第８号線",
+   "en": "庄内東町第８号線",
+   "zh": "庄内东町第８号线",
+   "ko": "庄内東町第８号線",
+   "vi": "庄内東町第８号線"
   },
   {
    "ja": "圓頓寺筋",
@@ -3169,6 +6760,13 @@
    "vi": "新世界２号線"
   },
   {
+   "ja": "築地区画第８号線",
+   "en": "築地区画第８号線",
+   "zh": "筑地区画第８号线",
+   "ko": "築地区画第８号線",
+   "vi": "築地区画第８号線"
+  },
+  {
    "ja": "聖和小学校北通線",
    "en": "聖和小学校北通線",
    "zh": "聖和小学校北通线",
@@ -3190,6 +6788,13 @@
    "vi": "天王寺区第２４号線"
   },
   {
+   "ja": "北港大橋",
+   "en": "北港大橋",
+   "zh": "北港大桥",
+   "ko": "北港大橋",
+   "vi": "北港大橋"
+  },
+  {
    "ja": "天王寺区第２２号線",
    "en": "天王寺区第２２号線",
    "zh": "天王寺区第２２号线",
@@ -3204,11 +6809,60 @@
    "vi": "Đường Osakaeki-Kitadori Line"
   },
   {
+   "ja": "浜手区画第１９号線",
+   "en": "浜手区画第１９号線",
+   "zh": "滨手区画第１９号线",
+   "ko": "浜手区画第１９号線",
+   "vi": "浜手区画第１９号線"
+  },
+  {
    "ja": "丹波屋町通",
    "en": "丹波屋町通",
    "zh": "丹波屋町通",
    "ko": "丹波屋町通",
    "vi": "丹波屋町通"
+  },
+  {
+   "ja": "初島１０号線の２",
+   "en": "初島１０号線の２",
+   "zh": "初岛１０号线の２",
+   "ko": "初島１０号線の２",
+   "vi": "初島１０号線の２"
+  },
+  {
+   "ja": "八条通",
+   "en": "八条通",
+   "zh": "八条通",
+   "ko": "八条通",
+   "vi": "八条通"
+  },
+  {
+   "ja": "中在家町第２号線",
+   "en": "中在家町第２号線",
+   "zh": "中在家町第２号线",
+   "ko": "中在家町第２号線",
+   "vi": "中在家町第２号線"
+  },
+  {
+   "ja": "学橋通",
+   "en": "学橋通",
+   "zh": "学桥通",
+   "ko": "学橋通",
+   "vi": "学橋通"
+  },
+  {
+   "ja": "浜手区画第３２号線",
+   "en": "浜手区画第３２号線",
+   "zh": "滨手区画第３２号线",
+   "ko": "浜手区画第３２号線",
+   "vi": "浜手区画第３２号線"
+  },
+  {
+   "ja": "杭全法界地蔵尊通",
+   "en": "杭全法界地蔵尊通",
+   "zh": "杭全法界地藏尊通",
+   "ko": "杭全法界地蔵尊通",
+   "vi": "杭全法界地蔵尊通"
   },
   {
    "ja": "松竜町",
@@ -3218,6 +6872,13 @@
    "vi": "松竜町"
   },
   {
+   "ja": "初島５号線",
+   "en": "初島５号線",
+   "zh": "初岛５号线",
+   "ko": "初島５号線",
+   "vi": "初島５号線"
+  },
+  {
    "ja": "新世界３号線",
    "en": "新世界３号線",
    "zh": "新世界３号线",
@@ -3225,11 +6886,53 @@
    "vi": "新世界３号線"
   },
   {
+   "ja": "変電所通",
+   "en": "変電所通",
+   "zh": "変電所通",
+   "ko": "変電所通",
+   "vi": "変電所通"
+  },
+  {
+   "ja": "庄内東町第３号線",
+   "en": "庄内東町第３号線",
+   "zh": "庄内东町第３号线",
+   "ko": "庄内東町第３号線",
+   "vi": "庄内東町第３号線"
+  },
+  {
+   "ja": "浜手区画第３０号線",
+   "en": "浜手区画第３０号線",
+   "zh": "滨手区画第３０号线",
+   "ko": "浜手区画第３０号線",
+   "vi": "浜手区画第３０号線"
+  },
+  {
+   "ja": "生和橋通",
+   "en": "生和橋通",
+   "zh": "生和桥通",
+   "ko": "生和橋通",
+   "vi": "生和橋通"
+  },
+  {
    "ja": "剣先町筋",
    "en": "剣先町筋",
    "zh": "剣先町筋",
    "ko": "剣先町筋",
    "vi": "剣先町筋"
+  },
+  {
+   "ja": "庄内東町第９号線",
+   "en": "庄内東町第９号線",
+   "zh": "庄内东町第９号线",
+   "ko": "庄内東町第９号線",
+   "vi": "庄内東町第９号線"
+  },
+  {
+   "ja": "浜手区画第４号線の５",
+   "en": "浜手区画第４号線の５",
+   "zh": "滨手区画第４号线の５",
+   "ko": "浜手区画第４号線の５",
+   "vi": "浜手区画第４号線の５"
   },
   {
    "ja": "富田町通",
@@ -3246,6 +6949,13 @@
    "vi": "源蔵町筋"
   },
   {
+   "ja": "魚の棚",
+   "en": "Uondana",
+   "zh": "魚の棚",
+   "ko": "Uondana",
+   "vi": "Đường Uondana"
+  },
+  {
    "ja": "鏡小路",
    "en": "鏡小路",
    "zh": "鏡小路",
@@ -3258,6 +6968,13 @@
    "zh": "观音院东手线",
    "ko": "観音院東手線",
    "vi": "観音院東手線"
+  },
+  {
+   "ja": "桜島駅前通線",
+   "en": "桜島駅前通線",
+   "zh": "桜岛站前通线",
+   "ko": "桜島駅前通線",
+   "vi": "桜島駅前通線"
   },
   {
    "ja": "千日地蔵尊通",
@@ -3274,6 +6991,27 @@
    "vi": "Đường Kyusenji-suji"
   },
   {
+   "ja": "初島６号線",
+   "en": "初島６号線",
+   "zh": "初岛６号线",
+   "ko": "初島６号線",
+   "vi": "初島６号線"
+  },
+  {
+   "ja": "浜手区画第４号線",
+   "en": "浜手区画第４号線",
+   "zh": "滨手区画第４号线",
+   "ko": "浜手区画第４号線",
+   "vi": "浜手区画第４号線"
+  },
+  {
+   "ja": "北港新橋",
+   "en": "北港新橋",
+   "zh": "北港新桥",
+   "ko": "北港新橋",
+   "vi": "北港新橋"
+  },
+  {
    "ja": "巴通り商店街",
    "en": "巴通り商店街",
    "zh": "巴通商店街",
@@ -3281,11 +7019,46 @@
    "vi": "巴通り商店街"
   },
   {
+   "ja": "今福ファミリータウン一番街",
+   "en": "今福ファミリータウン一番街",
+   "zh": "今福ファミリータウン一番街",
+   "ko": "今福ファミリータウン一番街",
+   "vi": "今福ファミリータウン一番街"
+  },
+  {
+   "ja": "初島８号線",
+   "en": "初島８号線",
+   "zh": "初岛８号线",
+   "ko": "初島８号線",
+   "vi": "初島８号線"
+  },
+  {
+   "ja": "尼崎市道第558号線",
+   "en": "尼崎市道第558号線",
+   "zh": "尼崎市道第558号线",
+   "ko": "尼崎市道第558号線",
+   "vi": "尼崎市道第558号線"
+  },
+  {
    "ja": "天王寺方面東西５６号線",
    "en": "天王寺方面東西５６号線",
    "zh": "天王寺方面东西５６号线",
    "ko": "天王寺方面東西５６号線",
    "vi": "天王寺方面東西５６号線"
+  },
+  {
+   "ja": "淀川区第311の20号線",
+   "en": "淀川区第311の20号線",
+   "zh": "淀川区第311の20号线",
+   "ko": "淀川区第311の20号線",
+   "vi": "淀川区第311の20号線"
+  },
+  {
+   "ja": "築地震災復興区画第１０号線",
+   "en": "築地震災復興区画第１０号線",
+   "zh": "筑地震災復興区画第１０号线",
+   "ko": "築地震災復興区画第１０号線",
+   "vi": "築地震災復興区画第１０号線"
   },
   {
    "ja": "湊橋通",
@@ -3302,11 +7075,46 @@
    "vi": "天王寺方面東西３８号線"
   },
   {
+   "ja": "西田中小路",
+   "en": "Nishi-Tanaka-kōji Street",
+   "zh": "西田中小路",
+   "ko": "Nishi-Tanaka-kōji Street",
+   "vi": "Đường Nishi-Tanaka-kōji Street"
+  },
+  {
+   "ja": "東田中小路",
+   "en": "Higashi-Tanaka-kōji Street",
+   "zh": "东田中小路",
+   "ko": "Higashi-Tanaka-kōji Street",
+   "vi": "Đường Higashi-Tanaka-kōji Street"
+  },
+  {
+   "ja": "市道第１６５号線の１",
+   "en": "市道第１６５号線の１",
+   "zh": "市道第１６５号线の１",
+   "ko": "市道第１６５号線の１",
+   "vi": "市道第１６５号線の１"
+  },
+  {
+   "ja": "市道第３９号線",
+   "en": "市道第３９号線",
+   "zh": "市道第３９号线",
+   "ko": "市道第３９号線",
+   "vi": "市道第３９号線"
+  },
+  {
    "ja": "上中之島町通",
    "en": "Kaminakanoshimacho-dori",
    "zh": "上中之岛町通",
    "ko": "가미나카노시마초도리",
    "vi": "Đường Kaminakanoshimacho-dori"
+  },
+  {
+   "ja": "大庄区画第１９号線",
+   "en": "大庄区画第１９号線",
+   "zh": "大庄区画第１９号线",
+   "ko": "大庄区画第１９号線",
+   "vi": "大庄区画第１９号線"
   },
   {
    "ja": "南谷町通",
@@ -3316,11 +7124,32 @@
    "vi": "南谷町通"
   },
   {
+   "ja": "築地区画第３号線",
+   "en": "築地区画第３号線",
+   "zh": "筑地区画第３号线",
+   "ko": "築地区画第３号線",
+   "vi": "築地区画第３号線"
+  },
+  {
+   "ja": "築地区画第１１号線",
+   "en": "築地区画第１１号線",
+   "zh": "筑地区画第１１号线",
+   "ko": "築地区画第１１号線",
+   "vi": "築地区画第１１号線"
+  },
+  {
    "ja": "中央川庄筋",
    "en": "Chuo-Kawasho-suji",
    "zh": "中央川庄筋",
    "ko": "주오 가와쇼스지",
    "vi": "Đường Chuo-Kawasho-suji"
+  },
+  {
+   "ja": "三国第８号線",
+   "en": "三国第８号線",
+   "zh": "三国第８号线",
+   "ko": "三国第８号線",
+   "vi": "三国第８号線"
   },
   {
    "ja": "生玉方面東西第７号線",
@@ -3330,11 +7159,39 @@
    "vi": "生玉方面東西第７号線"
   },
   {
+   "ja": "築地区画第１０号線",
+   "en": "築地区画第１０号線",
+   "zh": "筑地区画第１０号线",
+   "ko": "築地区画第１０号線",
+   "vi": "築地区画第１０号線"
+  },
+  {
+   "ja": "三先商店会通",
+   "en": "三先商店会通",
+   "zh": "三先商店会通",
+   "ko": "三先商店会通",
+   "vi": "三先商店会通"
+  },
+  {
    "ja": "靱上通",
    "en": "靱上通",
    "zh": "靱上通",
    "ko": "靱上通",
    "vi": "靱上通"
+  },
+  {
+   "ja": "屋敷小路",
+   "en": "屋敷小路",
+   "zh": "屋敷小路",
+   "ko": "屋敷小路",
+   "vi": "屋敷小路"
+  },
+  {
+   "ja": "柏里サザンカストリート",
+   "en": "柏里サザンカストリート",
+   "zh": "柏里サザンカストリート",
+   "ko": "柏里サザンカストリート",
+   "vi": "柏里サザンカストリート"
   },
   {
    "ja": "栴檀木橋",
@@ -3351,11 +7208,39 @@
    "vi": "Đường Shingonzaka"
   },
   {
+   "ja": "築地南城内線",
+   "en": "築地南城内線",
+   "zh": "筑地南城内线",
+   "ko": "築地南城内線",
+   "vi": "築地南城内線"
+  },
+  {
    "ja": "鉾流橋",
    "en": "Hokonagashi Bridge",
    "zh": "鉾流桥",
    "ko": "호코나가시바시",
    "vi": "Đường Hokonagashi Bridge"
+  },
+  {
+   "ja": "夕凪中央商店会",
+   "en": "夕凪中央商店会",
+   "zh": "夕凪中央商店会",
+   "ko": "夕凪中央商店会",
+   "vi": "夕凪中央商店会"
+  },
+  {
+   "ja": "紅屋小路",
+   "en": "Beniya-kōji Street",
+   "zh": "紅屋小路",
+   "ko": "Beniya-kōji Street",
+   "vi": "Đường Beniya-kōji Street"
+  },
+  {
+   "ja": "三十歩前筋",
+   "en": "Sanjūbu-mae-suji Street",
+   "zh": "三十歩前筋",
+   "ko": "Sanjūbu-mae-suji Street",
+   "vi": "Đường Sanjūbu-mae-suji Street"
   },
   {
    "ja": "坂町通",
@@ -3372,11 +7257,25 @@
    "vi": "Đường Tamino-bashi Bridge"
   },
   {
+   "ja": "蜆橋通",
+   "en": "蜆橋通",
+   "zh": "蜆桥通",
+   "ko": "蜆橋通",
+   "vi": "蜆橋通"
+  },
+  {
    "ja": "小橋中寺町筋",
    "en": "小橋中寺町筋",
    "zh": "小桥中寺町筋",
    "ko": "小橋中寺町筋",
    "vi": "小橋中寺町筋"
+  },
+  {
+   "ja": "築地区画第９号線",
+   "en": "築地区画第９号線",
+   "zh": "筑地区画第９号线",
+   "ko": "築地区画第９号線",
+   "vi": "築地区画第９号線"
   },
   {
    "ja": "中央通",
@@ -3391,6 +7290,13 @@
    "zh": "上之口町筋",
    "ko": "가미노쿠치초스지",
    "vi": "Đường Kaminokuchicho-suji"
+  },
+  {
+   "ja": "初島１号線",
+   "en": "初島１号線",
+   "zh": "初岛１号线",
+   "ko": "初島１号線",
+   "vi": "初島１号線"
   },
   {
    "ja": "東口女坂筋",
@@ -3414,11 +7320,32 @@
    "vi": "三枚橋筋"
   },
   {
+   "ja": "小松橋",
+   "en": "小松橋",
+   "zh": "小松桥",
+   "ko": "小松橋",
+   "vi": "小松橋"
+  },
+  {
+   "ja": "市道第３７号線",
+   "en": "市道第３７号線",
+   "zh": "市道第３７号线",
+   "ko": "市道第３７号線",
+   "vi": "市道第３７号線"
+  },
+  {
    "ja": "生玉方面東西第１１号線",
    "en": "生玉方面東西第１１号線",
    "zh": "生玉方面东西第１１号线",
    "ko": "生玉方面東西第１１号線",
    "vi": "生玉方面東西第１１号線"
+  },
+  {
+   "ja": "市道第３２号線の３",
+   "en": "市道第３２号線の３",
+   "zh": "市道第３２号线の３",
+   "ko": "市道第３２号線の３",
+   "vi": "市道第３２号線の３"
   },
   {
    "ja": "今井町筋",
@@ -3428,6 +7355,13 @@
    "vi": "今井町筋"
   },
   {
+   "ja": "市道第４９７号線",
+   "en": "市道第４９７号線",
+   "zh": "市道第４９７号线",
+   "ko": "市道第４９７号線",
+   "vi": "市道第４９７号線"
+  },
+  {
    "ja": "かぎや坂",
    "en": "かぎや坂",
    "zh": "かぎや坂",
@@ -3435,11 +7369,81 @@
    "vi": "かぎや坂"
   },
   {
-   "ja": "市道野江新喜多線",
-   "en": "市道野江新喜多線",
-   "zh": "市道野江新喜多线",
-   "ko": "市道野江新喜多線",
-   "vi": "市道野江新喜多線"
+   "ja": "庄内東町第４号線",
+   "en": "庄内東町第４号線",
+   "zh": "庄内东町第４号线",
+   "ko": "庄内東町第４号線",
+   "vi": "庄内東町第４号線"
+  },
+  {
+   "ja": "市道第２９０号線",
+   "en": "市道第２９０号線",
+   "zh": "市道第２９０号线",
+   "ko": "市道第２９０号線",
+   "vi": "市道第２９０号線"
+  },
+  {
+   "ja": "三和町第２０号線",
+   "en": "三和町第２０号線",
+   "zh": "三和町第２０号线",
+   "ko": "三和町第２０号線",
+   "vi": "三和町第２０号線"
+  },
+  {
+   "ja": "大庄区画第２１号線",
+   "en": "大庄区画第２１号線",
+   "zh": "大庄区画第２１号线",
+   "ko": "大庄区画第２１号線",
+   "vi": "大庄区画第２１号線"
+  },
+  {
+   "ja": "油屋小路",
+   "en": "Aburaya-kōji Street",
+   "zh": "油屋小路",
+   "ko": "Aburaya-kōji Street",
+   "vi": "Đường Aburaya-kōji Street"
+  },
+  {
+   "ja": "築地区画第１３号線",
+   "en": "築地区画第１３号線",
+   "zh": "筑地区画第１３号线",
+   "ko": "築地区画第１３号線",
+   "vi": "築地区画第１３号線"
+  },
+  {
+   "ja": "中浜筋",
+   "en": "Nakahama-suji Street",
+   "zh": "中滨筋",
+   "ko": "Nakahama-suji Street",
+   "vi": "Đường Nakahama-suji Street"
+  },
+  {
+   "ja": "三国第１２号線",
+   "en": "三国第１２号線",
+   "zh": "三国第１２号线",
+   "ko": "三国第１２号線",
+   "vi": "三国第１２号線"
+  },
+  {
+   "ja": "築地区画第５号線",
+   "en": "築地区画第５号線",
+   "zh": "筑地区画第５号线",
+   "ko": "築地区画第５号線",
+   "vi": "築地区画第５号線"
+  },
+  {
+   "ja": "築地区画第４号線",
+   "en": "築地区画第４号線",
+   "zh": "筑地区画第４号线",
+   "ko": "築地区画第４号線",
+   "vi": "築地区画第４号線"
+  },
+  {
+   "ja": "勇橋",
+   "en": "勇橋",
+   "zh": "勇桥",
+   "ko": "勇橋",
+   "vi": "勇橋"
   },
   {
    "ja": "阿波座町二番町筋",
@@ -3447,6 +7451,55 @@
    "zh": "阿波座町二番町筋",
    "ko": "阿波座町二番町筋",
    "vi": "阿波座町二番町筋"
+  },
+  {
+   "ja": "築地区画第１５号線",
+   "en": "築地区画第１５号線",
+   "zh": "筑地区画第１５号线",
+   "ko": "築地区画第１５号線",
+   "vi": "築地区画第１５号線"
+  },
+  {
+   "ja": "築地区画第１４号線",
+   "en": "築地区画第１４号線",
+   "zh": "筑地区画第１４号线",
+   "ko": "築地区画第１４号線",
+   "vi": "築地区画第１４号線"
+  },
+  {
+   "ja": "五条通",
+   "en": "五条通",
+   "zh": "五条通",
+   "ko": "五条通",
+   "vi": "五条通"
+  },
+  {
+   "ja": "浜手区画第１２号線の１",
+   "en": "浜手区画第１２号線の１",
+   "zh": "滨手区画第１２号线の１",
+   "ko": "浜手区画第１２号線の１",
+   "vi": "浜手区画第１２号線の１"
+  },
+  {
+   "ja": "浜手区画第１２号線の２",
+   "en": "浜手区画第１２号線の２",
+   "zh": "滨手区画第１２号线の２",
+   "ko": "浜手区画第１２号線の２",
+   "vi": "浜手区画第１２号線の２"
+  },
+  {
+   "ja": "浜手区画第１２号線の３",
+   "en": "浜手区画第１２号線の３",
+   "zh": "滨手区画第１２号线の３",
+   "ko": "浜手区画第１２号線の３",
+   "vi": "浜手区画第１２号線の３"
+  },
+  {
+   "ja": "浜手区画第１２号線の４",
+   "en": "浜手区画第１２号線の４",
+   "zh": "滨手区画第１２号线の４",
+   "ko": "浜手区画第１２号線の４",
+   "vi": "浜手区画第１２号線の４"
   },
   {
    "ja": "天王寺方面東西３７号線",
@@ -3477,11 +7530,25 @@
    "vi": "天王寺方面東西３２号線"
   },
   {
+   "ja": "五百石大橋",
+   "en": "五百石大橋",
+   "zh": "五百石大桥",
+   "ko": "五百石大橋",
+   "vi": "五百石大橋"
+  },
+  {
    "ja": "大阪市道平野町京町堀線",
    "en": "大阪市道平野町京町堀線",
    "zh": "大阪市道平野町京町堀线",
    "ko": "大阪市道平野町京町堀線",
    "vi": "大阪市道平野町京町堀線"
+  },
+  {
+   "ja": "観音通",
+   "en": "観音通",
+   "zh": "观音通",
+   "ko": "観音通",
+   "vi": "観音通"
   },
   {
    "ja": "長堀地下駐車場入口",
@@ -3491,11 +7558,25 @@
    "vi": "長堀地下駐車場入口"
   },
   {
+   "ja": "市道第７号線の１",
+   "en": "市道第７号線の１",
+   "zh": "市道第７号线の１",
+   "ko": "市道第７号線の１",
+   "vi": "市道第７号線の１"
+  },
+  {
    "ja": "風呂小路",
    "en": "Furokoji",
    "zh": "風呂小路",
    "ko": "Furokoji",
    "vi": "Đường Furokoji"
+  },
+  {
+   "ja": "築地区画第７号線",
+   "en": "築地区画第７号線",
+   "zh": "筑地区画第７号线",
+   "ko": "築地区画第７号線",
+   "vi": "築地区画第７号線"
   },
   {
    "ja": "たぬき小路",
@@ -3519,6 +7600,13 @@
    "vi": "石津町筋"
   },
   {
+   "ja": "森巣橋",
+   "en": "森巣橋",
+   "zh": "森巣桥",
+   "ko": "森巣橋",
+   "vi": "森巣橋"
+  },
+  {
    "ja": "国道176号線",
    "en": "National Route 176",
    "zh": "国道176号",
@@ -3531,6 +7619,13 @@
    "zh": "新鴫野桥",
    "ko": "신시기노하시",
    "vi": "Đường Shinshiginohashi"
+  },
+  {
+   "ja": "恩貴島橋",
+   "en": "恩貴島橋",
+   "zh": "恩貴岛桥",
+   "ko": "恩貴島橋",
+   "vi": "恩貴島橋"
   },
   {
    "ja": "五島蔵屋敷筋",
@@ -3547,11 +7642,60 @@
    "vi": "親交町"
   },
   {
+   "ja": "巽神社参道",
+   "en": "巽神社参道",
+   "zh": "巽神社参道",
+   "ko": "巽神社参道",
+   "vi": "巽神社参道"
+  },
+  {
+   "ja": "大島町第１３号線",
+   "en": "大島町第１３号線",
+   "zh": "大岛町第１３号线",
+   "ko": "大島町第１３号線",
+   "vi": "大島町第１３号線"
+  },
+  {
    "ja": "柳の町",
    "en": "柳の町",
    "zh": "柳の町",
    "ko": "柳の町",
    "vi": "柳の町"
+  },
+  {
+   "ja": "桜島北川岸筋線",
+   "en": "桜島北川岸筋線",
+   "zh": "桜岛北川岸筋线",
+   "ko": "桜島北川岸筋線",
+   "vi": "桜島北川岸筋線"
+  },
+  {
+   "ja": "市道第６４５号線",
+   "en": "市道第６４５号線",
+   "zh": "市道第６４５号线",
+   "ko": "市道第６４５号線",
+   "vi": "市道第６４５号線"
+  },
+  {
+   "ja": "千鳥橋",
+   "en": "Chidoribashi Bridge",
+   "zh": "千鳥桥",
+   "ko": "Chidoribashi Bridge",
+   "vi": "Đường Chidoribashi Bridge"
+  },
+  {
+   "ja": "永和通商店街",
+   "en": "永和通商店街",
+   "zh": "永和通商店街",
+   "ko": "永和通商店街",
+   "vi": "永和通商店街"
+  },
+  {
+   "ja": "椋橋",
+   "en": "椋橋",
+   "zh": "椋桥",
+   "ko": "椋橋",
+   "vi": "椋橋"
   },
   {
    "ja": "住吉屋町通",
@@ -3561,11 +7705,32 @@
    "vi": "住吉屋町通"
   },
   {
+   "ja": "新田畑門筋",
+   "en": "Newer Tabata-mon-suji Street",
+   "zh": "新田畑门筋",
+   "ko": "Newer Tabata-mon-suji Street",
+   "vi": "Đường Newer Tabata-mon-suji Street"
+  },
+  {
    "ja": "西口筋",
    "en": "Nishiguchi-suji",
    "zh": "西口筋",
    "ko": "니시구치스지",
    "vi": "Đường Nishiguchi-suji"
+  },
+  {
+   "ja": "浜手区画第３号線",
+   "en": "浜手区画第３号線",
+   "zh": "滨手区画第３号线",
+   "ko": "浜手区画第３号線",
+   "vi": "浜手区画第３号線"
+  },
+  {
+   "ja": "サンリバー柏里",
+   "en": "サンリバー柏里",
+   "zh": "サンリバー柏里",
+   "ko": "サンリバー柏里",
+   "vi": "サンリバー柏里"
   },
   {
    "ja": "具足屋町通",
@@ -3575,11 +7740,88 @@
    "vi": "具足屋町通"
   },
   {
+   "ja": "栄橋",
+   "en": "栄橋",
+   "zh": "栄桥",
+   "ko": "栄橋",
+   "vi": "栄橋"
+  },
+  {
+   "ja": "日出町第７号線",
+   "en": "日出町第７号線",
+   "zh": "日出町第７号线",
+   "ko": "日出町第７号線",
+   "vi": "日出町第７号線"
+  },
+  {
+   "ja": "田中町筋",
+   "en": "Tanakachō-suji Street",
+   "zh": "田中町筋",
+   "ko": "Tanakachō-suji Street",
+   "vi": "Đường Tanakachō-suji Street"
+  },
+  {
+   "ja": "中在家町第１号線",
+   "en": "中在家町第１号線",
+   "zh": "中在家町第１号线",
+   "ko": "中在家町第１号線",
+   "vi": "中在家町第１号線"
+  },
+  {
+   "ja": "市道第１６号線の１",
+   "en": "市道第１６号線の１",
+   "zh": "市道第１６号线の１",
+   "ko": "市道第１６号線の１",
+   "vi": "市道第１６号線の１"
+  },
+  {
+   "ja": "泥堂門筋",
+   "en": "Deidō-mon-suji Street",
+   "zh": "泥堂门筋",
+   "ko": "Deidō-mon-suji Street",
+   "vi": "Đường Deidō-mon-suji Street"
+  },
+  {
+   "ja": "新蓬川橋",
+   "en": "新蓬川橋",
+   "zh": "新蓬川桥",
+   "ko": "新蓬川橋",
+   "vi": "新蓬川橋"
+  },
+  {
    "ja": "桜の町",
    "en": "桜の町",
    "zh": "桜の町",
    "ko": "桜の町",
    "vi": "桜の町"
+  },
+  {
+   "ja": "中洲橋",
+   "en": "中洲橋",
+   "zh": "中洲桥",
+   "ko": "中洲橋",
+   "vi": "中洲橋"
+  },
+  {
+   "ja": "今三橋通",
+   "en": "今三橋通",
+   "zh": "今三桥通",
+   "ko": "今三橋通",
+   "vi": "今三橋通"
+  },
+  {
+   "ja": "市道第２９３号線",
+   "en": "市道第２９３号線",
+   "zh": "市道第２９３号线",
+   "ko": "市道第２９３号線",
+   "vi": "市道第２９３号線"
+  },
+  {
+   "ja": "港橋",
+   "en": "港橋",
+   "zh": "港桥",
+   "ko": "港橋",
+   "vi": "港橋"
   },
   {
    "ja": "天王寺方面南北４３号線",
@@ -3589,6 +7831,27 @@
    "vi": "天王寺方面南北４３号線"
   },
   {
+   "ja": "尼崎市道第559号線",
+   "en": "尼崎市道第559号線",
+   "zh": "尼崎市道第559号线",
+   "ko": "尼崎市道第559号線",
+   "vi": "尼崎市道第559号線"
+  },
+  {
+   "ja": "市道第３４号線の１",
+   "en": "市道第３４号線の１",
+   "zh": "市道第３４号线の１",
+   "ko": "市道第３４号線の１",
+   "vi": "市道第３４号線の１"
+  },
+  {
+   "ja": "塚口横丁癒しの小道歴史街道",
+   "en": "塚口横丁癒しの小道歴史街道",
+   "zh": "塚口横丁癒しの小道歴史街道",
+   "ko": "塚口横丁癒しの小道歴史街道",
+   "vi": "塚口横丁癒しの小道歴史街道"
+  },
+  {
    "ja": "大国橋",
    "en": "大国橋",
    "zh": "大国桥",
@@ -3596,11 +7859,39 @@
    "vi": "大国橋"
   },
   {
-   "ja": "睦橋通",
-   "en": "睦橋通",
-   "zh": "睦桥通",
-   "ko": "睦橋通",
-   "vi": "睦橋通"
+   "ja": "御幸筋（中高野街道）",
+   "en": "Miyuki-suji Street (Naka-kōya Highway)",
+   "zh": "御幸筋（中高野街道）",
+   "ko": "Miyuki-suji Street (Naka-kōya Highway)",
+   "vi": "Đường Miyuki-suji Street (Naka-kōya Highway)"
+  },
+  {
+   "ja": "寿橋",
+   "en": "Kotobuki-bashi Bridge",
+   "zh": "寿桥",
+   "ko": "Kotobuki-bashi Bridge",
+   "vi": "Đường Kotobuki-bashi Bridge"
+  },
+  {
+   "ja": "川中大橋",
+   "en": "川中大橋",
+   "zh": "川中大桥",
+   "ko": "川中大橋",
+   "vi": "川中大橋"
+  },
+  {
+   "ja": "`",
+   "en": "`",
+   "zh": "`",
+   "ko": "`",
+   "vi": "`"
+  },
+  {
+   "ja": "大黒橋",
+   "en": "Daikokubashi",
+   "zh": "大黒桥",
+   "ko": "다이코쿠바시",
+   "vi": "Đường Daikokubashi"
   },
   {
    "ja": "新戎橋",
@@ -3615,6 +7906,34 @@
    "zh": "公园本通",
    "ko": "公園本通",
    "vi": "公園本通"
+  },
+  {
+   "ja": "五合橋",
+   "en": "五合橋",
+   "zh": "五合桥",
+   "ko": "五合橋",
+   "vi": "五合橋"
+  },
+  {
+   "ja": "築地城内橋",
+   "en": "Tsukijijonaibashi",
+   "zh": "筑地城内桥",
+   "ko": "쓰키지조나이바시",
+   "vi": "Đường Tsukijijonaibashi"
+  },
+  {
+   "ja": "智葉池 大橋",
+   "en": "智葉池 大橋",
+   "zh": "智葉池 大桥",
+   "ko": "智葉池 大橋",
+   "vi": "智葉池 大橋"
+  },
+  {
+   "ja": "泥堂筋（中高野街道）",
+   "en": "Deidō-suji Street (Naka-kōya Highway)",
+   "zh": "泥堂筋（中高野街道）",
+   "ko": "Deidō-suji Street (Naka-kōya Highway)",
+   "vi": "Đường Deidō-suji Street (Naka-kōya Highway)"
   },
   {
    "ja": "天王寺方面東西３９号線",
@@ -3638,11 +7957,207 @@
    "vi": "天王寺方面南北４４号線"
   },
   {
+   "ja": "東高洲橋",
+   "en": "東高洲橋",
+   "zh": "东高洲桥",
+   "ko": "東高洲橋",
+   "vi": "東高洲橋"
+  },
+  {
+   "ja": "東本町４丁目１０３の４",
+   "en": "東本町４丁目１０３の４",
+   "zh": "东本町４丁目１０３の４",
+   "ko": "東本町４丁目１０３の４",
+   "vi": "東本町４丁目１０３の４"
+  },
+  {
+   "ja": "昭和橋",
+   "en": "Showa Bashi",
+   "zh": "昭和桥",
+   "ko": "Showa Bashi",
+   "vi": "Đường Showa Bashi"
+  },
+  {
+   "ja": "新名月橋",
+   "en": "新名月橋",
+   "zh": "新名月桥",
+   "ko": "新名月橋",
+   "vi": "新名月橋"
+  },
+  {
+   "ja": "大庄区画第２３号線",
+   "en": "大庄区画第２３号線",
+   "zh": "大庄区画第２３号线",
+   "ko": "大庄区画第２３号線",
+   "vi": "大庄区画第２３号線"
+  },
+  {
+   "ja": "名月橋",
+   "en": "名月橋",
+   "zh": "名月桥",
+   "ko": "名月橋",
+   "vi": "名月橋"
+  },
+  {
+   "ja": "龍神橋",
+   "en": "Ryuujin-bashi",
+   "zh": "龍神桥",
+   "ko": "Ryuujin-bashi",
+   "vi": "Đường Ryuujin-bashi"
+  },
+  {
+   "ja": "御茶屋橋",
+   "en": "Ochayabashi",
+   "zh": "御茶屋桥",
+   "ko": "오차야바시",
+   "vi": "Đường Ochayabashi"
+  },
+  {
+   "ja": "三浜橋",
+   "en": "Mihamabashi",
+   "zh": "三滨桥",
+   "ko": "미하마바시",
+   "vi": "Đường Mihamabashi"
+  },
+  {
+   "ja": "開明橋",
+   "en": "開明橋",
+   "zh": "開明桥",
+   "ko": "開明橋",
+   "vi": "開明橋"
+  },
+  {
    "ja": "天王寺方面南北７１号線",
    "en": "天王寺方面南北７１号線",
    "zh": "天王寺方面南北７１号线",
    "ko": "天王寺方面南北７１号線",
    "vi": "天王寺方面南北７１号線"
+  },
+  {
+   "ja": "南市岡11番街",
+   "en": "南市岡11番街",
+   "zh": "南市岡11番街",
+   "ko": "南市岡11番街",
+   "vi": "南市岡11番街"
+  },
+  {
+   "ja": "穂積第１０号線",
+   "en": "穂積第１０号線",
+   "zh": "穂積第１０号线",
+   "ko": "穂積第１０号線",
+   "vi": "穂積第１０号線"
+  },
+  {
+   "ja": "繁栄商店街",
+   "en": "繁栄商店街",
+   "zh": "繁栄商店街",
+   "ko": "繁栄商店街",
+   "vi": "繁栄商店街"
+  },
+  {
+   "ja": "乾島 大橋",
+   "en": "乾島 大橋",
+   "zh": "乾岛 大桥",
+   "ko": "乾島 大橋",
+   "vi": "乾島 大橋"
+  },
+  {
+   "ja": "雉子鳴き道",
+   "en": "雉子鳴き道",
+   "zh": "雉子鳴き道",
+   "ko": "雉子鳴き道",
+   "vi": "雉子鳴き道"
+  },
+  {
+   "ja": "残在橋筋",
+   "en": "Zanzaibashi-suji Street",
+   "zh": "残在桥筋",
+   "ko": "Zanzaibashi-suji Street",
+   "vi": "Đường Zanzaibashi-suji Street"
+  },
+  {
+   "ja": "みどり橋",
+   "en": "Midoribashi",
+   "zh": "みど桥",
+   "ko": "미도리바시",
+   "vi": "Đường Midoribashi"
+  },
+  {
+   "ja": "杭全１号橋",
+   "en": "杭全１号橋",
+   "zh": "杭全１号桥",
+   "ko": "杭全１号橋",
+   "vi": "杭全１号橋"
+  },
+  {
+   "ja": "高砂橋",
+   "en": "Takasago Bridge",
+   "zh": "高砂桥",
+   "ko": "Takasago Bridge",
+   "vi": "Đường Takasago Bridge"
+  },
+  {
+   "ja": "此花区第８３０２号線",
+   "en": "此花区第８３０２号線",
+   "zh": "此花区第８３０２号线",
+   "ko": "此花区第８３０２号線",
+   "vi": "此花区第８３０２号線"
+  },
+  {
+   "ja": "市道第１９号線",
+   "en": "市道第１９号線",
+   "zh": "市道第１９号线",
+   "ko": "市道第１９号線",
+   "vi": "市道第１９号線"
+  },
+  {
+   "ja": "市道第２９２号線",
+   "en": "市道第２９２号線",
+   "zh": "市道第２９２号线",
+   "ko": "市道第２９２号線",
+   "vi": "市道第２９２号線"
+  },
+  {
+   "ja": "耕整橋",
+   "en": "Kousei Bashi",
+   "zh": "耕整桥",
+   "ko": "Kousei Bashi",
+   "vi": "Đường Kousei Bashi"
+  },
+  {
+   "ja": "撫子橋",
+   "en": "Nadeshiko Bridge",
+   "zh": "撫子桥",
+   "ko": "Nadeshiko Bridge",
+   "vi": "Đường Nadeshiko Bridge"
+  },
+  {
+   "ja": "相川停車場線旧道",
+   "en": "相川停車場線旧道",
+   "zh": "相川停車場线旧道",
+   "ko": "相川停車場線旧道",
+   "vi": "相川停車場線旧道"
+  },
+  {
+   "ja": "今六橋通",
+   "en": "今六橋通",
+   "zh": "今六桥通",
+   "ko": "今六橋通",
+   "vi": "今六橋通"
+  },
+  {
+   "ja": "宮前橋",
+   "en": "Miyamae Bashi",
+   "zh": "宮前桥",
+   "ko": "Miyamae Bashi",
+   "vi": "Đường Miyamae Bashi"
+  },
+  {
+   "ja": "新今里橋",
+   "en": "新今里橋",
+   "zh": "新今里桥",
+   "ko": "新今里橋",
+   "vi": "新今里橋"
   },
   {
    "ja": "天王寺方面南北４５号線",
@@ -3652,6 +8167,181 @@
    "vi": "天王寺方面南北４５号線"
   },
   {
+   "ja": "翠岩橋",
+   "en": "Suigan-Bashi",
+   "zh": "翠岩桥",
+   "ko": "Suigan-Bashi",
+   "vi": "Đường Suigan-Bashi"
+  },
+  {
+   "ja": "市道第３５号線",
+   "en": "市道第３５号線",
+   "zh": "市道第３５号线",
+   "ko": "市道第３５号線",
+   "vi": "市道第３５号線"
+  },
+  {
+   "ja": "葭田橋",
+   "en": "葭田橋",
+   "zh": "葭田桥",
+   "ko": "葭田橋",
+   "vi": "葭田橋"
+  },
+  {
+   "ja": "上柳原橋",
+   "en": "上柳原橋",
+   "zh": "上柳原桥",
+   "ko": "上柳原橋",
+   "vi": "上柳原橋"
+  },
+  {
+   "ja": "生嶋橋",
+   "en": "生嶋橋",
+   "zh": "生嶋桥",
+   "ko": "生嶋橋",
+   "vi": "生嶋橋"
+  },
+  {
+   "ja": "伊予目橋",
+   "en": "Iyome-Bashi",
+   "zh": "伊予目桥",
+   "ko": "Iyome-Bashi",
+   "vi": "Đường Iyome-Bashi"
+  },
+  {
+   "ja": "一津屋橋",
+   "en": "一津屋橋",
+   "zh": "一津屋桥",
+   "ko": "一津屋橋",
+   "vi": "一津屋橋"
+  },
+  {
+   "ja": "下新田橋",
+   "en": "下新田橋",
+   "zh": "下新田桥",
+   "ko": "下新田橋",
+   "vi": "下新田橋"
+  },
+  {
+   "ja": "琴浦橋",
+   "en": "琴浦橋",
+   "zh": "琴浦桥",
+   "ko": "琴浦橋",
+   "vi": "琴浦橋"
+  },
+  {
+   "ja": "緑橋",
+   "en": "緑橋",
+   "zh": "緑桥",
+   "ko": "緑橋",
+   "vi": "緑橋"
+  },
+  {
+   "ja": "育和橋",
+   "en": "育和橋",
+   "zh": "育和桥",
+   "ko": "育和橋",
+   "vi": "育和橋"
+  },
+  {
+   "ja": "むつみ商店街",
+   "en": "むつみ商店街",
+   "zh": "むみ商店街",
+   "ko": "むつみ商店街",
+   "vi": "むつみ商店街"
+  },
+  {
+   "ja": "東川端橋",
+   "en": "東川端橋",
+   "zh": "东川端桥",
+   "ko": "東川端橋",
+   "vi": "東川端橋"
+  },
+  {
+   "ja": "四条橋",
+   "en": "Shijo-Bashi",
+   "zh": "四条桥",
+   "ko": "시조바시",
+   "vi": "Đường Shijo-Bashi"
+  },
+  {
+   "ja": "松森橋",
+   "en": "松森橋",
+   "zh": "松森桥",
+   "ko": "松森橋",
+   "vi": "松森橋"
+  },
+  {
+   "ja": "三庄橋",
+   "en": "三庄橋",
+   "zh": "三庄桥",
+   "ko": "三庄橋",
+   "vi": "三庄橋"
+  },
+  {
+   "ja": "大地橋",
+   "en": "Ozi-Bashi",
+   "zh": "大地桥",
+   "ko": "오지바시",
+   "vi": "Đường Ozi-Bashi"
+  },
+  {
+   "ja": "第二蓬川橋",
+   "en": "第二蓬川橋",
+   "zh": "第二蓬川桥",
+   "ko": "第二蓬川橋",
+   "vi": "第二蓬川橋"
+  },
+  {
+   "ja": "大堀上小橋",
+   "en": "大堀上小橋",
+   "zh": "大堀上小桥",
+   "ko": "大堀上小橋",
+   "vi": "大堀上小橋"
+  },
+  {
+   "ja": "下丁之田橋",
+   "en": "下丁之田橋",
+   "zh": "下丁之田桥",
+   "ko": "下丁之田橋",
+   "vi": "下丁之田橋"
+  },
+  {
+   "ja": "馬場先橋",
+   "en": "Baba-saki Bashi",
+   "zh": "馬場先桥",
+   "ko": "Baba-saki Bashi",
+   "vi": "Đường Baba-saki Bashi"
+  },
+  {
+   "ja": "中桑原橋",
+   "en": "Naka-Kuwahara-Bashi",
+   "zh": "中桑原桥",
+   "ko": "Naka-Kuwahara-Bashi",
+   "vi": "Đường Naka-Kuwahara-Bashi"
+  },
+  {
+   "ja": "鳴門橋",
+   "en": "Naruto Bashi",
+   "zh": "鳴门桥",
+   "ko": "Naruto Bashi",
+   "vi": "Đường Naruto Bashi"
+  },
+  {
+   "ja": "上桑原橋",
+   "en": "Kami-Kuwahara-Bashi",
+   "zh": "上桑原桥",
+   "ko": "Kami-Kuwahara-Bashi",
+   "vi": "Đường Kami-Kuwahara-Bashi"
+  },
+  {
+   "ja": "上水時橋",
+   "en": "Kami-Mizu-Toki-Bashi",
+   "zh": "上水時桥",
+   "ko": "Kami-Mizu-Toki-Bashi",
+   "vi": "Đường Kami-Mizu-Toki-Bashi"
+  },
+  {
    "ja": "出入橋",
    "en": "Deiribashi",
    "zh": "出入桥",
@@ -3659,11 +8349,690 @@
    "vi": "Đường Deiribashi"
   },
   {
-   "ja": "大阪伊丹線",
-   "en": "Osaka Itami Line",
-   "zh": "大阪伊丹线",
-   "ko": "오사카이타미선",
-   "vi": "Đường Osaka Itami Line"
+   "ja": "馬場先橋筋",
+   "en": "馬場先橋筋",
+   "zh": "馬場先桥筋",
+   "ko": "馬場先橋筋",
+   "vi": "馬場先橋筋"
+  },
+  {
+   "ja": "水時橋",
+   "en": "Mizu-Toki-Bashi",
+   "zh": "水時桥",
+   "ko": "Mizu-Toki-Bashi",
+   "vi": "Đường Mizu-Toki-Bashi"
+  },
+  {
+   "ja": "上丁之田橋",
+   "en": "上丁之田橋",
+   "zh": "上丁之田桥",
+   "ko": "上丁之田橋",
+   "vi": "上丁之田橋"
+  },
+  {
+   "ja": "門田橋",
+   "en": "門田橋",
+   "zh": "门田桥",
+   "ko": "門田橋",
+   "vi": "門田橋"
+  },
+  {
+   "ja": "広田橋",
+   "en": "広田橋",
+   "zh": "広田桥",
+   "ko": "広田橋",
+   "vi": "広田橋"
+  },
+  {
+   "ja": "安泰橋",
+   "en": "Antai-Bashi",
+   "zh": "安泰桥",
+   "ko": "Antai-Bashi",
+   "vi": "Đường Antai-Bashi"
+  },
+  {
+   "ja": "新道橋",
+   "en": "新道橋",
+   "zh": "新道桥",
+   "ko": "新道橋",
+   "vi": "新道橋"
+  },
+  {
+   "ja": "柳本橋",
+   "en": "柳本橋",
+   "zh": "柳本桥",
+   "ko": "柳本橋",
+   "vi": "柳本橋"
+  },
+  {
+   "ja": "北今橋",
+   "en": "Kita-Ima Bashi",
+   "zh": "北今桥",
+   "ko": "Kita-Ima Bashi",
+   "vi": "Đường Kita-Ima Bashi"
+  },
+  {
+   "ja": "今橋",
+   "en": "Ima Bashi",
+   "zh": "今桥",
+   "ko": "Ima Bashi",
+   "vi": "Đường Ima Bashi"
+  },
+  {
+   "ja": "喜連北堀筋",
+   "en": "喜連北堀筋",
+   "zh": "喜連北堀筋",
+   "ko": "喜連北堀筋",
+   "vi": "喜連北堀筋"
+  },
+  {
+   "ja": "猪飼野新橋",
+   "en": "猪飼野新橋",
+   "zh": "猪飼野新桥",
+   "ko": "猪飼野新橋",
+   "vi": "猪飼野新橋"
+  },
+  {
+   "ja": "俊徳橋",
+   "en": "Shunntoku",
+   "zh": "俊徳桥",
+   "ko": "Shunntoku",
+   "vi": "Đường Shunntoku"
+  },
+  {
+   "ja": "万才橋",
+   "en": "MANZAI-BASHI",
+   "zh": "万才桥",
+   "ko": "MANZAI-BASHI",
+   "vi": "Đường MANZAI-BASHI"
+  },
+  {
+   "ja": "御幸橋",
+   "en": "御幸橋",
+   "zh": "御幸桥",
+   "ko": "미유키다리",
+   "vi": "御幸橋"
+  },
+  {
+   "ja": "平戸橋",
+   "en": "平戸橋",
+   "zh": "平戸桥",
+   "ko": "平戸橋",
+   "vi": "平戸橋"
+  },
+  {
+   "ja": "太子橋",
+   "en": "Taishihashi",
+   "zh": "太子桥",
+   "ko": "다이시하시",
+   "vi": "Đường Taishihashi"
+  },
+  {
+   "ja": "内代橋",
+   "en": "Uchi-Shiro Bashi",
+   "zh": "内代桥",
+   "ko": "Uchi-Shiro Bashi",
+   "vi": "Đường Uchi-Shiro Bashi"
+  },
+  {
+   "ja": "北巽橋",
+   "en": "北巽橋",
+   "zh": "北巽桥",
+   "ko": "北巽橋",
+   "vi": "北巽橋"
+  },
+  {
+   "ja": "鳥居先橋",
+   "en": "Torii-Saki Bashi",
+   "zh": "鳥居先桥",
+   "ko": "Torii-Saki Bashi",
+   "vi": "Đường Torii-Saki Bashi"
+  },
+  {
+   "ja": "新樋分橋",
+   "en": "新樋分橋",
+   "zh": "新樋分桥",
+   "ko": "新樋分橋",
+   "vi": "新樋分橋"
+  },
+  {
+   "ja": "千歳橋",
+   "en": "Chitose Bashi",
+   "zh": "千岁桥",
+   "ko": "Chitose Bashi",
+   "vi": "Đường Chitose Bashi"
+  },
+  {
+   "ja": "蜆橋",
+   "en": "Sijimi Bashi",
+   "zh": "蜆桥",
+   "ko": "Sijimi Bashi",
+   "vi": "Đường Sijimi Bashi"
+  },
+  {
+   "ja": "片江新橋",
+   "en": "Katae-shinbashi Bridge",
+   "zh": "片江新桥",
+   "ko": "Katae-shinbashi Bridge",
+   "vi": "Đường Katae-shinbashi Bridge"
+  },
+  {
+   "ja": "新富松橋",
+   "en": "新富松橋",
+   "zh": "新富松桥",
+   "ko": "新富松橋",
+   "vi": "新富松橋"
+  },
+  {
+   "ja": "湯上橋",
+   "en": "Yuno-Kami Bashi",
+   "zh": "湯上桥",
+   "ko": "Yuno-Kami Bashi",
+   "vi": "Đường Yuno-Kami Bashi"
+  },
+  {
+   "ja": "三豊橋",
+   "en": "三豊橋",
+   "zh": "三豊桥",
+   "ko": "三豊橋",
+   "vi": "三豊橋"
+  },
+  {
+   "ja": "生野俊徳橋",
+   "en": "生野俊徳橋",
+   "zh": "生野俊徳桥",
+   "ko": "生野俊徳橋",
+   "vi": "生野俊徳橋"
+  },
+  {
+   "ja": "杭全２号橋",
+   "en": "杭全２号橋",
+   "zh": "杭全２号桥",
+   "ko": "杭全２号橋",
+   "vi": "杭全２号橋"
+  },
+  {
+   "ja": "都橋",
+   "en": "Miyako Bashi",
+   "zh": "都桥",
+   "ko": "Miyako Bashi",
+   "vi": "Đường Miyako Bashi"
+  },
+  {
+   "ja": "名和橋",
+   "en": "Meiwabashi",
+   "zh": "名和桥",
+   "ko": "메이와바시",
+   "vi": "Đường Meiwabashi"
+  },
+  {
+   "ja": "五反田橋",
+   "en": "Gotanda-bashi Bridge",
+   "zh": "五反田桥",
+   "ko": "Gotanda-bashi Bridge",
+   "vi": "Đường Gotanda-bashi Bridge"
+  },
+  {
+   "ja": "眼鏡橋",
+   "en": "Megane Bashi",
+   "zh": "眼鏡桥",
+   "ko": "Megane Bashi",
+   "vi": "Đường Megane Bashi"
+  },
+  {
+   "ja": "庚申橋",
+   "en": "Koushin Bashi",
+   "zh": "庚申桥",
+   "ko": "Koushin Bashi",
+   "vi": "Đường Koushin Bashi"
+  },
+  {
+   "ja": "睦橋",
+   "en": "Mutsumi Bashi",
+   "zh": "睦桥",
+   "ko": "무쓰미바시",
+   "vi": "Đường Mutsumi Bashi"
+  },
+  {
+   "ja": "宮下橋",
+   "en": "Miyashita Bashi",
+   "zh": "宮下桥",
+   "ko": "Miyashita Bashi",
+   "vi": "Đường Miyashita Bashi"
+  },
+  {
+   "ja": "生野橋",
+   "en": "Ikuno Bashi",
+   "zh": "生野桥",
+   "ko": "Ikuno Bashi",
+   "vi": "Đường Ikuno Bashi"
+  },
+  {
+   "ja": "今池橋",
+   "en": "今池橋",
+   "zh": "今池桥",
+   "ko": "今池橋",
+   "vi": "今池橋"
+  },
+  {
+   "ja": "尼崎池田線;山幹通り",
+   "en": "尼崎池田線;山幹通り",
+   "zh": "尼崎池田线;山幹通",
+   "ko": "尼崎池田線;山幹通り",
+   "vi": "尼崎池田線;山幹通り"
+  },
+  {
+   "ja": "長木橋",
+   "en": "長木橋",
+   "zh": "长木桥",
+   "ko": "長木橋",
+   "vi": "長木橋"
+  },
+  {
+   "ja": "喜連南口筋",
+   "en": "喜連南口筋",
+   "zh": "喜連南口筋",
+   "ko": "喜連南口筋",
+   "vi": "喜連南口筋"
+  },
+  {
+   "ja": "上辻橋",
+   "en": "上辻橋",
+   "zh": "上辻桥",
+   "ko": "上辻橋",
+   "vi": "上辻橋"
+  },
+  {
+   "ja": "道田小橋",
+   "en": "Dodenkobashi",
+   "zh": "道田小桥",
+   "ko": "도덴코바시",
+   "vi": "Đường Dodenkobashi"
+  },
+  {
+   "ja": "砂畑橋",
+   "en": "砂畑橋",
+   "zh": "砂畑桥",
+   "ko": "砂畑橋",
+   "vi": "砂畑橋"
+  },
+  {
+   "ja": "南豊池橋",
+   "en": "南豊池橋",
+   "zh": "南豊池桥",
+   "ko": "南豊池橋",
+   "vi": "南豊池橋"
+  },
+  {
+   "ja": "潤橋",
+   "en": "潤橋",
+   "zh": "潤桥",
+   "ko": "潤橋",
+   "vi": "潤橋"
+  },
+  {
+   "ja": "舟原橋",
+   "en": "舟原橋",
+   "zh": "舟原桥",
+   "ko": "舟原橋",
+   "vi": "舟原橋"
+  },
+  {
+   "ja": "桑の実橋",
+   "en": "桑の実橋",
+   "zh": "桑の実桥",
+   "ko": "桑の実橋",
+   "vi": "桑の実橋"
+  },
+  {
+   "ja": "狭間小橋",
+   "en": "狭間小橋",
+   "zh": "狭間小桥",
+   "ko": "狭間小橋",
+   "vi": "狭間小橋"
+  },
+  {
+   "ja": "新御園橋",
+   "en": "新御園橋",
+   "zh": "新御园桥",
+   "ko": "新御園橋",
+   "vi": "新御園橋"
+  },
+  {
+   "ja": "福井橋",
+   "en": "福井橋",
+   "zh": "福井桥",
+   "ko": "福井橋",
+   "vi": "福井橋"
+  },
+  {
+   "ja": "豊地橋",
+   "en": "豊地橋",
+   "zh": "豊地桥",
+   "ko": "豊地橋",
+   "vi": "豊地橋"
+  },
+  {
+   "ja": "新桑津橋",
+   "en": "Shin-Kuwadu Bashi",
+   "zh": "新桑津桥",
+   "ko": "Shin-Kuwadu Bashi",
+   "vi": "Đường Shin-Kuwadu Bashi"
+  },
+  {
+   "ja": "駒九橋",
+   "en": "駒九橋",
+   "zh": "駒九桥",
+   "ko": "駒九橋",
+   "vi": "駒九橋"
+  },
+  {
+   "ja": "北田辺橋",
+   "en": "北田辺橋",
+   "zh": "北田辺桥",
+   "ko": "北田辺橋",
+   "vi": "北田辺橋"
+  },
+  {
+   "ja": "豊南橋",
+   "en": "豊南橋",
+   "zh": "豊南桥",
+   "ko": "豊南橋",
+   "vi": "豊南橋"
+  },
+  {
+   "ja": "安田中の橋",
+   "en": "安田中の橋",
+   "zh": "安田中の桥",
+   "ko": "安田中の橋",
+   "vi": "安田中の橋"
+  },
+  {
+   "ja": "新平野川橋",
+   "en": "Hirano-gawa Bashi",
+   "zh": "新平野川桥",
+   "ko": "Hirano-gawa Bashi",
+   "vi": "Đường Hirano-gawa Bashi"
+  },
+  {
+   "ja": "ひとつはし",
+   "en": "ひとつはし",
+   "zh": "ひとはし",
+   "ko": "ひとつはし",
+   "vi": "ひとつはし"
+  },
+  {
+   "ja": "平等橋",
+   "en": "平等橋",
+   "zh": "平等桥",
+   "ko": "平等橋",
+   "vi": "平等橋"
+  },
+  {
+   "ja": "安田大宮橋",
+   "en": "安田大宮橋",
+   "zh": "安田大宮桥",
+   "ko": "安田大宮橋",
+   "vi": "安田大宮橋"
+  },
+  {
+   "ja": "富松中央橋",
+   "en": "富松中央橋",
+   "zh": "富松中央桥",
+   "ko": "富松中央橋",
+   "vi": "富松中央橋"
+  },
+  {
+   "ja": "吉松北橋",
+   "en": "吉松北橋",
+   "zh": "吉松北桥",
+   "ko": "吉松北橋",
+   "vi": "吉松北橋"
+  },
+  {
+   "ja": "梅ノ木橋",
+   "en": "梅ノ木橋",
+   "zh": "梅之木桥",
+   "ko": "梅ノ木橋",
+   "vi": "梅ノ木橋"
+  },
+  {
+   "ja": "新光橋",
+   "en": "新光橋",
+   "zh": "新光桥",
+   "ko": "新光橋",
+   "vi": "新光橋"
+  },
+  {
+   "ja": "尻矢口筋",
+   "en": "尻矢口筋",
+   "zh": "尻矢口筋",
+   "ko": "尻矢口筋",
+   "vi": "尻矢口筋"
+  },
+  {
+   "ja": "佃中央通　５丁目",
+   "en": "Tsukuda-chuodori",
+   "zh": "佃中央通　５丁目",
+   "ko": "Tsukuda-chuodori",
+   "vi": "Đường Tsukuda-chuodori"
+  },
+  {
+   "ja": "ふれあい新橋",
+   "en": "ふれあい新橋",
+   "zh": "ふれあい新桥",
+   "ko": "ふれあい新橋",
+   "vi": "ふれあい新橋"
+  },
+  {
+   "ja": "松原橋",
+   "en": "松原橋",
+   "zh": "松原桥",
+   "ko": "松原橋",
+   "vi": "松原橋"
+  },
+  {
+   "ja": "駒川桜橋",
+   "en": "駒川桜橋",
+   "zh": "駒川桜桥",
+   "ko": "駒川桜橋",
+   "vi": "駒川桜橋"
+  },
+  {
+   "ja": "駒川４号橋",
+   "en": "駒川４号橋",
+   "zh": "駒川４号桥",
+   "ko": "駒川４号橋",
+   "vi": "駒川４号橋"
+  },
+  {
+   "ja": "下足代橋",
+   "en": "Shimoajirobashi",
+   "zh": "下足代桥",
+   "ko": "시모아지로바시",
+   "vi": "Đường Shimoajirobashi"
+  },
+  {
+   "ja": "御園橋",
+   "en": "御園橋",
+   "zh": "御园桥",
+   "ko": "御園橋",
+   "vi": "御園橋"
+  },
+  {
+   "ja": "今三橋",
+   "en": "今三橋",
+   "zh": "今三桥",
+   "ko": "今三橋",
+   "vi": "今三橋"
+  },
+  {
+   "ja": "駒川５号橋",
+   "en": "駒川５号橋",
+   "zh": "駒川５号桥",
+   "ko": "駒川５号橋",
+   "vi": "駒川５号橋"
+  },
+  {
+   "ja": "地友橋",
+   "en": "地友橋",
+   "zh": "地友桥",
+   "ko": "地友橋",
+   "vi": "地友橋"
+  },
+  {
+   "ja": "清水橋",
+   "en": "清水橋",
+   "zh": "清水桥",
+   "ko": "清水橋",
+   "vi": "清水橋"
+  },
+  {
+   "ja": "上津島第１号線",
+   "en": "上津島第１号線",
+   "zh": "上津岛第１号线",
+   "ko": "上津島第１号線",
+   "vi": "上津島第１号線"
+  },
+  {
+   "ja": "芝美橋",
+   "en": "芝美橋",
+   "zh": "芝美桥",
+   "ko": "芝美橋",
+   "vi": "芝美橋"
+  },
+  {
+   "ja": "百済大橋",
+   "en": "百済大橋",
+   "zh": "百済大桥",
+   "ko": "百済大橋",
+   "vi": "百済大橋"
+  },
+  {
+   "ja": "五輪橋",
+   "en": "五輪橋",
+   "zh": "五輪桥",
+   "ko": "五輪橋",
+   "vi": "五輪橋"
+  },
+  {
+   "ja": "駒川６号橋",
+   "en": "駒川６号橋",
+   "zh": "駒川６号桥",
+   "ko": "駒川６号橋",
+   "vi": "駒川６号橋"
+  },
+  {
+   "ja": "駒川７号橋",
+   "en": "駒川７号橋",
+   "zh": "駒川７号桥",
+   "ko": "駒川７号橋",
+   "vi": "駒川７号橋"
+  },
+  {
+   "ja": "三洲橋",
+   "en": "三洲橋",
+   "zh": "三洲桥",
+   "ko": "三洲橋",
+   "vi": "三洲橋"
+  },
+  {
+   "ja": "駒川10号橋",
+   "en": "駒川10号橋",
+   "zh": "駒川10号桥",
+   "ko": "駒川10号橋",
+   "vi": "駒川10号橋"
+  },
+  {
+   "ja": "文化橋",
+   "en": "文化橋",
+   "zh": "文化桥",
+   "ko": "文化橋",
+   "vi": "文化橋"
+  },
+  {
+   "ja": "近松橋",
+   "en": "近松橋",
+   "zh": "近松桥",
+   "ko": "近松橋",
+   "vi": "近松橋"
+  },
+  {
+   "ja": "川島橋",
+   "en": "川島橋",
+   "zh": "川岛桥",
+   "ko": "川島橋",
+   "vi": "川島橋"
+  },
+  {
+   "ja": "新浅香橋",
+   "en": "新浅香橋",
+   "zh": "新浅香桥",
+   "ko": "新浅香橋",
+   "vi": "新浅香橋"
+  },
+  {
+   "ja": "下宮前橋",
+   "en": "Shimomiyanomaebashi",
+   "zh": "下宮前桥",
+   "ko": "시모미야노마에바시",
+   "vi": "Đường Shimomiyanomaebashi"
+  },
+  {
+   "ja": "今六橋",
+   "en": "今六橋",
+   "zh": "今六桥",
+   "ko": "今六橋",
+   "vi": "今六橋"
+  },
+  {
+   "ja": "旭橋",
+   "en": "旭橋",
+   "zh": "旭桥",
+   "ko": "旭橋",
+   "vi": "旭橋"
+  },
+  {
+   "ja": "南口橋",
+   "en": "南口橋",
+   "zh": "南口桥",
+   "ko": "南口橋",
+   "vi": "南口橋"
+  },
+  {
+   "ja": "下七郷橋",
+   "en": "下七郷橋",
+   "zh": "下七郷桥",
+   "ko": "下七郷橋",
+   "vi": "下七郷橋"
+  },
+  {
+   "ja": "東口橋",
+   "en": "東口橋",
+   "zh": "东口桥",
+   "ko": "東口橋",
+   "vi": "東口橋"
+  },
+  {
+   "ja": "育英橋",
+   "en": "育英橋",
+   "zh": "育英桥",
+   "ko": "育英橋",
+   "vi": "育英橋"
+  },
+  {
+   "ja": "西殿橋",
+   "en": "西殿橋",
+   "zh": "西殿桥",
+   "ko": "西殿橋",
+   "vi": "西殿橋"
+  },
+  {
+   "ja": "南流橋",
+   "en": "南流橋",
+   "zh": "南流桥",
+   "ko": "南流橋",
+   "vi": "南流橋"
   },
   {
    "ja": "十三駅前通",
@@ -3671,18 +9040,498 @@
    "zh": "十三站前通",
    "ko": "十三駅前通",
    "vi": "十三駅前通"
+  },
+  {
+   "ja": "富松橋",
+   "en": "富松橋",
+   "zh": "富松桥",
+   "ko": "富松橋",
+   "vi": "富松橋"
+  },
+  {
+   "ja": "東交橋",
+   "en": "東交橋",
+   "zh": "东交桥",
+   "ko": "東交橋",
+   "vi": "東交橋"
+  },
+  {
+   "ja": "下長田橋",
+   "en": "下長田橋",
+   "zh": "下长田桥",
+   "ko": "下長田橋",
+   "vi": "下長田橋"
+  },
+  {
+   "ja": "印田橋",
+   "en": "印田橋",
+   "zh": "印田桥",
+   "ko": "印田橋",
+   "vi": "印田橋"
+  },
+  {
+   "ja": "常徳橋",
+   "en": "常徳橋",
+   "zh": "常徳桥",
+   "ko": "常徳橋",
+   "vi": "常徳橋"
+  },
+  {
+   "ja": "北之山橋",
+   "en": "北之山橋",
+   "zh": "北之山桥",
+   "ko": "北之山橋",
+   "vi": "北之山橋"
+  },
+  {
+   "ja": "渋川橋",
+   "en": "渋川橋",
+   "zh": "渋川桥",
+   "ko": "渋川橋",
+   "vi": "渋川橋"
+  },
+  {
+   "ja": "東浦橋",
+   "en": "東浦橋",
+   "zh": "东浦桥",
+   "ko": "東浦橋",
+   "vi": "東浦橋"
+  },
+  {
+   "ja": "目疣橋",
+   "en": "Meibohashi",
+   "zh": "目疣桥",
+   "ko": "메이보하시",
+   "vi": "Đường Meibohashi"
+  },
+  {
+   "ja": "東明橋",
+   "en": "東明橋",
+   "zh": "东明桥",
+   "ko": "東明橋",
+   "vi": "東明橋"
+  },
+  {
+   "ja": "西八雲橋",
+   "en": "西八雲橋",
+   "zh": "西八雲桥",
+   "ko": "西八雲橋",
+   "vi": "西八雲橋"
+  },
+  {
+   "ja": "上一本木橋",
+   "en": "Kami-Ippongi Bashi",
+   "zh": "上一本木桥",
+   "ko": "Kami-Ippongi Bashi",
+   "vi": "Đường Kami-Ippongi Bashi"
+  },
+  {
+   "ja": "随願橋",
+   "en": "随願橋",
+   "zh": "随願桥",
+   "ko": "随願橋",
+   "vi": "随願橋"
+  },
+  {
+   "ja": "さかいばし",
+   "en": "さかいばし",
+   "zh": "さかいばし",
+   "ko": "さかいばし",
+   "vi": "さかいばし"
+  },
+  {
+   "ja": "下一本木橋",
+   "en": "下一本木橋",
+   "zh": "下一本木桥",
+   "ko": "下一本木橋",
+   "vi": "下一本木橋"
+  },
+  {
+   "ja": "加美北公園橋",
+   "en": "加美北公園橋",
+   "zh": "加美北公园桥",
+   "ko": "加美北公園橋",
+   "vi": "加美北公園橋"
+  },
+  {
+   "ja": "行当橋",
+   "en": "Yukiatari Bashi",
+   "zh": "行当桥",
+   "ko": "Yukiatari Bashi",
+   "vi": "Đường Yukiatari Bashi"
+  },
+  {
+   "ja": "天神橋",
+   "en": "天神橋",
+   "zh": "天神桥",
+   "ko": "天神橋",
+   "vi": "天神橋"
+  },
+  {
+   "ja": "記念橋",
+   "en": "記念橋",
+   "zh": "記念桥",
+   "ko": "記念橋",
+   "vi": "記念橋"
+  },
+  {
+   "ja": "福永小の一橋",
+   "en": "福永小の一橋",
+   "zh": "福永小の一桥",
+   "ko": "福永小の一橋",
+   "vi": "福永小の一橋"
+  },
+  {
+   "ja": "金大橋",
+   "en": "金大橋",
+   "zh": "金大桥",
+   "ko": "金大橋",
+   "vi": "金大橋"
+  },
+  {
+   "ja": "柳田小の2橋",
+   "en": "柳田小の2橋",
+   "zh": "柳田小の2桥",
+   "ko": "柳田小の2橋",
+   "vi": "柳田小の2橋"
+  },
+  {
+   "ja": "柳田小の１橋",
+   "en": "柳田小の１橋",
+   "zh": "柳田小の１桥",
+   "ko": "柳田小の１橋",
+   "vi": "柳田小の１橋"
+  },
+  {
+   "ja": "中柳田橋",
+   "en": "中柳田橋",
+   "zh": "中柳田桥",
+   "ko": "中柳田橋",
+   "vi": "中柳田橋"
+  },
+  {
+   "ja": "新興橋",
+   "en": "新興橋",
+   "zh": "新興桥",
+   "ko": "新興橋",
+   "vi": "新興橋"
+  },
+  {
+   "ja": "江端橋",
+   "en": "江端橋",
+   "zh": "江端桥",
+   "ko": "江端橋",
+   "vi": "江端橋"
+  },
+  {
+   "ja": "紀州街道;手洗橋",
+   "en": "紀州街道;手洗橋",
+   "zh": "紀州街道;手洗桥",
+   "ko": "紀州街道;手洗橋",
+   "vi": "紀州街道;手洗橋"
+  },
+  {
+   "ja": "若宮橋",
+   "en": "若宮橋",
+   "zh": "若宮桥",
+   "ko": "若宮橋",
+   "vi": "若宮橋"
+  },
+  {
+   "ja": "安田新橋",
+   "en": "安田新橋",
+   "zh": "安田新桥",
+   "ko": "安田新橋",
+   "vi": "安田新橋"
+  },
+  {
+   "ja": "大正橋",
+   "en": "大正橋",
+   "zh": "大正桥",
+   "ko": "大正橋",
+   "vi": "大正橋"
+  },
+  {
+   "ja": "横井橋",
+   "en": "横井橋",
+   "zh": "横井桥",
+   "ko": "横井橋",
+   "vi": "横井橋"
+  },
+  {
+   "ja": "喜連西口筋",
+   "en": "喜連西口筋",
+   "zh": "喜連西口筋",
+   "ko": "喜連西口筋",
+   "vi": "喜連西口筋"
+  },
+  {
+   "ja": "下女辻橋",
+   "en": "下女辻橋",
+   "zh": "下女辻桥",
+   "ko": "下女辻橋",
+   "vi": "下女辻橋"
+  },
+  {
+   "ja": "喜連東口筋",
+   "en": "喜連東口筋",
+   "zh": "喜連东口筋",
+   "ko": "喜連東口筋",
+   "vi": "喜連東口筋"
+  },
+  {
+   "ja": "食満通り",
+   "en": "食満通り",
+   "zh": "食满通",
+   "ko": "食満通り",
+   "vi": "食満通り"
+  },
+  {
+   "ja": "加美末次橋",
+   "en": "加美末次橋",
+   "zh": "加美末次桥",
+   "ko": "加美末次橋",
+   "vi": "加美末次橋"
   }
  ],
  "minimap": {
   "file": "minimap.webp",
-  "minX": -1459.81,
-  "maxX": 3665.22,
-  "minZ": -3940.03,
-  "maxZ": 6710.21,
+  "minX": -9238.87,
+  "maxX": 8790.24,
+  "minZ": -6158.83,
+  "maxZ": 13810.37,
   "tiles": {
    "size": 800.0,
    "pattern": "tiles/mm_{x}_{z}.webp",
    "keys": [
+    "-12,-8",
+    "-12,-7",
+    "-12,-6",
+    "-12,-5",
+    "-12,-4",
+    "-12,-3",
+    "-12,-2",
+    "-12,-1",
+    "-12,0",
+    "-12,1",
+    "-12,2",
+    "-12,4",
+    "-12,5",
+    "-12,6",
+    "-11,-8",
+    "-11,-7",
+    "-11,-6",
+    "-11,-5",
+    "-11,-4",
+    "-11,-3",
+    "-11,-2",
+    "-11,-1",
+    "-11,0",
+    "-11,1",
+    "-11,4",
+    "-11,5",
+    "-11,6",
+    "-11,8",
+    "-11,9",
+    "-11,11",
+    "-11,12",
+    "-10,-8",
+    "-10,-7",
+    "-10,-6",
+    "-10,-5",
+    "-10,-4",
+    "-10,-3",
+    "-10,-2",
+    "-10,-1",
+    "-10,0",
+    "-10,1",
+    "-10,2",
+    "-10,3",
+    "-10,4",
+    "-10,5",
+    "-10,6",
+    "-10,8",
+    "-10,9",
+    "-10,10",
+    "-10,11",
+    "-10,12",
+    "-9,-8",
+    "-9,-7",
+    "-9,-6",
+    "-9,-5",
+    "-9,-4",
+    "-9,-3",
+    "-9,-2",
+    "-9,-1",
+    "-9,0",
+    "-9,1",
+    "-9,2",
+    "-9,3",
+    "-9,4",
+    "-9,5",
+    "-9,6",
+    "-9,8",
+    "-9,9",
+    "-9,10",
+    "-9,11",
+    "-9,12",
+    "-9,14",
+    "-9,15",
+    "-8,-8",
+    "-8,-7",
+    "-8,-6",
+    "-8,-5",
+    "-8,-4",
+    "-8,-3",
+    "-8,-2",
+    "-8,-1",
+    "-8,0",
+    "-8,1",
+    "-8,2",
+    "-8,3",
+    "-8,4",
+    "-8,5",
+    "-8,6",
+    "-8,7",
+    "-8,8",
+    "-8,9",
+    "-8,10",
+    "-8,11",
+    "-8,12",
+    "-8,13",
+    "-8,14",
+    "-8,15",
+    "-7,-8",
+    "-7,-7",
+    "-7,-6",
+    "-7,-5",
+    "-7,-4",
+    "-7,-3",
+    "-7,-2",
+    "-7,-1",
+    "-7,0",
+    "-7,1",
+    "-7,2",
+    "-7,3",
+    "-7,4",
+    "-7,5",
+    "-7,6",
+    "-7,7",
+    "-7,8",
+    "-7,9",
+    "-7,10",
+    "-7,11",
+    "-7,12",
+    "-7,13",
+    "-7,14",
+    "-7,15",
+    "-6,-8",
+    "-6,-7",
+    "-6,-6",
+    "-6,-5",
+    "-6,-4",
+    "-6,-3",
+    "-6,-2",
+    "-6,-1",
+    "-6,0",
+    "-6,1",
+    "-6,2",
+    "-6,3",
+    "-6,4",
+    "-6,5",
+    "-6,6",
+    "-6,7",
+    "-6,8",
+    "-6,9",
+    "-6,10",
+    "-6,11",
+    "-6,12",
+    "-6,13",
+    "-6,14",
+    "-6,15",
+    "-6,16",
+    "-6,17",
+    "-5,-8",
+    "-5,-7",
+    "-5,-6",
+    "-5,-5",
+    "-5,-4",
+    "-5,-3",
+    "-5,-2",
+    "-5,-1",
+    "-5,0",
+    "-5,1",
+    "-5,2",
+    "-5,3",
+    "-5,4",
+    "-5,5",
+    "-5,6",
+    "-5,7",
+    "-5,8",
+    "-5,9",
+    "-5,10",
+    "-5,11",
+    "-5,12",
+    "-5,13",
+    "-5,14",
+    "-5,15",
+    "-5,16",
+    "-5,17",
+    "-4,-8",
+    "-4,-7",
+    "-4,-6",
+    "-4,-5",
+    "-4,-4",
+    "-4,-3",
+    "-4,-2",
+    "-4,-1",
+    "-4,0",
+    "-4,1",
+    "-4,2",
+    "-4,3",
+    "-4,4",
+    "-4,5",
+    "-4,6",
+    "-4,7",
+    "-4,8",
+    "-4,9",
+    "-4,10",
+    "-4,11",
+    "-4,12",
+    "-4,13",
+    "-4,14",
+    "-4,15",
+    "-4,16",
+    "-4,17",
+    "-3,-8",
+    "-3,-7",
+    "-3,-6",
+    "-3,-5",
+    "-3,-4",
+    "-3,-3",
+    "-3,-2",
+    "-3,-1",
+    "-3,0",
+    "-3,1",
+    "-3,2",
+    "-3,3",
+    "-3,4",
+    "-3,5",
+    "-3,6",
+    "-3,7",
+    "-3,8",
+    "-3,9",
+    "-3,10",
+    "-3,11",
+    "-3,12",
+    "-3,13",
+    "-3,14",
+    "-3,15",
+    "-3,16",
+    "-3,17",
+    "-2,-8",
+    "-2,-7",
+    "-2,-6",
     "-2,-5",
     "-2,-4",
     "-2,-3",
@@ -3697,6 +9546,18 @@
     "-2,6",
     "-2,7",
     "-2,8",
+    "-2,9",
+    "-2,10",
+    "-2,11",
+    "-2,12",
+    "-2,13",
+    "-2,14",
+    "-2,15",
+    "-2,16",
+    "-2,17",
+    "-1,-8",
+    "-1,-7",
+    "-1,-6",
     "-1,-5",
     "-1,-4",
     "-1,-3",
@@ -3711,6 +9572,18 @@
     "-1,6",
     "-1,7",
     "-1,8",
+    "-1,9",
+    "-1,10",
+    "-1,11",
+    "-1,12",
+    "-1,13",
+    "-1,14",
+    "-1,15",
+    "-1,16",
+    "-1,17",
+    "0,-8",
+    "0,-7",
+    "0,-6",
     "0,-5",
     "0,-4",
     "0,-3",
@@ -3725,6 +9598,18 @@
     "0,6",
     "0,7",
     "0,8",
+    "0,9",
+    "0,10",
+    "0,11",
+    "0,12",
+    "0,13",
+    "0,14",
+    "0,15",
+    "0,16",
+    "0,17",
+    "1,-8",
+    "1,-7",
+    "1,-6",
     "1,-5",
     "1,-4",
     "1,-3",
@@ -3739,6 +9624,18 @@
     "1,6",
     "1,7",
     "1,8",
+    "1,9",
+    "1,10",
+    "1,11",
+    "1,12",
+    "1,13",
+    "1,14",
+    "1,15",
+    "1,16",
+    "1,17",
+    "2,-8",
+    "2,-7",
+    "2,-6",
     "2,-5",
     "2,-4",
     "2,-3",
@@ -3753,6 +9650,18 @@
     "2,6",
     "2,7",
     "2,8",
+    "2,9",
+    "2,10",
+    "2,11",
+    "2,12",
+    "2,13",
+    "2,14",
+    "2,15",
+    "2,16",
+    "2,17",
+    "3,-8",
+    "3,-7",
+    "3,-6",
     "3,-5",
     "3,-4",
     "3,-3",
@@ -3767,6 +9676,18 @@
     "3,6",
     "3,7",
     "3,8",
+    "3,9",
+    "3,10",
+    "3,11",
+    "3,12",
+    "3,13",
+    "3,14",
+    "3,15",
+    "3,16",
+    "3,17",
+    "4,-8",
+    "4,-7",
+    "4,-6",
     "4,-5",
     "4,-4",
     "4,-3",
@@ -3780,7 +9701,172 @@
     "4,5",
     "4,6",
     "4,7",
-    "4,8"
+    "4,8",
+    "4,9",
+    "4,10",
+    "4,11",
+    "4,12",
+    "4,13",
+    "4,14",
+    "4,15",
+    "4,16",
+    "4,17",
+    "5,-8",
+    "5,-7",
+    "5,-6",
+    "5,-5",
+    "5,-4",
+    "5,-3",
+    "5,-2",
+    "5,-1",
+    "5,0",
+    "5,1",
+    "5,2",
+    "5,3",
+    "5,4",
+    "5,5",
+    "5,6",
+    "5,7",
+    "5,8",
+    "5,9",
+    "5,10",
+    "5,11",
+    "5,12",
+    "5,13",
+    "5,14",
+    "5,15",
+    "5,16",
+    "5,17",
+    "6,-8",
+    "6,-7",
+    "6,-6",
+    "6,-5",
+    "6,-4",
+    "6,-3",
+    "6,-2",
+    "6,-1",
+    "6,0",
+    "6,1",
+    "6,2",
+    "6,3",
+    "6,4",
+    "6,5",
+    "6,6",
+    "6,7",
+    "6,8",
+    "6,9",
+    "6,10",
+    "6,11",
+    "6,12",
+    "6,13",
+    "6,14",
+    "6,15",
+    "6,16",
+    "6,17",
+    "7,-8",
+    "7,-7",
+    "7,-6",
+    "7,-5",
+    "7,-4",
+    "7,-3",
+    "7,-2",
+    "7,-1",
+    "7,0",
+    "7,1",
+    "7,2",
+    "7,3",
+    "7,4",
+    "7,5",
+    "7,6",
+    "7,7",
+    "7,8",
+    "7,9",
+    "7,10",
+    "7,11",
+    "7,12",
+    "7,13",
+    "7,14",
+    "7,15",
+    "7,16",
+    "7,17",
+    "8,-8",
+    "8,-7",
+    "8,-6",
+    "8,-5",
+    "8,-4",
+    "8,-3",
+    "8,-2",
+    "8,-1",
+    "8,0",
+    "8,1",
+    "8,2",
+    "8,3",
+    "8,4",
+    "8,5",
+    "8,6",
+    "8,7",
+    "8,8",
+    "8,9",
+    "8,10",
+    "8,11",
+    "8,12",
+    "8,13",
+    "8,14",
+    "8,15",
+    "8,16",
+    "8,17",
+    "9,-8",
+    "9,-7",
+    "9,-6",
+    "9,-5",
+    "9,-4",
+    "9,-3",
+    "9,-2",
+    "9,-1",
+    "9,0",
+    "9,1",
+    "9,2",
+    "9,3",
+    "9,4",
+    "9,5",
+    "9,6",
+    "9,7",
+    "9,8",
+    "9,9",
+    "9,10",
+    "9,11",
+    "9,12",
+    "9,13",
+    "9,14",
+    "9,15",
+    "9,16",
+    "9,17",
+    "10,-8",
+    "10,-7",
+    "10,-6",
+    "10,-5",
+    "10,-4",
+    "10,-3",
+    "10,-2",
+    "10,-1",
+    "10,0",
+    "10,1",
+    "10,2",
+    "10,3",
+    "10,4",
+    "10,5",
+    "10,6",
+    "10,7",
+    "10,8",
+    "10,9",
+    "10,10",
+    "10,11",
+    "10,12",
+    "10,13",
+    "10,14",
+    "10,15",
+    "10,16",
+    "10,17"
    ]
   }
  },
@@ -3798,7 +9884,7 @@
   "x": 51.8,
   "z": 177.02,
   "headingDeg": 239.01,
-  "edge": 14563
+  "edge": 80452
  },
  "ferris": {
   "mesh": "ferris",
