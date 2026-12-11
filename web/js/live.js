@@ -19,6 +19,7 @@ const MAX_RETRIES_PER_MIN = 6;  // hard cap on automatic re-opens, whatever the 
 const VOICE_BOOST = 2.4;       // output gain before the compressor (x the Settings voice volume)
 /** Close reasons that no retry can fix. */
 const closeKind = (reason) => (/api key|API_KEY|permission|unauthenticated/i.test(reason) ? 'badkey'
+  : /location is not supported|not available in your (country|region)/i.test(reason) ? 'region'
   : /quota|exhaust|billing|rate limit/i.test(reason) ? 'quota' : null);
 
 const b64encode = (buf) => {

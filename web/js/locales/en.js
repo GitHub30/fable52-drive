@@ -102,6 +102,7 @@ export default {
   voice_denied: 'Microphone permission denied. You can type instructions in the text box instead.',
   voice_failed: 'Could not connect {name}’s voice. You can still type instructions.',
   voice_quota: 'The free voice quota is busy. Add your own Gemini API key in Settings for a stable connection.',
+  voice_region: 'Gemini voice is not available directly from your region. Clear the API key in Settings to connect through the game's relay.',
   voice_badkey: 'The API key looks invalid. Please check Settings.',
   voice_reconnecting: 'Reconnecting…',
   voice_connected: 'Connected to {name}',

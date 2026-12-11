@@ -130,7 +130,7 @@ export class Akari {
   }
 
   fail(reason) {
-    this.warn({ badkey: 'voice_badkey', quota: 'voice_quota', offline: 'voice_offline' }[reason] || 'voice_failed');
+    this.warn({ badkey: 'voice_badkey', quota: 'voice_quota', offline: 'voice_offline', region: 'voice_region' }[reason] || 'voice_failed');
     this.onNeedText(); this.renderStatus();
   }
   warn(key) { if (!this.warned[key]) { this.warned[key] = true; this.hud.toast(t(key), 'warn'); } }

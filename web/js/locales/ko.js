@@ -102,6 +102,7 @@ export default {
   voice_denied: '마이크 권한이 거부되었습니다. 화면 아래 입력창에 텍스트로 지시할 수 있습니다.',
   voice_failed: '{name}의 음성에 연결하지 못했습니다. 텍스트로 지시할 수 있습니다.',
   voice_quota: '무료 음성 할당량이 혼잡합니다. 설정에 본인의 Gemini API 키를 넣으면 안정적입니다.',
+  voice_region: '이 지역에서는 Gemini 음성에 직접 연결할 수 없습니다. 설정에서 API 키를 비우면 중계 서버를 통해 연결됩니다.',
   voice_badkey: 'API 키가 올바르지 않은 것 같습니다. 설정을 확인해 주세요.',
   voice_reconnecting: '재연결 중…',
   voice_connected: '{name}의 음성에 연결되었습니다',

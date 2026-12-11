@@ -107,6 +107,7 @@ export default {
   voice_denied: 'マイクが許可されていません。画面下の入力欄から文字で指示できます。',
   voice_failed: '{name}の音声につながりませんでした。文字入力で指示できます。',
   voice_quota: '無料の音声枠が混み合っています。設定で自分のGemini APIキーを入れると安定します。',
+  voice_region: 'この地域からは Gemini の音声に直接つながりません。設定の API キーを空にすると中継サーバー経由でつながります。',
   voice_badkey: 'APIキーが正しくないようです。設定を確認してください。',
   voice_reconnecting: '再接続中…',
   voice_connected: '{name}とつながりました',

@@ -102,6 +102,7 @@ export default {
   voice_denied: '麦克风权限被拒绝。可以在屏幕下方的输入框里用文字下达指示。',
   voice_failed: '无法连接{name}的语音。仍可用文字下达指示。',
   voice_quota: '免费语音额度繁忙。在设置中填入自己的 Gemini API 密钥会更稳定。',
+  voice_region: '你所在的地区无法直接连接 Gemini 语音。在设置中清空 API 密钥即可通过中继服务器连接。',
   voice_badkey: 'API 密钥似乎无效，请检查设置。',
   voice_reconnecting: '重新连接中…',
   voice_connected: '已连接{name}',

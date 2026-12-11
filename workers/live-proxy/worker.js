@@ -1,3 +1,4 @@
+import { DurableObject } from 'cloudflare:workers';
 // Cloudflare Worker for the game:
 //   /live    WebSocket relay to the Gemini Live API for players who have not set their own key.
 //   /scores  mission leaderboards (D1 database bound as DB, schema in schema.sql).
@@ -176,16 +177,18 @@ export default {
       return new Response(null, { status: 101, webSocket: c });
     }
 
-    let up;
-    try { up = await fetch(`${UPSTREAM}?key=${encodeURIComponent(env.GEMINI_API_KEY)}`, { headers: { Upgrade: 'websocket' } }); }
-    catch (e) { release(); console.log(JSON.stringify({ ev: 'live_refused', reason: 'upstream fetch', err: String(e).slice(0, 120) })); return new Response('upstream refused', { status: 502 }); }
-    const server = up.webSocket;
-    if (!server) { release(); console.log(JSON.stringify({ ev: 'live_refused', reason: 'upstream status', status: up.status })); return new Response('upstream refused', { status: 502 }); }
-    server.accept();
+    // Gemini refuses some Cloudflare locations ("User location is not supported", e.g. a player in Japan whose ISP
+    // routes to the Hong Kong data centre). Then the upstream socket is opened by the LiveRelay Durable Object, which
+    // is pinned to western North America; colos that failed once go there directly for the rest of the isolate's life.
+    const colo = req.cf?.colo || '';
+    let viaRelay = (badColos.has(colo) || url.searchParams.get('relay') === '1') && !!env.LIVE; // ?relay=1: force it (diagnostics)
+    let server;
+    try { server = await openUpstream(env, viaRelay); }
+    catch (e) { release(); console.log(JSON.stringify({ ev: 'live_refused', reason: 'upstream', colo, err: String(e).slice(0, 120) })); return new Response('upstream refused', { status: 502 }); }
 
     const [client, mine] = Object.values(new WebSocketPair());
     mine.accept();
-    let open = true, setupDone = false;
+    let open = true, setupDone = false, setupJson = '', gotUpstream = false;
     const timers = [];
     const t0 = Date.now();
     let model = '', side = '';
@@ -193,11 +196,28 @@ export default {
       if (!open) return;
       open = false; release();
       // Diagnostics for Workers Logs: no IP, no content; only how and why the session ended.
-      console.log(JSON.stringify({ ev: 'live_close', side, code, reason: cut(reason), setupDone, model, ms: Date.now() - t0 }));
+      console.log(JSON.stringify({ ev: 'live_close', side, code, reason: cut(reason), setupDone, model, colo, viaRelay, ms: Date.now() - t0 }));
       for (const t of timers) clearTimeout(t);
       try { mine.close(okCode(code), cut(reason)); } catch { /* already closed */ }
       try { server.close(okCode(code), cut(reason)); } catch { /* already closed */ }
     };
+    const attach = (sv) => {
+      sv.addEventListener('message', (ev) => { if (sv !== server) return; gotUpstream = true; try { mine.send(ev.data); } catch { closeBoth(1011, 'client send failed'); } });
+      sv.addEventListener('close', async (ev) => {
+        if (sv !== server || !open) return;
+        if (!gotUpstream && !viaRelay && env.LIVE && /location is not supported/i.test(ev.reason || '')) {
+          badColos.add(colo); viaRelay = true;
+          console.log(JSON.stringify({ ev: 'live_reroute', colo }));
+          try { server = await openUpstream(env, true); } catch (e) { side = 'upstream'; return closeBoth(1011, 'relay unavailable'); }
+          attach(server);
+          if (setupJson) try { server.send(setupJson); } catch { closeBoth(1011, 'upstream send failed'); }
+          return;
+        }
+        side ||= 'upstream'; closeBoth(ev.code, ev.reason);
+      });
+      sv.addEventListener('error', () => { if (sv !== server) return; side ||= 'upstream'; closeBoth(1011, 'upstream error'); });
+    };
+    attach(server);
     timers.push(setTimeout(() => { if (!setupDone) closeBoth(1008, 'no setup received'); }, SETUP_WAIT_MS));
     timers.push(setTimeout(() => closeBoth(1000, 'proxy session time limit'), MAX_SESSION_MS));
     mine.addEventListener('message', (ev) => {
@@ -208,16 +228,52 @@ export default {
       if (!setupDone) {
         const r = checkSetup(data);
         if (r.error) return closeBoth(1008, r.error);
-        setupDone = true; data = r.json; model = String(JSON.parse(data).setup.model || '');
+        setupDone = true; data = setupJson = r.json; model = String(JSON.parse(data).setup.model || '');
       } else if (isSetupFrame(data)) return closeBoth(1008, 'only one setup per session');
-      try { server.send(data); } catch { closeBoth(1011, 'upstream send failed'); }
+      try { server.send(data); } catch { /* a reroute is in progress or the socket is gone; close handlers decide */ }
     });
-    server.addEventListener('message', (ev) => { try { mine.send(ev.data); } catch { closeBoth(1011, 'client send failed'); } });
     mine.addEventListener('close', (ev) => { side ||= 'client'; closeBoth(ev.code, ev.reason); });
-    server.addEventListener('close', (ev) => { side ||= 'upstream'; closeBoth(ev.code, ev.reason); });
     mine.addEventListener('error', () => { side ||= 'client'; closeBoth(1011, 'client error'); });
-    server.addEventListener('error', () => { side ||= 'upstream'; closeBoth(1011, 'upstream error'); });
 
     return new Response(null, { status: 101, webSocket: client });
   },
 };
+
+const badColos = new Set(); // Cloudflare colos whose egress Gemini refused (per isolate)
+
+/** An accepted WebSocket to Gemini Live: directly from this colo, or through the LiveRelay Durable Object. */
+async function openUpstream(env, viaRelay) {
+  const up = viaRelay
+    ? await env.LIVE.get(env.LIVE.newUniqueId(), { locationHint: 'wnam' }).fetch('https://relay/live', { headers: { Upgrade: 'websocket' } })
+    : await fetch(`${UPSTREAM}?key=${encodeURIComponent(env.GEMINI_API_KEY)}`, { headers: { Upgrade: 'websocket' } });
+  const ws = up.webSocket;
+  if (!ws) throw new Error('status ' + up.status);
+  ws.accept();
+  return ws;
+}
+
+/** Durable Object (western North America): a plain pipe between the Worker and Gemini Live. All checks, limits and
+ *  logging stay in the Worker; this only exists so the upstream connection comes from a location Gemini serves. */
+export class LiveRelay extends DurableObject {
+  async fetch() {
+    const up = await fetch(`${UPSTREAM}?key=${encodeURIComponent(this.env.GEMINI_API_KEY)}`, { headers: { Upgrade: 'websocket' } });
+    const server = up.webSocket;
+    if (!server) return new Response('upstream refused', { status: 502 });
+    server.accept();
+    const [client, mine] = Object.values(new WebSocketPair());
+    mine.accept();
+    let open = true;
+    const close = (code, reason) => {
+      if (!open) return; open = false;
+      try { mine.close(okCode(code), cut(reason)); } catch { /* closed */ }
+      try { server.close(okCode(code), cut(reason)); } catch { /* closed */ }
+    };
+    mine.addEventListener('message', (ev) => { try { server.send(ev.data); } catch { close(1011, 'upstream send failed'); } });
+    server.addEventListener('message', (ev) => { try { mine.send(ev.data); } catch { close(1011, 'client send failed'); } });
+    mine.addEventListener('close', (ev) => close(ev.code, ev.reason));
+    server.addEventListener('close', (ev) => close(ev.code, ev.reason));
+    mine.addEventListener('error', () => close(1011, 'relay client error'));
+    server.addEventListener('error', () => close(1011, 'upstream error'));
+    return new Response(null, { status: 101, webSocket: client });
+  }
+}

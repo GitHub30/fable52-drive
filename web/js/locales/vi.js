@@ -102,6 +102,7 @@ export default {
   voice_denied: 'Micro bị từ chối. Bạn có thể gõ chỉ dẫn vào ô nhập văn bản ở cuối màn hình.',
   voice_failed: 'Không kết nối được giọng nói của {name}. Bạn vẫn có thể gõ chỉ dẫn bằng chữ.',
   voice_quota: 'Hạn mức giọng nói miễn phí đang quá tải. Hãy nhập khóa Gemini API của riêng bạn trong Cài đặt để ổn định hơn.',
+  voice_region: 'Không thể kết nối trực tiếp giọng nói Gemini từ khu vực của bạn. Hãy xóa khóa API trong Cài đặt để kết nối qua máy chủ trung gian.',
   voice_badkey: 'Khóa API có vẻ không hợp lệ. Hãy kiểm tra Cài đặt.',
   voice_reconnecting: 'Đang kết nối lại…',
   voice_connected: 'Đã kết nối với {name}',
