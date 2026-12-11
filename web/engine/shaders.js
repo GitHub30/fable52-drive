@@ -155,7 +155,7 @@ override A2C: f32 = 0.0;
   var ao = i.col.rgb;
 
   if (kind == 3) {
-    if (i.tint.a > 1.5) { emissive = i.tint.rgb * (i.tint.a - 2.0); base = i.tint.rgb * 0.06 + 0.015; }
+    if (i.tint.a > 1.5) { emissive = i.tint.rgb * t.rgb * (i.tint.a - 2.0); base = i.tint.rgb * t.rgb * 0.06 + 0.015; }
     else if (i.tint.a > 1.1) {
       // NPC lamps: the sim packs braking (bit 0) and the indicator (bits 1-2: 1 left, 2 right, 3 hazard) into
       // tint.a = 1.25 + 0.02 * state. Model space: +X = the vehicle's left, +Z = forward.

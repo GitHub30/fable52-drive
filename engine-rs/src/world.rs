@@ -232,6 +232,8 @@ pub struct World {
     pub traffic_target: usize,
     sig_props: Vec<(u32, f32, f32)>,
     pub signal_states: Vec<u8>,
+    /// pedestrian head on each signal prop's pole (crossing the approach road): 0 none, 1 walk, 2 walk flashing, 3 stop
+    pub ped_states: Vec<u8>,
     // outputs
     pub state: [f32; STATE_LEN],
     pub events: Vec<f32>,
@@ -415,6 +417,7 @@ impl World {
             traffic_target: 40,
             sig_props: vec![],
             signal_states: vec![],
+            ped_states: vec![],
             state: [0.0; STATE_LEN],
             events: vec![],
             events_out: vec![],
@@ -869,6 +872,25 @@ impl World {
         if tt < 20.0 {
             1
         } else if tt < 23.0 {
+            2
+        } else {
+            3
+        }
+    }
+
+    /// Pedestrian lamp for people walking along (wx,wz) across `node`: they go with the parallel vehicle green
+    /// (walk for its first 16 s, flashing for the last 4 s, stop from its amber on). 0 none, 1 walk, 2 flash, 3 stop.
+    pub fn ped_light(&self, node: u32, wx: f32, wz: f32) -> u8 {
+        let n = &self.nodes[node as usize];
+        if !n.signal {
+            return 0;
+        }
+        let axis_a = (wx * n.ax.0 + wz * n.ax.1).abs() > 0.7071;
+        let t = (self.time + n.phase) % 50.0;
+        let tt = if axis_a { t } else { (t + 25.0) % 50.0 };
+        if tt < 16.0 {
+            1
+        } else if tt < 20.0 {
             2
         } else {
             3
@@ -2407,6 +2429,7 @@ impl World {
         let node = node.min(self.nodes.len().saturating_sub(1) as u32);
         self.sig_props.push((node, heading.sin(), -heading.cos()));
         self.signal_states.push(0);
+        self.ped_states.push(0);
         (self.sig_props.len() - 1) as u32
     }
 
@@ -2416,6 +2439,7 @@ impl World {
         for i in 0..self.sig_props.len() {
             let (n, tx, tz) = self.sig_props[i];
             self.signal_states[i] = if self.nodes.is_empty() { 0 } else { self.light(n, tx, tz) };
+            self.ped_states[i] = if self.nodes.is_empty() { 0 } else { self.ped_light(n, tz, -tx) };
         }
         let s = &mut self.state;
         s[0] = self.x;

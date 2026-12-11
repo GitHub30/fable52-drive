@@ -25,7 +25,9 @@ const TREE_SPECIES = ['broad', 'cherry'];
 const TREE_CHERRY = 0.12;     // share of the untyped street trees drawn as cherry
 const TREE_NEAR = 60;         // trees closer than this to the camera use the leaf-card mesh, the rest the impostor
 const NPC_NEAR2 = 55 * 55;   // NPCs closer than this to the player car use the detailed mesh
-const LENS_X = [3.0, 3.7, 4.4], LENS_Y = 5.55, LENS_Z = 0.215; // signal lamp centres in the signal mesh's space
+const LENS_X = [3.0, 3.7, 4.4], LENS_Y = 5.55, LENS_Z = 0.165; // signal lamp centres in the signal mesh's space
+// pedestrian head on the same pole, facing +X (across the approach road): front plane x, lamp centres y (stop, walk)
+const PED_X = 0.43, PED_Y = [3.06, 2.75];
 
 const url = (rel) => new URL(rel, import.meta.url).href;
 
@@ -238,6 +240,13 @@ async function build(canvas, opts, gpu) {
   sigMats.forEach((m, k) => { for (let j = 0; j < 3; j++) setInst(lensFirst + k * 3 + j, m4.mul(m, m4.trans(LENS_X[j], LENS_Y, LENS_Z)), [0, 0, 0, 2]); });
   nProps += sigList.length * 3;
   const lenses = { first: lensFirst, count: sigList.length * 3 };
+  R.ensureInstances(nProps + sigList.length * 2 + 8);
+  const pedStop = { first: nProps, count: sigList.length }, pedWalk = { first: nProps + sigList.length, count: sigList.length };
+  sigMats.forEach((m, k) => {
+    setInst(pedStop.first + k, m4.mul(m, m4.trans(PED_X + 0.006, PED_Y[0], 0)), [1, 1, 1, 2]);
+    setInst(pedWalk.first + k, m4.mul(m, m4.trans(PED_X + 0.006, PED_Y[1], 0)), [1, 1, 1, 2]);
+  });
+  nProps += sigList.length * 2;
   R.uploadInstances(0, nProps);
 
   // ---------------------------------------------------------------- render objects
@@ -273,6 +282,8 @@ async function build(canvas, opts, gpu) {
   add(meshes.lamp, { ...lamps, shadow: 0 });
   add(meshes.signal, { ...signals, shadow: 2 });
   add(meshes.lens, { ...lenses, shadow: 0 });
+  add(meshes.ped_stop, { ...pedStop, shadow: 0 });
+  add(meshes.ped_walk, { ...pedWalk, shadow: 0 });
   // per kind: near-LOD instances, far-LOD instances, and every instance once more (far mesh, hidden) for shadows
   const npcObs = npcMesh.map((m) => ({
     near: add(m.near, { first: I_NPC, count: 0, shadow: 0 }),
@@ -532,6 +543,16 @@ async function build(canvas, opts, gpu) {
         }
       }
       R.uploadInstances(lensFirst, lenses.count);
+      // pedestrian lamps: 1 walk, 2 walk flashing (1 Hz), 3 stop
+      if (wasm.ped_states_ptr) {
+        const ps = new Uint8Array(wasm.memory.buffer, wasm.ped_states_ptr(), sigList.length);
+        const pl = 2 + (env.night > 0.5 ? 2.5 : 7), blink = t % 1 < 0.5;
+        for (let k = 0; k < sigList.length; k++) {
+          a[(pedStop.first + k) * INST_FLOATS + 19] = ps[k] === 3 ? pl : 2.05;
+          a[(pedWalk.first + k) * INST_FLOATS + 19] = ps[k] === 1 || (ps[k] === 2 && blink) ? pl : 2.05;
+        }
+        R.uploadInstances(pedStop.first, sigList.length * 2);
+      }
     }
     if (treeGroups.length) partitionTrees(camPos[0], camPos[2]);
     lastScene = {
@@ -686,26 +707,42 @@ async function build(canvas, opts, gpu) {
     b.cyl(0, 0, 8.5, 8.6, 0.38, 0.36, 10);
     out.lamp = b.build();
     b = new MeshBuilder();
-    // Japanese horizontal 3-lamp head (green · amber · red, 30 cm class lenses drawn a little larger for readability),
-    // on an arm over the approach lanes, with a black backplate and per-lamp visors for contrast against the sky
+    // Japanese flat LED 3-lamp head (green · amber · red, drawn a little larger than life for readability) on an arm
+    // over the approach lanes, front face textured from a Nano Banana 3 photo, plus a pedestrian head on the pole
+    // facing across the approach road. Textured quads: centre, right and up axes, size; uv (0,0) = image top-left.
+    const tquad = (c, r, u, w, h, n) => {
+      const p = (sx, sy) => [0, 1, 2].map((q) => c[q] + r[q] * sx * w / 2 + u[q] * sy * h / 2);
+      const i0 = b.vert(p(-1, 1), n, [0, 0]), i1 = b.vert(p(1, 1), n, [1, 0]), i2 = b.vert(p(1, -1), n, [1, 1]), i3 = b.vert(p(-1, -1), n, [0, 1]);
+      b.i.push(i0, i3, i2, i0, i2, i1);
+    };
     b.material({ name: 'signal_pole', kind: 'opaque', color: [0.5, 0.52, 0.5, 1], roughness: 0.5, metallic: 0.7 });
     b.cyl(0, 0, 0, 6.5, 0.14, 0.11, 8);
-    b.box(2.25, LENS_Y + 0.55, 0, 4.5, 0.12, 0.12);
-    b.material({ name: 'signal_box', kind: 'opaque', color: [0.6, 0.62, 0.6, 1], roughness: 0.6, metallic: 0.3 });
-    b.box(LENS_X[1], LENS_Y, 0, 2.05, 0.72, 0.4);
-    b.material({ name: 'signal_back', kind: 'opaque', color: [0.04, 0.04, 0.045, 1], roughness: 0.8, metallic: 0 });
-    b.box(LENS_X[1], LENS_Y, LENS_Z - 0.008, 1.98, 0.64, 0.01);
-    for (const lx of LENS_X) {
-      b.box(lx, LENS_Y + 0.3, LENS_Z + 0.12, 0.6, 0.03, 0.24);
-      b.box(lx - 0.29, LENS_Y + 0.12, LENS_Z + 0.08, 0.02, 0.36, 0.16);
-      b.box(lx + 0.29, LENS_Y + 0.12, LENS_Z + 0.08, 0.02, 0.36, 0.16);
-    }
+    b.box(2.25, LENS_Y + 0.6, 0, 4.5, 0.12, 0.12);
+    b.box(LENS_X[1], LENS_Y + 0.52, 0, 0.08, 0.16, 0.08);
+    b.box(0.22, PED_Y[0] + 0.2, 0, 0.18, 0.08, 0.08);
+    b.box(0.22, PED_Y[1] - 0.2, 0, 0.18, 0.08, 0.08);
+    b.material({ name: 'signal_box', kind: 'opaque', color: [0.66, 0.68, 0.68, 1], roughness: 0.55, metallic: 0.35 });
+    b.box(LENS_X[1], LENS_Y, 0, 2.09, 0.9, 0.3);
+    b.box(PED_X - 0.12, (PED_Y[0] + PED_Y[1]) / 2, 0, 0.24, 0.73, 0.55);
+    for (const lx of LENS_X) b.box(lx, LENS_Y + 0.33, LENS_Z + 0.09, 0.62, 0.025, 0.18);
+    for (const y of PED_Y) b.box(PED_X + 0.07, y + 0.15, 0, 0.14, 0.02, 0.36);
+    b.material({ name: 'signal_face', kind: 'opaque', color: [1, 1, 1, 1], texture: 'sig_face', roughness: 0.5, metallic: 0.2 });
+    tquad([LENS_X[1], LENS_Y, 0.152], [1, 0, 0], [0, 1, 0], 2.09, 0.9, [0, 0, 1]);
+    b.material({ name: 'signal_ped', kind: 'opaque', color: [1, 1, 1, 1], texture: 'sig_ped', roughness: 0.5, metallic: 0.2 });
+    tquad([PED_X + 0.002, (PED_Y[0] + PED_Y[1]) / 2, 0], [0, 0, -1], [0, 1, 0], 0.55, 0.73, [1, 0, 0]);
     out.signal = b.build();
     out.backdrop = distantCity(mapInfo.bounds || { minX: -830, maxX: 830, minZ: -830, maxZ: 830 });
     b = new MeshBuilder();
-    b.material({ name: 'lens', kind: 'emissive', color: [1, 1, 1, 1], emissive: [1, 1, 1], roughness: 0.3 });
-    b.disc(0, 0, 0, 0.24, 18);
+    b.material({ name: 'lens', kind: 'emissive', color: [1, 1, 1, 1], texture: 'sig_led', emissive: [1, 1, 1], roughness: 0.3 });
+    b.disc(0, 0, 0, 0.27, 24);
     out.lens = b.build();
+    // pedestrian lamps (lit pictograms carry their own colour), facing +X like the head they sit in
+    for (const n of ['stop', 'walk']) {
+      b = new MeshBuilder();
+      b.material({ name: `ped_${n}`, kind: 'emissive', color: [1, 1, 1, 1], texture: `sig_ped_${n}`, emissive: [1, 1, 1], roughness: 0.3 });
+      tquad([0, 0, 0], [0, 0, -1], [0, 1, 0], 0.3, 0.26, [1, 0, 0]);
+      out[`ped_${n}`] = b.build();
+    }
     return out;
   }
   /** Greater Osaka beyond the surveyed area: a ground plane plus a procedural skyline ring so the horizon is never empty. */

@@ -688,7 +688,10 @@ export class MeshBuilder {
   disc(cx, cy, cz, r, seg, col) {
     const c = this.vert([cx, cy, cz], [0, 0, 1], [0.5, 0.5], col);
     const base = this.v.length;
-    for (let k = 0; k <= seg; k++) { const a = (k / seg) * Math.PI * 2; this.vert([cx + Math.cos(a) * r, cy + Math.sin(a) * r, cz], [0, 0, 1], [0, 0], col); }
+    for (let k = 0; k <= seg; k++) {
+      const a = (k / seg) * Math.PI * 2, x = Math.cos(a), y = Math.sin(a);
+      this.vert([cx + x * r, cy + y * r, cz], [0, 0, 1], [0.5 + x * 0.5, 0.5 - y * 0.5], col);
+    }
     for (let k = 0; k < seg; k++) this.i.push(c, base + k, base + k + 1);
   }
   build() {

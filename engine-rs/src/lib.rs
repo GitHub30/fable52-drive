@@ -141,6 +141,12 @@ pub extern "C" fn signal_states_ptr() -> *const u8 {
     w().signal_states.as_ptr()
 }
 
+/// Pedestrian lamp per signal prop (same order): 0 none, 1 walk, 2 walk flashing, 3 stop.
+#[no_mangle]
+pub extern "C" fn ped_states_ptr() -> *const u8 {
+    w().ped_states.as_ptr()
+}
+
 #[no_mangle]
 pub extern "C" fn node_count() -> u32 {
     w().nodes.len() as u32
