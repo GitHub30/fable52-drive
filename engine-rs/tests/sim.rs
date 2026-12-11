@@ -106,8 +106,8 @@ fn stops_for_red_and_needs_direction_at_t_junction() {
     w.command(3, 0.0);
     run(&mut w, 4.0);
     w.command(12, 5.0);
-    run(&mut w, 6.0);
-    assert!(w.mode == Mode::Hold);
+    let ev = run(&mut w, 6.0);
+    assert!(w.mode == Mode::Hold, "mode {:?} ev {:?} {}", w.mode, ev, w.dbg());
 }
 
 #[test]
@@ -181,4 +181,51 @@ fn traffic_kinds() {
     assert!(seen[NPC_TAXI as usize] > 0 && seen[NPC_HYBRID as usize] > 0, "{seen:?}");
     assert!((3..8).any(|t| t != 4 && seen[t] > 0), "some buses / trucks: {seen:?}");
     assert!(World::veh_len(NPC_TRUCK_L) > 11.0 && World::veh_len(NPC_KEI) < 3.5);
+}
+
+#[test]
+fn knocked_car_flies_and_settles() {
+    let mut w = World::new();
+    assert!(w.load_roads(&grid(6, 120.0, true)));
+    w.init(3, 30);
+    w.spawn(130.0, 240.0, 90f32.to_radians());
+    w.command(1, 0.0);
+    run(&mut w, 20.0);
+    let mut k = -1;
+    for _ in 0..40 { k = w.debug_knock(14.0); if k >= 0 { break; } run(&mut w, 2.0); }
+    assert!(k >= 0, "a car nearby");
+    assert_eq!(w.flying_count(), 1);
+    // airborne right after the hit
+    let mut top = 0.0f32;
+    for _ in 0..60 { w.step(1.0 / 60.0); w.write_out(); top = top.max(max_lift(&w)); }
+    assert!(top > 1.0, "lifted {top}");
+    run(&mut w, 12.0);
+    w.write_out();
+    assert!(max_lift(&w) < 2.5, "back on the ground: {}", max_lift(&w));
+}
+
+fn max_lift(w: &World) -> f32 {
+    w.npc_out.chunks(24).map(|c| c[13]).fold(0.0, f32::max)
+}
+
+#[test]
+fn pedestrians_walk_and_cross_on_walk() {
+    let mut w = World::new();
+    assert!(w.load_roads(&grid(6, 120.0, true)));
+    w.init(5, 20);
+    w.spawn(130.0, 240.0, 90f32.to_radians());
+    let mut crossed = 0;
+    let mut max_n = 0;
+    for _ in 0..(240 * 60) {
+        w.step(1.0 / 60.0);
+        w.events.clear();
+        let n = w.ped_out.len() / PED_STRIDE;
+        max_n = max_n.max(n);
+        for c in w.ped_out.chunks(PED_STRIDE) {
+            assert!(c[0].is_finite() && c[1].is_finite());
+            if c[7] == 2.0 { crossed += 1; }
+        }
+    }
+    assert!(max_n >= 30, "pedestrians spawned: {max_n}");
+    assert!(crossed > 0, "someone crossed");
 }

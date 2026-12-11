@@ -594,7 +594,7 @@ function onEvent(g, ev) {
   switch (ev.type) {
     case 'gpu_lost': gpuLost(g); return;
     case 'quality': g.autoQuality = ev.quality; g.syncQuality?.(); return; // the engine changed quality by itself ("auto")
-    case 'collision': hud.toast(t(ev.with === 'car' ? 'ev_collision_car' : 'ev_collision'), 'bad'); navigator.vibrate?.(ev.severity > 0.5 ? [80, 40, 120] : 60); break;
+    case 'collision': hud.toast(t(ev.with === 'person' ? 'ev_collision_person' : ev.with === 'car' ? 'ev_collision_car' : 'ev_collision'), 'bad'); navigator.vibrate?.(ev.severity > 0.5 ? [80, 40, 120] : 60); break;
     case 'near_miss': hud.toast(t('ev_near_miss'), 'warn'); break;
     case 'red_light_ahead': hud.toast(t('ev_red_ahead'), 'warn'); break;
     case 'red_light_run': hud.toast(t('ev_red_run'), 'bad'); break;

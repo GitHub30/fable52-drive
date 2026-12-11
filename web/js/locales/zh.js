@@ -180,6 +180,7 @@ export default {
   dest_set: '目的地：{name}',
   ev_collision: '撞上了！',
   ev_collision_car: '碰到车了！',
+  ev_collision_person: '碰到行人了！',
   ev_near_miss: '好险…差点出事',
   ev_red_run: '闯红灯！',
   ev_red_ahead: '前方红灯',

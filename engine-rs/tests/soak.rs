@@ -88,13 +88,14 @@ fn traffic_is_solid() {
             if step % 20 != 0 { continue; }
             let o = &w.npc_out;
             let n = o.len() / NPC_STRIDE;
-            let cars: Vec<(f32, f32, f32, f32, f32, f32)> = (0..n).map(|i| {
+            // cars knocked loose in crashes (speed slot -1) are free bodies, not traffic
+            let cars: Vec<(f32, f32, f32, f32, f32, f32)> = (0..n).filter(|&i| o[i * NPC_STRIDE + 22] >= 0.0).map(|i| {
                 let b = &o[i * NPC_STRIDE..];
                 let t = b[23] as u32;
                 let r = World::veh_half_w(t);
                 (b[12], b[14], b[8], b[10], World::veh_len(t) * 0.5 - r, r)
             }).collect();
-            for a in 0..n {
+            for a in 0..cars.len() {
                 let c = cars[a];
                 for d in cars.iter().skip(a + 1) {
                     if (c.0 - d.0).hypot(c.1 - d.1) > c.4 + c.5 + d.4 + d.5 { continue; }

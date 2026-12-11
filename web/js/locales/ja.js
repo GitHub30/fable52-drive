@@ -189,6 +189,7 @@ export default {
   // ── toasts
   ev_collision: 'ぶつかった！',
   ev_collision_car: '車に接触！',
+  ev_collision_person: '歩行者に接触！',
   ev_near_miss: 'ヒヤリ…ニアミス',
   ev_red_run: '信号無視！',
   ev_red_ahead: 'この先、赤信号',

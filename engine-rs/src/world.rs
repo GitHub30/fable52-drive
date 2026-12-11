@@ -22,6 +22,9 @@ pub const NPC_MAX_POLICE: usize = 2;
 pub const NPC_MAX_FIRE: usize = 1;
 /// Instance tint alpha for NPCs: the shader then tints only `paint` materials (1.0 = tint everything).
 pub const NPC_TINT_ALPHA: f32 = 1.25;
+/// Floats per pedestrian in `ped_out`: x, z, tx, tz, walk phase, speed, variant, mode.
+pub const PED_STRIDE: usize = 8;
+pub const MAX_PED: usize = 120;
 pub const STATE_LEN: usize = 40;
 const WHEELBASE: f32 = 2.75; // player car (fable52-ds hybrid: 4.60 m long, 2.75 m wheelbase, 0.339 m wheels)
 const MAX_STEER: f32 = 0.60;
@@ -129,6 +132,75 @@ struct Npc {
     bby: i32,
     braking: bool,
     p: P,
+    /// knocked loose by a hard hit: a free rigid body until it has come to rest and been cleared away
+    fly: Option<Fly>,
+}
+
+#[derive(Clone, Copy, Default)]
+struct Fly {
+    /// lift of the body above its resting height
+    y: f32,
+    vx: f32,
+    vy: f32,
+    vz: f32,
+    yaw: f32,
+    pitch: f32,
+    roll: f32,
+    wy: f32,
+    wp: f32,
+    wr: f32,
+    /// seconds spent at rest
+    rest: f32,
+}
+
+/// A pedestrian on the pavement of directed edge `de` at `s`, `off` to the left of its travel (the kerb side
+/// it walks on); crossings and corners are straight walks to `tgt`, after which it carries on along `next`.
+#[derive(Clone)]
+struct Ped {
+    de: DE,
+    off: f32,
+    s: f32,
+    x: f32,
+    z: f32,
+    tx: f32,
+    tz: f32,
+    v: f32,
+    speed: f32,
+    phase: f32,
+    var: u32,
+    /// 0 walk, 1 wait at a crossing, 2 cross, 3 round a corner
+    mode: u8,
+    tgt: (f32, f32),
+    next: (DE, f32, f32),
+    node: u32,
+    wait: f32,
+    /// stands still (startled by a car) for this long
+    stop: f32,
+}
+
+/// Height of a vehicle's centre of rotation above its base (the body tumbles about this point).
+fn fly_h(typ: u32) -> f32 {
+    if World::veh_big(typ) { 1.4 } else { 0.72 }
+}
+
+/// Body axes of a tumbling vehicle in model space (+X its left, +Y up, +Z forward): (X, Y, Z).
+fn fly_axes(f: &Fly) -> ([f32; 3], [f32; 3], [f32; 3]) {
+    let (tx, tz) = (f.yaw.sin(), -f.yaw.cos());
+    let x0 = [tz, 0.0, -tx];
+    let y0 = [0.0, 1.0, 0.0];
+    let z0 = [tx, 0.0, tz];
+    let (cr, sr) = (f.roll.cos(), f.roll.sin());
+    let x1 = [x0[0] * cr + y0[0] * sr, x0[1] * cr + y0[1] * sr, x0[2] * cr + y0[2] * sr];
+    let y1 = [y0[0] * cr - x0[0] * sr, y0[1] * cr - x0[1] * sr, y0[2] * cr - x0[2] * sr];
+    let (cp, sp) = (f.pitch.cos(), f.pitch.sin());
+    let z2 = [z0[0] * cp + y1[0] * sp, z0[1] * cp + y1[1] * sp, z0[2] * cp + y1[2] * sp];
+    let y2 = [y1[0] * cp - z0[0] * sp, y1[1] * cp - z0[1] * sp, y1[2] * cp - z0[2] * sp];
+    (x1, y2, z2)
+}
+
+/// Nearest multiple of `q` (the pose a tumbling body settles into: upright, on its side, on its roof).
+fn snap_to(a: f32, q: f32) -> f32 {
+    (a / q).round() * q
 }
 
 pub struct Rng(u32);
@@ -154,9 +226,13 @@ pub struct World {
     polys: Vec<Poly>,
     cpts: Vec<(f32, f32)>,
     grid: Vec<Vec<u32>>,
+    /// road segments by 32 m cell: (edge, first point of the segment) -- for "is this spot on a carriageway"
+    rgrid: std::collections::HashMap<(i32, i32), Vec<(u32, u32)>>,
     gmin: (f32, f32),
     gdim: (usize, usize),
     rng: Rng,
+    /// pedestrians draw from their own stream so they never change the traffic
+    prng: Rng,
     pub time: f32,
     // player
     pub x: f32,
@@ -239,6 +315,9 @@ pub struct World {
     pub events: Vec<f32>,
     pub events_out: Vec<f32>,
     pub npc_out: Vec<f32>,
+    peds: Vec<Ped>,
+    pub ped_target: usize,
+    pub ped_out: Vec<f32>,
     pub npc_type_counts: [u32; NPC_TYPES],
 }
 
@@ -345,9 +424,11 @@ impl World {
             polys: vec![],
             cpts: vec![],
             grid: vec![],
+            rgrid: Default::default(),
             gmin: (0.0, 0.0),
             gdim: (0, 0),
             rng: Rng(0x9E3779B9),
+            prng: Rng(0x2545_f491),
             time: 0.0,
             x: 0.0,
             z: 0.0,
@@ -422,6 +503,9 @@ impl World {
             events: vec![],
             events_out: vec![],
             npc_out: vec![],
+            peds: vec![],
+            ped_target: 50,
+            ped_out: vec![],
             npc_type_counts: [0; NPC_TYPES],
         }
     }
@@ -550,7 +634,35 @@ impl World {
             }
         }
         self.mark_escapable();
+        self.rgrid.clear();
+        for (ei, e) in self.edges.iter().enumerate() {
+            for k in 0..e.pc.saturating_sub(1) {
+                let (a, b) = (self.pts[e.ps + k], self.pts[e.ps + k + 1]);
+                let m = e.width * 0.5 + 2.0;
+                let (x0, x1) = ((a.0.min(b.0) - m) / 32.0, (a.0.max(b.0) + m) / 32.0);
+                let (z0, z1) = ((a.1.min(b.1) - m) / 32.0, (a.1.max(b.1) + m) / 32.0);
+                for gx in x0.floor() as i32..=x1.floor() as i32 {
+                    for gz in z0.floor() as i32..=z1.floor() as i32 {
+                        self.rgrid.entry((gx, gz)).or_default().push((ei as u32, k as u32));
+                    }
+                }
+            }
+        }
         true
+    }
+
+    /// Is (x, z) on a carriageway (within `margin` of any road's edge)?
+    fn on_road(&self, x: f32, z: f32, margin: f32) -> bool {
+        let Some(v) = self.rgrid.get(&((x / 32.0).floor() as i32, (z / 32.0).floor() as i32)) else { return false };
+        v.iter().any(|&(ei, k)| {
+            let e = &self.edges[ei as usize];
+            let (a, b) = (self.pts[e.ps + k as usize], self.pts[e.ps + k as usize + 1]);
+            let (dx, dz) = (b.0 - a.0, b.1 - a.1);
+            let l2 = (dx * dx + dz * dz).max(1e-6);
+            let t = (((x - a.0) * dx + (z - a.1) * dz) / l2).clamp(0.0, 1.0);
+            let (px, pz) = (a.0 + dx * t - x, a.1 + dz * t - z);
+            px * px + pz * pz < (e.width * 0.5 + margin).powi(2)
+        })
     }
 
     /// Marks the nodes belonging to (or able to reach) the main strongly-connected core of the graph.
@@ -708,8 +820,10 @@ impl World {
 
     pub fn init(&mut self, seed: u32, traffic: usize) {
         self.rng = Rng(seed | 1);
+        self.prng = Rng((seed ^ 0x9e37_79b9) | 1);
         self.traffic_target = traffic.min(MAX_NPC);
         self.npcs.clear();
+        self.peds.clear();
         self.time = (seed % 977) as f32;
     }
 
@@ -1338,6 +1452,7 @@ impl World {
             self.step_player(dt);
         }
         self.step_npcs(dt);
+        self.step_peds(dt);
         self.write_out();
     }
 
@@ -1615,6 +1730,23 @@ impl World {
             }
         }
         let _ = near;
+        // people crossing (or standing in the road) on my path
+        for p in &self.peds {
+            if p.mode != 2 && !(p.stop > 0.0) {
+                continue;
+            }
+            let (rx, rz) = (p.x - self.x, p.z - self.z);
+            let d2 = rx * rx + rz * rz;
+            if d2 > 40.0 * 40.0 || rx * fwd.0 + rz * fwd.1 < 0.5 {
+                continue;
+            }
+            let d = d2.sqrt();
+            let (pp, ..) = self.walk(&self.plan, &self.offs, 0, self.in_turn, self.s, d);
+            if (pp.x - p.x).hypot(pp.z - p.z) < 2.6 {
+                let gap = d - 2.3 - 2.5;
+                lead_cap = lead_cap.min((2.0 * 2.6 * gap.max(0.0)).sqrt());
+            }
+        }
 
         // --- 5. desired speed by mode
         let base = self.desired.unwrap_or(limit).min(80.0 * KMH);
@@ -1808,11 +1940,11 @@ impl World {
         // into the player, see step_npcs); a hit at speed is a crash and the other car stops for a while.
         let me = self.player_cap();
         let mut near_miss = false;
-        let mut worst: Option<(usize, f32)> = None;
+        let mut worst: Option<(usize, f32, f32, f32)> = None;
         for i in 0..self.npcs.len() {
             let n = &self.npcs[i];
             let (rx, rz) = (n.p.x - self.x, n.p.z - self.z);
-            if rx * rx + rz * rz > 16.0 * 16.0 {
+            if rx * rx + rz * rz > 16.0 * 16.0 || n.fly.map_or(false, |f| f.y > 0.6) {
                 continue;
             }
             let o = Self::npc_cap(n);
@@ -1838,7 +1970,7 @@ impl World {
                 let vn = self.v * (fwd.0 * nx + fwd.1 * nz);
                 if vn < 0.0 {
                     if worst.map_or(true, |w| rel > w.1) {
-                        worst = Some((i, rel));
+                        worst = Some((i, rel, nx, nz));
                     }
                     if self.v.abs() < 1.2 {
                         self.v = 0.0;
@@ -1857,8 +1989,18 @@ impl World {
             self.add_score(-30.0, 3.0);
             self.stress = (self.stress + 0.15).min(1.0);
         }
-        if let Some((i, rel)) = worst {
-            if rel > 1.2 {
+        if let Some((i, rel, nx, nz)) = worst {
+            if rel > 3.0 {
+                // a real hit sends the other car flying: away from the player car and along its travel
+                let sv = if self.v >= 0.0 { 1.0 } else { -1.0 };
+                let (mut dx, mut dz) = (fwd.0 * sv * 0.55 - nx * 0.45, fwd.1 * sv * 0.55 - nz * 0.45);
+                let dl = (dx * dx + dz * dz).sqrt().max(1e-4);
+                dx /= dl;
+                dz /= dl;
+                let (r1, r2, r3) = (self.rng.f(), self.rng.f(), self.rng.f());
+                self.launch(i, dx * (rel * 1.15 + 2.0), 2.5 + rel * 0.45, dz * (rel * 1.15 + 2.0), r1, r2, r3);
+                self.crash(rel, 1.0);
+            } else if rel > 1.2 {
                 let n = &mut self.npcs[i];
                 n.v = 0.0;
                 n.blocked = 0.0;
@@ -1866,6 +2008,57 @@ impl World {
                 self.crash(rel, 1.0);
             } else {
                 self.crash(rel, 1.0);
+            }
+        }
+
+        // Player vs pedestrians: the person is pushed aside (never run over) and startled; at speed it is a crash.
+        let me = self.player_cap();
+        let mut hit_ped = 0.0f32;
+        for k in 0..self.peds.len() {
+            let p = &self.peds[k];
+            if (p.x - self.x).powi(2) + (p.z - self.z).powi(2) > 36.0 {
+                continue;
+            }
+            let pc = Cap { x: p.x, z: p.z, tx: p.tx, tz: p.tz, h: 0.0, r: 0.32 };
+            let (d, ca, cb) = cap_closest(me, pc);
+            let gap = d - me.r - pc.r;
+            if gap >= 0.0 && gap < 0.9 && self.v.abs() > 0.3 {
+                // a car creeping up: step out of its way
+                let (mut nx, mut nz) = (cb.0 - ca.0, cb.1 - ca.1);
+                let l = (nx * nx + nz * nz).sqrt().max(1e-4);
+                nx /= l;
+                nz /= l;
+                let p = &mut self.peds[k];
+                let st = (0.9 - gap).min(2.2 * dt);
+                p.x += nx * st;
+                p.z += nz * st;
+                p.stop = p.stop.max(1.2);
+                p.tx = -nx;
+                p.tz = -nz;
+                continue;
+            }
+            if gap < 0.0 {
+                let (mut nx, mut nz) = (cb.0 - ca.0, cb.1 - ca.1);
+                let l = (nx * nx + nz * nz).sqrt();
+                if l > 1e-4 { nx /= l; nz /= l; } else { nx = fwd.1; nz = -fwd.0; }
+                let moving = self.v.abs() > 0.3;
+                let p = &mut self.peds[k];
+                p.x += nx * (-gap + 0.05);
+                p.z += nz * (-gap + 0.05);
+                if moving {
+                    if p.stop <= 0.0 {
+                        hit_ped = hit_ped.max(self.v.abs());
+                    }
+                    p.stop = 3.5;
+                    p.tx = -nx;
+                    p.tz = -nz;
+                }
+            }
+        }
+        if hit_ped > 2.2 {
+            self.crash(hit_ped, 2.0);
+            if self.v.abs() > 0.5 {
+                self.v = 0.0;
             }
         }
 
@@ -2017,6 +2210,346 @@ impl World {
         matches!(t, NPC_BUS | NPC_EVBUS | NPC_TRUCK_M | NPC_TRUCK_L | NPC_FIRETRUCK | NPC_ST162)
     }
 
+    /// Footprints of the player car and NPCs within 8 m of (x, z).
+    fn car_caps_near(&self, x: f32, z: f32) -> Vec<Cap> {
+        let mut v = vec![];
+        if (self.x - x).powi(2) + (self.z - z).powi(2) < 64.0 {
+            v.push(self.player_cap());
+        }
+        for n in &self.npcs {
+            if (n.p.x - x).powi(2) + (n.p.z - z).powi(2) < 64.0 {
+                v.push(Self::npc_cap(n));
+            }
+        }
+        v
+    }
+
+    /// Pavement offset from a road's centre line.
+    fn sw_off(&self, e: u32) -> f32 {
+        self.edges[e as usize].width * 0.5 + 1.8
+    }
+
+    /// The same pavement spot seen from the other travel direction.
+    fn rev(&self, de: DE, s: f32, off: f32) -> (DE, f32, f32) {
+        (DE { e: de.e, f: !de.f }, self.len(de) - s, -off)
+    }
+
+    fn step_peds(&mut self, dt: f32) {
+        if self.edges.is_empty() {
+            return;
+        }
+        // spawn on pavements around the player (well out of the way of the car)
+        for _ in 0..4 {
+            if self.peds.len() >= self.ped_target.min(MAX_PED) {
+                break;
+            }
+            let e = self.prng.next() % self.edges.len() as u32;
+            let ed = &self.edges[e as usize];
+            if ed.klass == 0 || ed.len < 20.0 {
+                continue;
+            }
+            let de = DE { e, f: self.prng.next() & 1 == 0 };
+            let (lo, hi) = (self.r_start(de) + 2.0, ed.len - self.r_end(de) - 2.0);
+            if hi <= lo {
+                continue;
+            }
+            let s = lo + (hi - lo) * self.prng.f();
+            let off = if self.prng.next() & 1 == 0 { 1.0 } else { -1.0 } * self.sw_off(e);
+            let p = self.point(de, s, off);
+            let d = (p.x - self.x).hypot(p.z - self.z);
+            let fw = (self.psi.sin(), -self.psi.cos());
+            let ahead = (p.x - self.x) * fw.0 + (p.z - self.z) * fw.1 > 0.0;
+            if d > 170.0 || d < 12.0 || (self.odo > 1.0 && ahead && d < 70.0) || self.collide_buildings(p.x, p.z, 0.4).is_some() || self.on_road(p.x, p.z, 0.5) {
+                continue;
+            }
+            let speed = 1.05 + self.prng.f() * 0.5;
+            let var = self.prng.next() % 64;
+            let ph = self.prng.f() * 6.28;
+            self.peds.push(Ped { de, off, s, x: p.x, z: p.z, tx: p.tx, tz: p.tz, v: speed, speed, phase: ph, var, mode: 0, tgt: (p.x, p.z), next: (de, s, off), node: 0, wait: 0.0, stop: 0.0 });
+        }
+        let mut k = 0;
+        while k < self.peds.len() {
+            let mut p = self.peds[k].clone();
+            if p.stop > 0.0 {
+                p.stop -= dt;
+                p.v = 0.0;
+            } else {
+                match p.mode {
+                    0 => self.ped_walk(&mut p, dt),
+                    1 => {
+                        p.v = 0.0;
+                        p.wait += dt;
+                        let (wx, wz) = (p.tgt.0 - p.x, p.tgt.1 - p.z);
+                        let l = wx.hypot(wz).max(1e-3);
+                        p.tx = wx / l;
+                        p.tz = wz / l;
+                        if self.ped_light(p.node, p.tx, p.tz) == 1 {
+                            p.mode = 2;
+                            p.wait = 0.0;
+                        } else if p.wait > 60.0 {
+                            let r = self.rev(p.de, p.s, p.off);
+                            p.de = r.0; p.s = r.1; p.off = r.2;
+                            p.mode = 0;
+                        }
+                    }
+                    _ => {
+                        // straight walk to tgt (crossing: hurry on a flashing light)
+                        let fl = p.mode == 2 && self.ped_light(p.node, p.tx, p.tz) != 1;
+                        p.v = p.speed * if fl { 1.6 } else { 1.0 };
+                        let (wx, wz) = (p.tgt.0 - p.x, p.tgt.1 - p.z);
+                        let l = wx.hypot(wz);
+                        if l < 0.25 {
+                            p.de = p.next.0; p.s = p.next.1; p.off = p.next.2;
+                            p.mode = 0;
+                        } else {
+                            p.tx = wx / l;
+                            p.tz = wz / l;
+                            // a car standing on the crossing: walk round it (slide along its side)
+                            let (mut dx, mut dz) = (p.tx, p.tz);
+                            for c in self.car_caps_near(p.x, p.z) {
+                                let (d, ca, _) = cap_closest(c, Cap { x: p.x + dx * 0.4, z: p.z + dz * 0.4, tx: 1.0, tz: 0.0, h: 0.0, r: 0.3 });
+                                if d - c.r - 0.3 < 0.15 {
+                                    let (mut nx, mut nz) = (p.x - ca.0, p.z - ca.1);
+                                    let nl = nx.hypot(nz).max(1e-4);
+                                    nx /= nl;
+                                    nz /= nl;
+                                    let dn = dx * nx + dz * nz;
+                                    if dn < 0.0 {
+                                        dx -= dn * nx;
+                                        dz -= dn * nz;
+                                        // pick a way round even when heading straight at it
+                                        if dx.hypot(dz) < 0.3 {
+                                            dx = -nz;
+                                            dz = nx;
+                                        }
+                                        let dl = dx.hypot(dz).max(1e-4);
+                                        dx /= dl;
+                                        dz /= dl;
+                                    }
+                                }
+                            }
+                            let st = (p.v * dt).min(l);
+                            p.x += dx * st;
+                            p.z += dz * st;
+                            // boxed in short of the kerb (a car parked across the crossing): step up onto it
+                            let nl = (p.tgt.0 - p.x).hypot(p.tgt.1 - p.z);
+                            p.wait = if nl > l - 0.3 * st { p.wait + dt } else { 0.0 };
+                            if (p.wait > 2.5 && nl < 3.0) || p.wait > 8.0 {
+                                p.x = p.tgt.0;
+                                p.z = p.tgt.1;
+                            }
+                        }
+                    }
+                }
+            }
+            p.phase = (p.phase + p.v * dt * 3.3) % (2.0 * PI);
+            let d = (p.x - self.x).hypot(p.z - self.z);
+            if d > 230.0 {
+                self.peds.swap_remove(k);
+            } else {
+                self.peds[k] = p;
+                k += 1;
+            }
+        }
+        while self.peds.len() > self.ped_target.min(MAX_PED) {
+            let far = (0..self.peds.len()).max_by(|&a, &b| {
+                let d = |p: &Ped| (p.x - self.x).powi(2) + (p.z - self.z).powi(2);
+                d(&self.peds[a]).partial_cmp(&d(&self.peds[b])).unwrap_or(core::cmp::Ordering::Equal)
+            });
+            self.peds.swap_remove(far.unwrap_or(0));
+        }
+        self.ped_out.clear();
+        for p in &self.peds {
+            self.ped_out.extend_from_slice(&[p.x, p.z, p.tx, p.tz, p.phase, p.v, p.var as f32, p.mode as f32 + if p.stop > 0.0 { 10.0 } else { 0.0 }]);
+        }
+    }
+
+    /// Along the pavement; at the end of the block cross at a signal, round the corner, or turn back.
+    fn ped_walk(&mut self, p: &mut Ped, dt: f32) {
+        p.v = p.speed;
+        p.s += p.v * dt;
+        let q = self.point(p.de, p.s, p.off);
+        if self.collide_buildings(q.x, q.z, 0.3).is_some() || self.on_road(q.x, q.z, 0.3) {
+            let r = self.rev(p.de, p.s - p.v * dt, p.off);
+            p.de = r.0; p.s = r.1; p.off = r.2;
+            return;
+        }
+        p.x = q.x;
+        p.z = q.z;
+        p.tx = q.tx;
+        p.tz = q.tz;
+        let end = self.len(p.de) - self.r_end(p.de) - 1.0;
+        if p.s < end {
+            return;
+        }
+        let en = self.end_node(p.de);
+        let node_sig = self.nodes[en as usize].signal;
+        let o = self.point(p.de, p.s, -p.off);
+        if node_sig && self.prng.f() < 0.45 && !self.on_road(o.x, o.z, 0.3) && self.collide_buildings(o.x, o.z, 0.3).is_none() {
+            // cross this road on the crosswalk, then walk back along the other pavement
+            p.tgt = (o.x, o.z);
+            p.next = (DE { e: p.de.e, f: !p.de.f }, self.len(p.de) - p.s, p.off);
+            p.node = en;
+            p.wait = 0.0;
+            p.mode = 1;
+            return;
+        }
+        // round the corner onto the nearest pavement of another road
+        let mut best: Option<(f32, (f32, f32), (DE, f32, f32))> = None;
+        for &e2 in &self.nodes[en as usize].edges {
+            if e2 == p.de.e || self.edges[e2 as usize].klass == 0 {
+                continue;
+            }
+            let de2 = DE { e: e2, f: self.edges[e2 as usize].a == en };
+            let s2 = (self.r_start(de2) + 1.0).min(self.len(de2) * 0.5);
+            for sg in [1.0f32, -1.0] {
+                let off2 = sg * self.sw_off(e2);
+                let q = self.point(de2, s2, off2);
+                let d = (q.x - p.x).hypot(q.z - p.z);
+                if best.map_or(true, |b| d < b.0) && self.collide_buildings(q.x, q.z, 0.3).is_none() && !self.on_road(q.x, q.z, 0.3) {
+                    best = Some((d, (q.x, q.z), (de2, s2, off2)));
+                }
+            }
+        }
+        match best {
+            Some((d, tgt, nx)) if d < 30.0 && self.prng.f() < 0.85 => {
+                p.tgt = tgt;
+                p.next = nx;
+                p.mode = 3;
+                p.wait = 0.0;
+            }
+            _ => {
+                let r = self.rev(p.de, p.s, p.off);
+                p.de = r.0; p.s = r.1; p.off = r.2;
+            }
+        }
+    }
+
+    /// Debug / tests: knock the NPC nearest the player loose as if hit at `speed` m/s from the player's side.
+    /// Returns its index, or -1 when there is no car within 60 m.
+    pub fn debug_knock(&mut self, speed: f32) -> i32 {
+        let k = (0..self.npcs.len()).min_by(|&a, &b| {
+            let d = |n: &Npc| (n.p.x - self.x).powi(2) + (n.p.z - self.z).powi(2);
+            d(&self.npcs[a]).partial_cmp(&d(&self.npcs[b])).unwrap_or(core::cmp::Ordering::Equal)
+        });
+        let Some(k) = k else { return -1 };
+        let n = &self.npcs[k];
+        let (dx, dz) = (n.p.x - self.x, n.p.z - self.z);
+        let d = (dx * dx + dz * dz).sqrt();
+        if d > 60.0 {
+            return -1;
+        }
+        let (r1, r2, r3) = (self.rng.f(), self.rng.f(), self.rng.f());
+        self.launch(k, dx / d.max(1e-3) * (speed * 1.15 + 2.0), 2.5 + speed * 0.45, dz / d.max(1e-3) * (speed * 1.15 + 2.0), r1, r2, r3);
+        k as i32
+    }
+
+    /// Cars currently loose (flying or wrecked).
+    pub fn flying_count(&self) -> usize {
+        self.npcs.iter().filter(|n| n.fly.is_some()).count()
+    }
+
+    /// Knocks NPC `i` loose with velocity (vx, vy, vz); r1..r3 in [0,1) pick the spin. Heavy vehicles barely move.
+    fn launch(&mut self, i: usize, vx: f32, vy: f32, vz: f32, r1: f32, r2: f32, r3: f32) {
+        let n = &mut self.npcs[i];
+        let m = match n.typ {
+            NPC_KEI => 1.25,
+            t if Self::veh_big(t) => 0.3,
+            _ => 1.0,
+        };
+        let sp = (vx * vx + vz * vz).sqrt() * m;
+        let mut f = n.fly.unwrap_or(Fly { yaw: n.p.tx.atan2(-n.p.tz), ..Default::default() });
+        f.vx = f.vx * 0.3 + vx * m + n.v * n.p.tx;
+        f.vz = f.vz * 0.3 + vz * m + n.v * n.p.tz;
+        f.vy = (f.vy.max(0.0) + vy * m).min(14.0);
+        f.wy += (r1 - 0.5) * 2.0 * (0.8 + sp * 0.18);
+        f.wr += (r2 - 0.5) * 2.0 * (1.0 + sp * 0.35);
+        f.wp += (r3 - 0.5) * 2.0 * (0.4 + sp * 0.15);
+        f.rest = 0.0;
+        n.fly = Some(f);
+        n.v = 0.0;
+        n.braking = false;
+        n.ghost = 0.0;
+    }
+
+    /// One step of a loose NPC: gravity, bouncing on the ground, friction, walls; it knocks other cars loose too.
+    fn step_fly(&mut self, i: usize, dt: f32) {
+        let mut n = self.npcs[i].clone();
+        let mut f = n.fly.unwrap();
+        let h = fly_h(n.typ);
+        let (hw, hl) = (Self::veh_half_w(n.typ), Self::veh_len(n.typ) * 0.5);
+        f.vy -= 9.8 * dt;
+        n.p.x += f.vx * dt;
+        n.p.z += f.vz * dt;
+        f.y += f.vy * dt;
+        f.yaw += f.wy * dt;
+        f.pitch += f.wp * dt;
+        f.roll += f.wr * dt;
+        // lowest point of the box (half extents hw, h, hl about the centre) against the ground
+        let (ax, ay, az) = fly_axes(&f);
+        let low = f.y + h - (ay[1].abs() * h + ax[1].abs() * hw + az[1].abs() * hl);
+        let hsp = (f.vx * f.vx + f.vz * f.vz).sqrt();
+        if low < 0.0 {
+            f.y -= low;
+            if f.vy < 0.0 {
+                let hit = -f.vy;
+                f.vy = if hit > 1.5 { hit * 0.32 } else { 0.0 };
+                let k = if hit > 1.5 { 0.72 } else { 1.0 };
+                f.vx *= k;
+                f.vz *= k;
+                f.wy *= 0.7;
+                f.wr *= 0.55;
+                f.wp *= 0.55;
+            }
+            // sliding friction, and once slow, settle into the nearest stable pose
+            let slow = (1.0 - 5.0 * dt / hsp.max(0.05)).max(0.0);
+            f.vx *= slow;
+            f.vz *= slow;
+            if f.vy.abs() < 0.5 {
+                let k = (4.0 * dt).min(1.0);
+                f.wr *= 1.0 - k;
+                f.wp *= 1.0 - k;
+                f.wy *= 1.0 - k;
+                f.roll += (snap_to(f.roll, PI * 0.5) - f.roll) * k;
+                f.pitch += (snap_to(f.pitch, PI) - f.pitch) * k;
+            }
+        }
+        if let Some((px, pz)) = self.collide_buildings(n.p.x, n.p.z, hw.min(1.2)) {
+            n.p.x += px;
+            n.p.z += pz;
+            let pl = (px * px + pz * pz).sqrt().max(1e-5);
+            let (ux, uz) = (px / pl, pz / pl);
+            let vn = f.vx * ux + f.vz * uz;
+            if vn < 0.0 {
+                f.vx -= 1.5 * vn * ux;
+                f.vz -= 1.5 * vn * uz;
+                f.wy += vn * 0.3;
+            }
+        }
+        f.rest = if hsp < 0.3 && f.vy.abs() < 0.3 && low < 0.05 { f.rest + dt } else { 0.0 };
+        n.p.tx = f.yaw.sin();
+        n.p.tz = -f.yaw.cos();
+        n.fly = Some(f);
+        // a car flying into another one knocks that one loose as well
+        if hsp > 4.0 && f.y < 2.5 {
+            let me = Self::npc_cap(&n);
+            for j in 0..self.npcs.len() {
+                if j == i || self.npcs[j].fly.is_some() {
+                    continue;
+                }
+                if cap_pen(me, Self::npc_cap(&self.npcs[j])) > 0.0 {
+                    let (r1, r2, r3) = (self.rng.f(), self.rng.f(), self.rng.f());
+                    self.launch(j, f.vx * 0.55, 1.5 + hsp * 0.25, f.vz * 0.55, r1, r2, r3);
+                    n.fly.as_mut().map(|g| {
+                        g.vx *= 0.55;
+                        g.vz *= 0.55;
+                    });
+                }
+            }
+        }
+        self.npcs[i] = n;
+    }
+
     fn step_npcs(&mut self, dt: f32) {
         // spawn
         if self.npcs.len() < self.traffic_target && !self.edges.is_empty() {
@@ -2119,6 +2652,7 @@ impl World {
                     bby: -2,
                     braking: false,
                     p,
+                    fly: None,
                 };
                 self.npc_pick_next(&mut n);
                 self.npcs.push(n);
@@ -2150,6 +2684,21 @@ impl World {
         let player_turn = if self.in_turn && self.plan.len() >= 2 { Some((self.plan[0], self.plan[1])) } else { None };
         let mut i = 0;
         while i < self.npcs.len() {
+            if self.npcs[i].fly.is_some() {
+                self.step_fly(i, dt);
+                let n = &self.npcs[i];
+                let f = n.fly.unwrap();
+                let (rx, rz) = (n.p.x - self.x, n.p.z - self.z);
+                let d = (rx * rx + rz * rz).sqrt();
+                let unseen = d > 60.0 || rx * pfwd.0 + rz * pfwd.1 < -8.0;
+                // a wreck is towed away once it has lain still a while (sooner out of sight), or fell off the map
+                if f.rest > 25.0 || (f.rest > 6.0 && unseen) || d > 500.0 || f.y < -20.0 {
+                    self.npcs.swap_remove(i);
+                } else {
+                    i += 1;
+                }
+                continue;
+            }
             let mut n = self.npcs[i].clone();
             let ed = &self.edges[n.de.e as usize];
             let mut target = (ed.maxspeed * n.factor).min(if ed.klass >= 3 { 6.5 } else { 13.5 });
@@ -2254,6 +2803,11 @@ impl World {
                 }
             }
             check(self.x, self.z, fwd.0, fwd.1, self.v, 4.6, true, 999);
+            for p in &self.peds {
+                if p.mode == 2 || p.stop > 0.0 {
+                    check(p.x, p.z, 0.0, 0.0, 0.0, 0.8, true, 3000);
+                }
+            }
             target = target.min(gap_cap);
             n.bby = if gap_cap < 0.5 { gap_by } else { yield_code };
             if n.ghost > 0.0 {
@@ -2512,11 +3066,20 @@ impl World {
                     }
                     _ => 0.0,
                 };
+                let m: [f32; 16] = match n.fly {
+                    Some(f) => {
+                        let (ax, ay, az) = fly_axes(&f);
+                        let h = fly_h(n.typ);
+                        [ax[0], ax[1], ax[2], 0.0, ay[0], ay[1], ay[2], 0.0, az[0], az[1], az[2], 0.0, n.p.x - ay[0] * h, f.y + h - ay[1] * h, n.p.z - ay[2] * h, 1.0]
+                    }
+                    None => [tz, 0.0, -tx, 0.0, 0.0, 1.0, 0.0, 0.0, tx, 0.0, tz, 0.0, n.p.x, 0.0, n.p.z, 1.0],
+                };
+                self.npc_out.extend_from_slice(&m);
                 self.npc_out.extend_from_slice(&[
-                    tz, 0.0, -tx, 0.0, 0.0, 1.0, 0.0, 0.0, tx, 0.0, tz, 0.0, n.p.x, 0.0, n.p.z, 1.0, n.color[0], n.color[1], n.color[2], NPC_TINT_ALPHA + 0.02 * ((n.braking as u32) + 2 * sig as u32) as f32,
+                    n.color[0], n.color[1], n.color[2], NPC_TINT_ALPHA + 0.02 * ((n.braking as u32) + 2 * sig as u32) as f32,
                     if n.braking { 1.0 } else { 0.0 },
                     sig,
-                    n.v,
+                    if n.fly.is_some() { -1.0 } else { n.v }, // -1: knocked loose (a free body, not traffic)
                     t as f32,
                 ]);
             }
@@ -2546,6 +3109,12 @@ impl World {
             let d = ((n.p.x - self.x).powi(2) + (n.p.z - self.z).powi(2)).sqrt();
             if d < 25.0 {
                 out += &format!("[#{} d {:.1} v {:.1} typ {} blocked {:.1} by {} in_turn {} s {:.1} off {:.1} de {:?} next {:?}] ", self.npcs.iter().position(|m| std::ptr::eq(m, n)).unwrap_or(0), d, n.v, n.typ, n.blocked, n.bby, n.in_turn, n.s, n.off, n.de, n.next);
+            }
+        }
+        for p in &self.peds {
+            let d = ((p.x - self.x).powi(2) + (p.z - self.z).powi(2)).sqrt();
+            if d < 25.0 {
+                out += &format!("<ped d {:.1} mode {} stop {:.1} v {:.1} tgt {:.1} wait {:.0}> ", d, p.mode, p.stop, p.v, (p.tgt.0 - p.x).hypot(p.tgt.1 - p.z), p.wait);
             }
         }
         out

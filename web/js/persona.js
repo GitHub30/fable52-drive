@@ -192,7 +192,7 @@ export function stateLine(st, pois = []) {
 export function eventText(ev, { pois = [], driverName = '' } = {}) {
   const name = promptName(driverName);
   switch (ev.type) {
-    case 'collision': return `[イベント: ${ev.with === 'car' ? '他の車' : '建物'}に${ev.severity > 0.5 ? '激しく' : '軽く'}ぶつかった！]`;
+    case 'collision': return `[イベント: ${ev.with === 'person' ? '歩行者' : ev.with === 'car' ? '他の車' : '建物'}に${ev.severity > 0.5 ? '激しく' : '軽く'}ぶつかった！${ev.with === 'person' ? '(人は無事、驚いて立ち止まった)' : ''}]`;
     case 'near_miss': return '[イベント: 他の車とギリギリですれ違ってヒヤッとした]';
     case 'red_light_ahead': {
       const d = Math.round(ev.distance || 0);

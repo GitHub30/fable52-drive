@@ -141,6 +141,28 @@ pub extern "C" fn signal_states_ptr() -> *const u8 {
     w().signal_states.as_ptr()
 }
 
+/// Pedestrians: PED_STRIDE floats each (x, z, tx, tz, walk phase, speed, variant, mode).
+#[no_mangle]
+pub extern "C" fn ped_ptr() -> *const f32 {
+    w().ped_out.as_ptr()
+}
+
+#[no_mangle]
+pub extern "C" fn ped_count() -> u32 {
+    (w().ped_out.len() / PED_STRIDE) as u32
+}
+
+#[no_mangle]
+pub extern "C" fn set_peds(n: u32) {
+    w().ped_target = (n as usize).min(MAX_PED);
+}
+
+/// Debug: knock the nearest car loose as if hit at `speed` m/s (returns its index or -1).
+#[no_mangle]
+pub extern "C" fn debug_knock(speed: f32) -> i32 {
+    w().debug_knock(speed)
+}
+
 /// Pedestrian lamp per signal prop (same order): 0 none, 1 walk, 2 walk flashing, 3 stop.
 #[no_mangle]
 pub extern "C" fn ped_states_ptr() -> *const u8 {

@@ -18,6 +18,8 @@ const I_CAR = 1, I_STEER = 2, I_WHEEL = 3, I_FERRIS = 7, I_NPC = 8, MAX_NPC = 96
 // NPC vehicle kinds in sim order (engine-rs NPC_*): models/npc_<kind>.umsh (near LOD) + npc_<kind>_far.umsh.
 // Missing files fall back to the far/near twin, then to the old low-poly LODs, then to a procedural box car.
 // police / firetruck / st162 are rare and untinted (the sim sends a white tint); their `beacon` material flashes.
+// half body width / length per NPC kind (as in the sim's veh_half_w / veh_len)
+const VEH_W = [0.9, 0.74, 0.9, 1.25, 0.93, 1.13, 1.12, 1.25, 0.9, 0.96, 1.03], VEH_L = [4.61, 3.41, 4.61, 11.06, 5.0, 7.41, 8.2, 11.95, 4.91, 6.01, 5.63];
 const NPC_KINDS = ['hybrid', 'kei', 'taxi', 'bus', 'minivan', 'evbus', 'truck_m', 'truck_l', 'police', 'firetruck', 'st162'];
 const NPC_LEGACY = ['car_lod', 'van_lod', 'taxi_lod', 'bus_lod', 'van_lod', 'bus_lod', 'bus_lod', 'bus_lod', 'car_lod', 'bus_lod', 'bus_lod'];
 // street trees: models/prop_tree_<species>{,_far,_shadow}.umsh (tools/blender/props/import_trees.py); procedural tree if missing
@@ -96,6 +98,8 @@ async function build(canvas, opts, gpu) {
   if (colliders) load(wasm.load_colliders, colliders);
   const trafficByQ = { low: 22, medium: 40, high: 60 };
   wasm.init((Math.random() * 0xffffffff) >>> 0, trafficByQ[quality] ?? 40);
+  const pedsByQ = { low: 18, medium: 34, high: 50 };
+  wasm.set_peds?.(pedsByQ[quality] ?? 34);
   const sp = mapInfo.spawn || { x: 0, z: 0, headingDeg: 0 };
   wasm.spawn(sp.x, sp.z, sp.headingDeg);
 
@@ -256,6 +260,16 @@ async function build(canvas, opts, gpu) {
     sigList.forEach((s, k) => byName[(Math.imul(s.node >>> 0, 2654435761) >>> 0) % SIGN_N].push(k));
     byName.forEach((ks, g) => { signGroups.push({ g, first: nProps, count: ks.length }); for (const k of ks) setInst(nProps++, sigMats[k]); });
   }
+  // pedestrians: body, legs (2) and arms (2) per person, posed every frame from the sim
+  const MAX_PED = 120;
+  R.ensureInstances(nProps + MAX_PED * 5 + 8);
+  const pedBody = { first: nProps, count: 0 }, pedLeg = { first: nProps + MAX_PED, count: 0 }, pedArm = { first: nProps + MAX_PED * 3, count: 0 };
+  nProps += MAX_PED * 5;
+  // underbodies for cars knocked loose (the models have no floor, which shows when they tumble)
+  const MAX_LOOSE = 12;
+  R.ensureInstances(nProps + MAX_LOOSE + 8);
+  const under = { first: nProps, count: 0 };
+  nProps += MAX_LOOSE;
   R.uploadInstances(0, nProps);
 
   // ---------------------------------------------------------------- render objects
@@ -293,6 +307,8 @@ async function build(canvas, opts, gpu) {
   add(meshes.lens, { ...lenses, shadow: 0 });
   add(meshes.ped_stop, { ...pedStop, shadow: 0 });
   for (const sg of signGroups) add(meshes[`signame${sg.g}`], { first: sg.first, count: sg.count, shadow: 0 });
+  const obUnder = add(meshes.npc_under, { ...under, shadow: 0 });
+  const obPed = [add(meshes.ped_body, { ...pedBody, shadow: 2 }), add(meshes.ped_leg, { ...pedLeg, shadow: 2 }), add(meshes.ped_arm, { ...pedArm, shadow: 2 })];
   add(meshes.ped_walk, { ...pedWalk, shadow: 0 });
   // per kind: near-LOD instances, far-LOD instances, and every instance once more (far mesh, hidden) for shadows
   const npcObs = npcMesh.map((m) => ({
@@ -355,7 +371,7 @@ async function build(canvas, opts, gpu) {
     for (let i = 0; i < n; i++) {
       const [t, a, b, c] = [e[i * 4], e[i * 4 + 1], e[i * 4 + 2], e[i * 4 + 3]];
       switch (t) {
-        case 1: thud(a); emit({ type: 'collision', severity: a, with: b > 0.5 ? 'car' : 'building' }); break;
+        case 1: thud(a); emit({ type: 'collision', severity: a, with: b > 1.5 ? 'person' : b > 0.5 ? 'car' : 'building' }); break;
         case 2: emit({ type: 'near_miss' }); break;
         case 3: emit({ type: 'red_light_ahead', distance: Math.round(a), noticed: b > 0.5 }); break;
         case 4: emit({ type: 'red_light_run' }); break;
@@ -401,6 +417,32 @@ async function build(canvas, opts, gpu) {
   // ---------------------------------------------------------------- frame
   const lensColors = [[0.0, 0.85, 0.72], [1.0, 0.68, 0.08], [1.0, 0.12, 0.08]]; // Japanese blue-green 青, amber, red
   let lastLightsKey = '', lastScene = null, freeCam = null, frozen = false;
+
+  // clothes: tops and bottoms (tinted 'paint' cloth), picked per person from its variant number
+  const PED_TOPS = [[0.92, 0.92, 0.9], [0.12, 0.13, 0.16], [0.55, 0.6, 0.66], [0.2, 0.28, 0.45], [0.62, 0.52, 0.4], [0.75, 0.3, 0.28],
+    [0.3, 0.42, 0.32], [0.85, 0.78, 0.62], [0.42, 0.36, 0.5], [0.93, 0.85, 0.85]];
+  const PED_BOTTOMS = [[0.1, 0.11, 0.14], [0.18, 0.24, 0.38], [0.45, 0.42, 0.38], [0.2, 0.2, 0.2], [0.62, 0.58, 0.5], [0.3, 0.25, 0.22]];
+  function posePeds(a) {
+    const n = Math.min(wasm.ped_count(), MAX_PED);
+    const src = new Float32Array(wasm.memory.buffer, wasm.ped_ptr(), n * 8);
+    for (let k = 0; k < n; k++) {
+      const o = k * 8, x = src[o], z = src[o + 1], tx = src[o + 2], tz = src[o + 3], ph = src[o + 4], v = src[o + 5], vr = src[o + 6] | 0, mode = src[o + 7];
+      const sc = 0.9 + ((vr * 7) % 11) / 55, startled = mode >= 10;
+      const sw = Math.sin(ph) * 0.5 * Math.min(1, v / 1.1), bob = Math.abs(Math.cos(ph)) * 0.035 * Math.min(1, v / 1.1);
+      // model space: +Z forward, +X the person's left (same convention as the cars)
+      const base = new Float32Array([tz * sc, 0, -tx * sc, 0, 0, sc, 0, 0, tx * sc, 0, tz * sc, 0, x, bob, z, 1]);
+      const top = PED_TOPS[vr % PED_TOPS.length], bot = PED_BOTTOMS[(vr >> 2) % PED_BOTTOMS.length];
+      const put = (i, m, c) => { a.set(m, i * INST_FLOATS); a[i * INST_FLOATS + 16] = c[0]; a[i * INST_FLOATS + 17] = c[1]; a[i * INST_FLOATS + 18] = c[2]; a[i * INST_FLOATS + 19] = 1.25; };
+      put(pedBody.first + k, base, top);
+      put(pedLeg.first + k * 2, m4.mul(base, m4.mul(m4.trans(0.09, 0.9, 0), m4.rotX(-sw))), bot);
+      put(pedLeg.first + k * 2 + 1, m4.mul(base, m4.mul(m4.trans(-0.09, 0.9, 0), m4.rotX(sw))), bot);
+      const arm = startled ? -2.4 : sw * 0.8;
+      put(pedArm.first + k * 2, m4.mul(base, m4.mul(m4.trans(0.205, 1.4, 0), m4.mul(m4.rotZ(startled ? 0.25 : 0.06), m4.rotX(startled ? arm : sw * 0.8)))), top);
+      put(pedArm.first + k * 2 + 1, m4.mul(base, m4.mul(m4.trans(-0.205, 1.4, 0), m4.mul(m4.rotZ(startled ? -0.25 : -0.06), m4.rotX(startled ? arm : -sw * 0.8)))), top);
+    }
+    obPed[0].count = n; obPed[1].count = n * 2; obPed[2].count = n * 2;
+    R.uploadInstances(pedBody.first, MAX_PED * 5);
+  }
 
   function frame(now) {
     if (disposed) return;
@@ -471,6 +513,19 @@ async function build(canvas, opts, gpu) {
       done += c;
     });
     R.uploadInstances(0, I_NPC + nNpc);
+    if (obUnder) {
+      let u = 0;
+      for (let j = 0; j < nNpc && u < MAX_LOOSE; j++) {
+        if (src[j * 24 + 22] >= 0) continue;
+        const ty = src[j * 24 + 23] | 0, w = VEH_W[ty] * 1.7, l = VEH_L[ty] * 0.86, big = ty === 3 || ty === 5 || ty === 6 || ty === 7 || ty === 9 || ty === 10;
+        const m = m4.mul(src.subarray(j * 24, j * 24 + 16), m4.mul(m4.trans(0, big ? 0.62 : 0.36, 0), m4.scale(w, big ? 0.55 : 0.3, l)));
+        a.set(m, (under.first + u) * INST_FLOATS); a.set([1, 1, 1, 1], (under.first + u) * INST_FLOATS + 16);
+        u++;
+      }
+      obUnder.count = u;
+      if (u) R.uploadInstances(under.first, u);
+    }
+    if (wasm.ped_count && obPed[0]) posePeds(a);
     // lights
     const lightsOn = s[23] > 0.5 || env.night > 0.6;
     const blink = (t * 1.5) % 1 < 0.5;
@@ -763,6 +818,48 @@ async function build(canvas, opts, gpu) {
       b.i.push(i0, i3, i2, i0, i2, i1);
       out[`signame${k}`] = b.build();
     }
+    // pedestrians (about 1.65 m; origin between the feet, +Z forward): body, one leg (pivot at the hip) and one
+    // arm (pivot at the shoulder); 'paint' cloth takes each person's clothes colour from the instance tint
+    const ell = (cx, cy, cz, rx, ry, rz, seg = 10) => {
+      const base = b.v.length, rings = seg >> 1;
+      for (let j = 0; j <= rings; j++) {
+        const ph = (j / rings) * Math.PI;
+        for (let k = 0; k <= seg; k++) {
+          const th = (k / seg) * Math.PI * 2, nx = Math.sin(ph) * Math.cos(th), ny = Math.cos(ph), nz = Math.sin(ph) * Math.sin(th);
+          b.vert([cx + nx * rx, cy + ny * ry, cz + nz * rz], [nx, ny, nz], [k / seg, j / rings]);
+        }
+      }
+      for (let j = 0; j < rings; j++) for (let k = 0; k < seg; k++) { const p = base + j * (seg + 1) + k, q = p + seg + 1; b.i.push(p, p + 1, q + 1, p, q + 1, q); }
+    };
+    const SKIN = [0.86, 0.68, 0.56, 1], HAIR = [0.08, 0.06, 0.05, 1], SHOE = [0.12, 0.11, 0.1, 1];
+    b = new MeshBuilder();
+    b.material({ name: 'ped_cloth', kind: 'paint', color: [1, 1, 1, 1], roughness: 0.92 });
+    ell(0, 1.17, 0, 0.19, 0.27, 0.12, 12);        // torso
+    ell(0, 0.93, 0, 0.17, 0.11, 0.11, 10);        // hips
+    ell(0.2, 1.36, 0, 0.07, 0.07, 0.07, 8);       // shoulders
+    ell(-0.2, 1.36, 0, 0.07, 0.07, 0.07, 8);
+    b.material({ name: 'ped_skin', kind: 'opaque', color: SKIN, roughness: 0.7 });
+    b.cyl(0, 0, 1.4, 1.5, 0.05, 0.05, 8);
+    ell(0, 1.58, 0.01, 0.09, 0.115, 0.105, 12);    // head
+    b.material({ name: 'ped_hair', kind: 'opaque', color: HAIR, roughness: 0.65 });
+    ell(0, 1.62, -0.012, 0.097, 0.1, 0.106, 12);
+    out.ped_body = b.build();
+    b = new MeshBuilder();
+    b.material({ name: 'ped_cloth', kind: 'paint', color: [1, 1, 1, 1], roughness: 0.92 });
+    b.cyl(0, 0, -0.84, 0.0, 0.05, 0.08, 8);
+    b.material({ name: 'ped_shoe', kind: 'opaque', color: SHOE, roughness: 0.6 });
+    ell(0, -0.86, 0.04, 0.055, 0.04, 0.12, 8);
+    out.ped_leg = b.build();
+    b = new MeshBuilder();
+    b.material({ name: 'ped_cloth', kind: 'paint', color: [1, 1, 1, 1], roughness: 0.92 });
+    b.cyl(0, 0, -0.56, 0.0, 0.04, 0.055, 8);
+    b.material({ name: 'ped_skin', kind: 'opaque', color: SKIN, roughness: 0.7 });
+    ell(0, -0.62, 0, 0.04, 0.06, 0.035, 8);
+    out.ped_arm = b.build();
+    b = new MeshBuilder();
+    b.material({ name: 'npc_under', kind: 'opaque', color: [0.06, 0.06, 0.065, 1], roughness: 0.8, metallic: 0.3 });
+    b.box(0, 0, 0, 1, 1, 1);
+    out.npc_under = b.build();
     // pedestrian lamps (lit pictograms carry their own colour), facing +X like the head they sit in
     for (const n of ['stop', 'walk']) {
       b = new MeshBuilder();
@@ -880,6 +977,7 @@ async function build(canvas, opts, gpu) {
     if (!auto) autoQuality = false; // an explicit choice is not overridden by the fps watchdog
     R.setQuality(q);
     wasm.set_traffic(trafficByQ[q]);
+    wasm.set_peds?.(pedsByQ[q]);
     if (auto) emit({ type: 'quality', quality: q });
   }
 

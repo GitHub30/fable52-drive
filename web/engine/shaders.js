@@ -230,7 +230,7 @@ override A2C: f32 = 0.0;
   let inCabin = F.ground.w;
   var occ = aoL * aoL * mix(1.0, sh * 0.6 + 0.4, 0.5);
   col += env * fr * occ * (1.0 - rough * 0.85);
-  if (kind == 7) {       // clear coat
+  if (kind == 7 && rough < 0.6) {       // clear coat (car paint; rough 'paint' is tinted cloth on pedestrians)
     let fc = 0.04 + 0.96 * pow(1.0 - nv, 5.0);
     col = col * (1.0 - fc * 0.5) + env * fc * occ + F.sunColor.rgb * sh * nl * dGGX(nh, 0.002) * 0.02;
   }

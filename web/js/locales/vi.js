@@ -180,6 +180,7 @@ export default {
   dest_set: 'Điểm đến: {name}',
   ev_collision: 'Đâm rồi!',
   ev_collision_car: 'Va vào xe khác!',
+  ev_collision_person: 'Va vào người đi bộ!',
   ev_near_miss: 'Hú hồn… suýt va chạm',
   ev_red_run: 'Vượt đèn đỏ!',
   ev_red_ahead: 'Phía trước đèn đỏ',

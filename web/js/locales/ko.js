@@ -180,6 +180,7 @@ export default {
   dest_set: '목적지: {name}',
   ev_collision: '부딪혔다!',
   ev_collision_car: '차와 접촉!',
+  ev_collision_person: '보행자와 접촉!',
   ev_near_miss: '아찔… 사고 날 뻔',
   ev_red_run: '신호 위반!',
   ev_red_ahead: '전방 빨간불',
