@@ -25,6 +25,7 @@ const TREE_SPECIES = ['broad', 'cherry'];
 const TREE_CHERRY = 0.12;     // share of the untyped street trees drawn as cherry
 const TREE_NEAR = 60;         // trees closer than this to the camera use the leaf-card mesh, the rest the impostor
 const NPC_NEAR2 = 55 * 55;   // NPCs closer than this to the player car use the detailed mesh
+const LENS_X = [3.0, 3.7, 4.4], LENS_Y = 5.55, LENS_Z = 0.215; // signal lamp centres in the signal mesh's space
 
 const url = (rel) => new URL(rel, import.meta.url).href;
 
@@ -234,8 +235,7 @@ async function build(canvas, opts, gpu) {
   });
   const lensFirst = nProps;
   R.ensureInstances(nProps + sigList.length * 3 + 8);
-  const LENS_X = [3.25, 3.7, 4.15];
-  sigMats.forEach((m, k) => { for (let j = 0; j < 3; j++) setInst(lensFirst + k * 3 + j, m4.mul(m, m4.trans(LENS_X[j], 5.6, 0.19)), [0, 0, 0, 2]); });
+  sigMats.forEach((m, k) => { for (let j = 0; j < 3; j++) setInst(lensFirst + k * 3 + j, m4.mul(m, m4.trans(LENS_X[j], LENS_Y, LENS_Z)), [0, 0, 0, 2]); });
   nProps += sigList.length * 3;
   const lenses = { first: lensFirst, count: sigList.length * 3 };
   R.uploadInstances(0, nProps);
@@ -449,18 +449,6 @@ async function build(canvas, opts, gpu) {
       done += c;
     });
     R.uploadInstances(0, I_NPC + nNpc);
-    // signal lenses
-    if (lenses.count) {
-      const states = new Uint8Array(wasm.memory.buffer, wasm.signal_states_ptr(), sigList.length);
-      const a = inst();
-      for (let k = 0; k < sigList.length; k++) {
-        for (let j = 0; j < 3; j++) {
-          const on = states[k] === j + 1, c = lensColors[j], o = (lensFirst + k * 3 + j) * INST_FLOATS + 16;
-          a[o] = c[0]; a[o + 1] = c[1]; a[o + 2] = c[2]; a[o + 3] = on ? 2 + (env.night > 0.5 ? 5 : 9) : 2.04;
-        }
-      }
-      R.uploadInstances(lensFirst, lenses.count);
-    }
     // lights
     const lightsOn = s[23] > 0.5 || env.night > 0.6;
     const blink = (t * 1.5) % 1 < 0.5;
@@ -525,6 +513,24 @@ async function build(canvas, opts, gpu) {
     if (obInterior) obInterior.hidden = false;
     if (obAkari) obAkari.hidden = false;
 
+    // signal lenses: colour from the sim; the lit lamp grows with distance (up to 2.4x beyond ~100 m) so it still
+    // reads as a light at 50-150 m on a phone screen instead of a sub-pixel dot
+    if (lenses.count) {
+      const states = new Uint8Array(wasm.memory.buffer, wasm.signal_states_ptr(), sigList.length);
+      const a = inst(), lit = 2 + (env.night > 0.5 ? 5 : 14);
+      for (let k = 0; k < sigList.length; k++) {
+        const sm = sigMats[k];
+        for (let j = 0; j < 3; j++) {
+          const on = states[k] === j + 1, c = lensColors[j], base = (lensFirst + k * 3 + j) * INST_FLOATS, o = base + 16;
+          a[o] = c[0]; a[o + 1] = c[1]; a[o + 2] = c[2]; a[o + 3] = on ? lit : 2.04;
+          const lx = sm[0] * LENS_X[j] + sm[4] * LENS_Y + sm[8] * LENS_Z + sm[12];
+          const lz = sm[2] * LENS_X[j] + sm[6] * LENS_Y + sm[10] * LENS_Z + sm[14];
+          const sc = on ? clamp(Math.hypot(lx - camPos[0], lz - camPos[2]) / 42, 1, 2.4) : 1;
+          a.set(m4.mul(sm, m4.mul(m4.trans(LENS_X[j], LENS_Y, LENS_Z), m4.scale(sc, sc, 1))), base);
+        }
+      }
+      R.uploadInstances(lensFirst, lenses.count);
+    }
     if (treeGroups.length) partitionTrees(camPos[0], camPos[2]);
     lastScene = {
       view, proj, camPos, time: t, ...env, inCabin, carPos, carDir: fwd, headlights: lightsOn && env.night > 0.3,
@@ -648,17 +654,25 @@ async function build(canvas, opts, gpu) {
     b.cyl(0, 0, 8.5, 8.6, 0.38, 0.36, 10);
     out.lamp = b.build();
     b = new MeshBuilder();
+    // Japanese horizontal 3-lamp head (green · amber · red, 30 cm class lenses drawn a little larger for readability),
+    // on an arm over the approach lanes, with a black backplate and per-lamp visors for contrast against the sky
     b.material({ name: 'signal_pole', kind: 'opaque', color: [0.5, 0.52, 0.5, 1], roughness: 0.5, metallic: 0.7 });
-    b.cyl(0, 0, 0, 6.3, 0.13, 0.1, 8);
-    b.box(2.2, 5.95, 0, 4.4, 0.1, 0.1);
-    b.material({ name: 'signal_box', kind: 'opaque', color: [0.62, 0.64, 0.62, 1], roughness: 0.6, metallic: 0.3 });
-    b.box(3.7, 5.6, 0, 1.45, 0.5, 0.34);
-    b.box(3.7, 5.9, 0.22, 1.45, 0.04, 0.2);
+    b.cyl(0, 0, 0, 6.5, 0.14, 0.11, 8);
+    b.box(2.25, LENS_Y + 0.55, 0, 4.5, 0.12, 0.12);
+    b.material({ name: 'signal_box', kind: 'opaque', color: [0.6, 0.62, 0.6, 1], roughness: 0.6, metallic: 0.3 });
+    b.box(LENS_X[1], LENS_Y, 0, 2.05, 0.72, 0.4);
+    b.material({ name: 'signal_back', kind: 'opaque', color: [0.04, 0.04, 0.045, 1], roughness: 0.8, metallic: 0 });
+    b.box(LENS_X[1], LENS_Y, LENS_Z - 0.008, 1.98, 0.64, 0.01);
+    for (const lx of LENS_X) {
+      b.box(lx, LENS_Y + 0.3, LENS_Z + 0.12, 0.6, 0.03, 0.24);
+      b.box(lx - 0.29, LENS_Y + 0.12, LENS_Z + 0.08, 0.02, 0.36, 0.16);
+      b.box(lx + 0.29, LENS_Y + 0.12, LENS_Z + 0.08, 0.02, 0.36, 0.16);
+    }
     out.signal = b.build();
     out.backdrop = distantCity(mapInfo.bounds || { minX: -830, maxX: 830, minZ: -830, maxZ: 830 });
     b = new MeshBuilder();
     b.material({ name: 'lens', kind: 'emissive', color: [1, 1, 1, 1], emissive: [1, 1, 1], roughness: 0.3 });
-    b.disc(0, 0, 0, 0.16, 14);
+    b.disc(0, 0, 0, 0.24, 18);
     out.lens = b.build();
     return out;
   }
