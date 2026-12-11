@@ -28,6 +28,7 @@ const NPC_NEAR2 = 55 * 55;   // NPCs closer than this to the player car use the 
 const LENS_X = [3.0, 3.7, 4.4], LENS_Y = 5.55, LENS_Z = 0.165; // signal lamp centres in the signal mesh's space
 // pedestrian head on the same pole, facing +X (across the approach road): front plane x, lamp centres y (stop, walk)
 const PED_X = 0.43, PED_Y = [3.06, 2.75];
+const ARM_Y = 6.55, SIGN_X = 1.45, SIGN_Y = 6.15, SIGN_N = 8; // arm height; intersection-name plate centre (atlas of 8 names)
 
 const url = (rel) => new URL(rel, import.meta.url).href;
 
@@ -247,6 +248,14 @@ async function build(canvas, opts, gpu) {
     setInst(pedWalk.first + k, m4.mul(m, m4.trans(PED_X + 0.006, PED_Y[1], 0)), [1, 1, 1, 2]);
   });
   nProps += sigList.length * 2;
+  // name plates grouped by name (each name's mesh draws one contiguous range); one name per junction node
+  R.ensureInstances(nProps + sigList.length + 8);
+  const signGroups = [];
+  {
+    const byName = Array.from({ length: SIGN_N }, () => []);
+    sigList.forEach((s, k) => byName[(Math.imul(s.node >>> 0, 2654435761) >>> 0) % SIGN_N].push(k));
+    byName.forEach((ks, g) => { signGroups.push({ g, first: nProps, count: ks.length }); for (const k of ks) setInst(nProps++, sigMats[k]); });
+  }
   R.uploadInstances(0, nProps);
 
   // ---------------------------------------------------------------- render objects
@@ -283,6 +292,7 @@ async function build(canvas, opts, gpu) {
   add(meshes.signal, { ...signals, shadow: 2 });
   add(meshes.lens, { ...lenses, shadow: 0 });
   add(meshes.ped_stop, { ...pedStop, shadow: 0 });
+  for (const sg of signGroups) add(meshes[`signame${sg.g}`], { first: sg.first, count: sg.count, shadow: 0 });
   add(meshes.ped_walk, { ...pedWalk, shadow: 0 });
   // per kind: near-LOD instances, far-LOD instances, and every instance once more (far mesh, hidden) for shadows
   const npcObs = npcMesh.map((m) => ({
@@ -389,7 +399,7 @@ async function build(canvas, opts, gpu) {
   }
 
   // ---------------------------------------------------------------- frame
-  const lensColors = [[0.1, 1.0, 0.55], [1.0, 0.72, 0.1], [1.0, 0.12, 0.08]];
+  const lensColors = [[0.0, 0.85, 0.72], [1.0, 0.68, 0.08], [1.0, 0.12, 0.08]]; // Japanese blue-green 青, amber, red
   let lastLightsKey = '', lastScene = null, freeCam = null, frozen = false;
 
   function frame(now) {
@@ -530,7 +540,7 @@ async function build(canvas, opts, gpu) {
     // reads as a light at 50-150 m on a phone screen instead of a sub-pixel dot
     if (lenses.count) {
       const states = new Uint8Array(wasm.memory.buffer, wasm.signal_states_ptr(), sigList.length);
-      const a = inst(), lit = 2 + (env.night > 0.5 ? 5 : 14);
+      const a = inst(), lit = 2 + (env.night > 0.5 ? 4.5 : 9);
       for (let k = 0; k < sigList.length; k++) {
         const sm = sigMats[k];
         for (let j = 0; j < 3; j++) {
@@ -715,12 +725,19 @@ async function build(canvas, opts, gpu) {
       const i0 = b.vert(p(-1, 1), n, [0, 0]), i1 = b.vert(p(1, 1), n, [1, 0]), i2 = b.vert(p(1, -1), n, [1, 1]), i3 = b.vert(p(-1, -1), n, [0, 1]);
       b.i.push(i0, i3, i2, i0, i2, i1);
     };
-    b.material({ name: 'signal_pole', kind: 'opaque', color: [0.5, 0.52, 0.5, 1], roughness: 0.5, metallic: 0.7 });
-    b.cyl(0, 0, 0, 6.5, 0.14, 0.11, 8);
-    b.box(2.25, LENS_Y + 0.6, 0, 4.5, 0.12, 0.12);
-    b.box(LENS_X[1], LENS_Y + 0.52, 0, 0.08, 0.16, 0.08);
+    b.material({ name: 'signal_pole', kind: 'opaque', color: [0.58, 0.6, 0.6, 1], roughness: 0.5, metallic: 0.6 });
+    b.cyl(0, 0, 0, ARM_Y + 0.35, 0.15, 0.11, 10);
+    b.cyl(0, 0, ARM_Y + 0.35, ARM_Y + 0.42, 0.13, 0.02, 10);
+    b.box(2.65, ARM_Y, 0, 5.3, 0.1, 0.1);                       // long thin overhanging arm
+    b.box(0.55, ARM_Y - 0.22, 0, 0.9, 0.06, 0.06);              // brace
+    b.box(LENS_X[1] - 0.6, (ARM_Y + LENS_Y + 0.45) / 2, 0, 0.05, ARM_Y - LENS_Y - 0.45, 0.05); // hangers
+    b.box(LENS_X[1] + 0.6, (ARM_Y + LENS_Y + 0.45) / 2, 0, 0.05, ARM_Y - LENS_Y - 0.45, 0.05);
+    b.box(SIGN_X, (ARM_Y + SIGN_Y + 0.3) / 2, 0, 0.9, ARM_Y - SIGN_Y - 0.3, 0.03);
+    b.box(SIGN_X, SIGN_Y, -0.012, 1.12, 0.57, 0.02);            // name plate back
     b.box(0.22, PED_Y[0] + 0.2, 0, 0.18, 0.08, 0.08);
     b.box(0.22, PED_Y[1] - 0.2, 0, 0.18, 0.08, 0.08);
+    b.material({ name: 'signal_button', kind: 'opaque', color: [0.92, 0.92, 0.88, 1], roughness: 0.5 });
+    b.box(0.2, 1.2, 0, 0.12, 0.26, 0.17);                       // pedestrian push-button box
     b.material({ name: 'signal_box', kind: 'opaque', color: [0.66, 0.68, 0.68, 1], roughness: 0.55, metallic: 0.35 });
     b.box(LENS_X[1], LENS_Y, 0, 2.09, 0.9, 0.3);
     b.box(PED_X - 0.12, (PED_Y[0] + PED_Y[1]) / 2, 0, 0.24, 0.73, 0.55);
@@ -736,6 +753,16 @@ async function build(canvas, opts, gpu) {
     b.material({ name: 'lens', kind: 'emissive', color: [1, 1, 1, 1], texture: 'sig_led', emissive: [1, 1, 1], roughness: 0.3 });
     b.disc(0, 0, 0, 0.27, 24);
     out.lens = b.build();
+    // intersection-name plates: one mesh per atlas cell (same texture layer, different uv rectangle)
+    for (let k = 0; k < SIGN_N; k++) {
+      b = new MeshBuilder();
+      b.material({ name: 'signal_name', kind: 'opaque', color: [1, 1, 1, 1], texture: 'sig_names', roughness: 0.45 });
+      const u0 = (k % 2) / 2, v0 = Math.floor(k / 2) / 4, n = [0, 0, 1], X = SIGN_X, Y = SIGN_Y, w = 0.55, h = 0.275;
+      const i0 = b.vert([X - w, Y + h, 0.001], n, [u0, v0]), i1 = b.vert([X + w, Y + h, 0.001], n, [u0 + 0.5, v0]);
+      const i2 = b.vert([X + w, Y - h, 0.001], n, [u0 + 0.5, v0 + 0.25]), i3 = b.vert([X - w, Y - h, 0.001], n, [u0, v0 + 0.25]);
+      b.i.push(i0, i3, i2, i0, i2, i1);
+      out[`signame${k}`] = b.build();
+    }
     // pedestrian lamps (lit pictograms carry their own colour), facing +X like the head they sit in
     for (const n of ['stop', 'walk']) {
       b = new MeshBuilder();
