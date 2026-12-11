@@ -12,4 +12,5 @@ python3 build_ground.py
 python3 build_city.py
 python3 build_infra.py
 python3 build_meta.py
+python3 fix_signals.py   # far-side signal placement (see the script)
 python3 validate.py
