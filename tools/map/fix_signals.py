@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Move traffic signals that build_meta.py left on the near side of a junction, or far off the kerb, to the far-left
-corner past the junction (Japanese placement), 0.6-4.6 m outside the approach's kerb so the arm reaches over the
-lanes. Works only from the shipped assets (roads.bin, colliders.bin, props.json), rewriting props.json in place;
+"""Place every traffic signal at the far-left corner past its junction (Japanese placement): the first spot beyond
+the whole junction that is off every road surface (cross roads and medians included), 0.6-5.1 m outside the
+approach's kerb so the arm reaches over the lanes. Works only from the shipped assets (roads.bin, colliders.bin, props.json), rewriting props.json in place;
 signals with no free spot (building or another road in the way) keep their position. Positions are visual only:
 the simulation keys signals by node. Needs numpy + shapely.
 """
@@ -37,8 +37,6 @@ from shapely.ops import unary_union
 from shapely.prepared import prep
 nodes,edges,polys,props=load()
 bl=[Polygon(p).buffer(0.4) for p,_ in polys if len(p)>=3]; bld=STRtree(bl)
-lanes=prep(unary_union([LineString(e['pts']).buffer(max(e['width']/2-0.8,0.5)) for e in edges if len(e['pts'])>1]))
-ok=lambda c: not lanes.contains(Point(*c)) and not inb(c)
 inb=lambda c: any(bl[j].contains(Point(*c)) for j in bld.query(Point(*c)))
 inc=collections.defaultdict(list)
 for k,e in enumerate(edges): inc[e['a']].append(k); inc[e['b']].append(k)
@@ -51,22 +49,29 @@ for e in edges:
 cl=collections.defaultdict(list)
 for i,n in enumerate(nodes):
     if n[2]&1: cl[find(i)].append(i)
+road=prep(unary_union([LineString(e['pts']).buffer(e['width']/2+0.4) for e in edges if len(e['pts'])>1]))
+ok=lambda c: not road.contains(Point(*c)) and not inb(c)
 out=json.loads(json.dumps(props)); moved=0; kept=[]
 for si,s in enumerate(props['signals']):
     i,k=s['node'],s['edge']; e=edges[k]; P=e['pts'] if e['b']==i else e['pts'][::-1]
     d=P[-1]-P[-2]; d=d/np.linalg.norm(d); left=np.array([d[1],-d[0]])
     p=np.array(nodes[i][:2]); members=cl[find(i)]; mp=np.array([nodes[m][:2] for m in members])
-    far=max(float(((mp-p)@d).max()),0); v=np.array([s['x'],s['z']])-p
-    gap=float(v@left)-e['width']/2
-    if v@d >= far and gap <= 4.0: continue
-    crossw=max([edges[j]['width'] for m in members for j in inc[m] if j!=k]+[6.0])
+    far=max(float(((mp-p)@d).max()),0)
+    # first spot past the whole junction (every road surface, cross roads and medians included) on the kerb side
     pos=None
-    for along in np.arange(far+crossw/2+1.0, far+crossw/2+14.0, 1.0):
-        for lat in np.arange(e['width']/2+0.6, e['width']/2+4.6, 0.5):
+    for along in np.arange(far+2.0, far+16.0, 0.5):
+        for lat in np.arange(e['width']/2+0.6, e['width']/2+5.1, 0.5):
             c=p+d*along+left*lat
             if ok(c): pos=c; break
         if pos is not None: break
+    if pos is None:  # crowded corner: nearest free spot around the far-left corner
+        c0=p+d*(far+2.0)+left*(e['width']/2+0.6)
+        cand=[c0+np.array([dx,dz]) for dx in np.arange(-12,12.5,0.5) for dz in np.arange(-12,12.5,0.5)]
+        cand=sorted(cand,key=lambda c: (float((c-p)@d)<far, float(np.sum((c-c0)**2))))  # past the junction first
+        pos=next((c for c in cand if ok(c)),None)
     if pos is None: kept.append(si); continue
-    out['signals'][si]['x']=round(float(pos[0]),2); out['signals'][si]['z']=round(float(pos[1]),2); moved+=1
-print('moved',moved,'kept (building in the way)',kept)
+    nx,nz=round(float(pos[0]),2),round(float(pos[1]),2)
+    if (nx,nz)!=(s['x'],s['z']): moved+=1
+    out['signals'][si]['x']=nx; out['signals'][si]['z']=nz
+print('moved',moved,'kept (no free spot)',kept)
 json.dump(out,open(R+'props.json','w'),ensure_ascii=False,separators=(',',':'))
