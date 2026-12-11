@@ -94,5 +94,5 @@ npx wrangler secret put GEMINI_API_KEY --name kd-live-proxy
 - 3D都市モデル: 国土交通省 Project PLATEAU(大阪市)
 - 標高タイル: 国土地理院
 - 音声対話: Google Gemini Live API / 画像生成: Nano Banana 3
-- 消防車 ST162 モデル: CC BY-SA 4.0(Wikimedia Commons の写真: 屋根裏の提督)。改変版の `web/assets/models/npc_st162.*` と `web/assets/tex/npc_livery.webp` も同ライセンス
+- 消防車 ST162 モデル: CC BY-SA 4.0(Wikimedia Commons の写真: 屋根裏の提督)。改変版の `web/assets/models/npc_st162.*` と `web/assets/tex/npc_st162.webp`・`web/assets/tex/npc_livery.webp` も同ライセンス
 - 本作はオリジナル作品です。登場人物は架空であり、実在の人物・団体・車種とは関係ありません。

@@ -251,6 +251,24 @@
     0.0,
     0.0
    ]
+  },
+  {
+   "name": "lamp_glass",
+   "kind": "glass",
+   "color": [
+    0.6,
+    0.62,
+    0.64,
+    0.1
+   ],
+   "texture": null,
+   "roughness": 0.03,
+   "metallic": 0.0,
+   "emissive": [
+    0.0,
+    0.0,
+    0.0
+   ]
   }
  ],
  "anchors": {},

@@ -9,7 +9,7 @@
     1.0,
     1.0
    ],
-   "texture": null,
+   "texture": "npc_truck_l",
    "roughness": 0.3,
    "metallic": 0.0,
    "emissive": [
@@ -27,7 +27,7 @@
     1.0,
     1.0
    ],
-   "texture": null,
+   "texture": "npc_truck_l",
    "roughness": 0.8,
    "metallic": 0.0,
    "emissive": [
@@ -45,7 +45,7 @@
     1.0,
     1.0
    ],
-   "texture": null,
+   "texture": "npc_truck_l",
    "roughness": 0.35,
    "metallic": 0.0,
    "emissive": [
@@ -63,7 +63,7 @@
     1.0,
     1.0
    ],
-   "texture": null,
+   "texture": "npc_truck_l",
    "roughness": 0.22,
    "metallic": 1.0,
    "emissive": [
@@ -245,6 +245,24 @@
    ],
    "texture": null,
    "roughness": 0.5,
+   "metallic": 0.0,
+   "emissive": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "lamp_glass",
+   "kind": "glass",
+   "color": [
+    0.6,
+    0.62,
+    0.64,
+    0.1
+   ],
+   "texture": null,
+   "roughness": 0.03,
    "metallic": 0.0,
    "emissive": [
     0.0,

@@ -9,7 +9,7 @@
     1.0,
     1.0
    ],
-   "texture": null,
+   "texture": "npc_st162",
    "roughness": 0.3,
    "metallic": 0.0,
    "emissive": [
@@ -27,7 +27,7 @@
     1.0,
     1.0
    ],
-   "texture": null,
+   "texture": "npc_st162",
    "roughness": 0.8,
    "metallic": 0.0,
    "emissive": [
@@ -45,7 +45,7 @@
     1.0,
     1.0
    ],
-   "texture": null,
+   "texture": "npc_st162",
    "roughness": 0.35,
    "metallic": 0.0,
    "emissive": [
@@ -63,7 +63,7 @@
     1.0,
     1.0
    ],
-   "texture": null,
+   "texture": "npc_st162",
    "roughness": 0.22,
    "metallic": 1.0,
    "emissive": [
@@ -251,6 +251,24 @@
     0.0,
     0.0
    ]
+  },
+  {
+   "name": "lamp_glass",
+   "kind": "glass",
+   "color": [
+    0.6,
+    0.62,
+    0.64,
+    0.1
+   ],
+   "texture": null,
+   "roughness": 0.03,
+   "metallic": 0.0,
+   "emissive": [
+    0.0,
+    0.0,
+    0.0
+   ]
   }
  ],
  "anchors": {},
@@ -268,7 +286,7 @@
   "wheel_radius": 0.392,
   "origin": "ground, centre of length and width",
   "source": "github30/gpt62-astra-vs-fable52: ST162/ST162-game.glb",
-  "licence": "ST 162 model and adapted markings atlas: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Reference photographs on Wikimedia Commons by 屋根裏の提督 (大阪市消防局のスモールタンク車（ST）.jpg, 大阪市消防局スモールタンク車.jpg). Converted for this game: decimated, colours baked to vertices, HINO / BRIDGESTONE lettering and the registration plate removed from the markings atlas.",
+  "licence": "ST 162 model and adapted markings atlas: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Reference photographs on Wikimedia Commons by 屋根裏の提督 (大阪市消防局のスモールタンク車（ST）.jpg, 大阪市消防局スモールタンク車.jpg). Converted for this game: decimated, colours baked to a texture, HINO / BRIDGESTONE lettering and the registration plate removed from the markings atlas.",
   "lod": "near"
  }
 }
