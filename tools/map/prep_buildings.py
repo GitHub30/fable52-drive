@@ -10,7 +10,7 @@ import numpy as np, shapely
 from shapely.geometry import Polygon, box
 from shapely.strtree import STRtree
 from shapely.ops import unary_union
-from common import CACHE, BOUNDS
+from common import CACHE, WORK, in_core, in_core_xz, CORE, BOUNDS
 from osmlib import OSM, fix, polys, parse_len
 
 def tri_union(P2):
@@ -30,7 +30,7 @@ def osm_height(t):
     return h
 
 def main():
-    pl = pickle.load(open(os.path.join(CACHE, "plateau_bldgs.pkl"), "rb"))
+    pl = pickle.load(open(os.path.join(WORK, "plateau_bldgs.pkl"), "rb"))
     osm = OSM()
     out = []
     for b in pl:
@@ -66,6 +66,19 @@ def main():
     for i, (a, tags, oid) in best.items():
         out[i]["osm"] = tags; out[i]["osm_id"] = oid
     print("tag-joined", len(best))
+    # Outdated PLATEAU: an OSM building with an explicit height of 30 m+ whose PLATEAU pieces are all far lower (a
+    # tower finished after the survey, e.g. JP Tower Osaka in 2024) -- the pieces go, the OSM building and parts come in
+    gone = set()
+    for kind, oid, tags, g in obs:
+        h = parse_len(tags.get("height")) or parse_len(tags.get("building:height"))
+        if not h or h < 30 or g.area < 200: continue
+        inside = [i for i in tree.query(g) if out[i]["full"].intersection(g).area > 0.5 * out[i]["full"].area]
+        if inside and max(out[i]["h"] for i in inside) < 0.4 * h:
+            gone |= set(inside)
+            print("  outdated PLATEAU under", tags.get("name") or oid, h, "m:", len(inside), "pieces, max", round(max(out[i]["h"] for i in inside), 1), "m")
+    if gone:
+        out = [b for i, b in enumerate(out) if i not in gone]
+        tree = STRtree([b["full"] for b in out])
     # OSM fill: buildings not covered by PLATEAU
     bb = box(BOUNDS["minX"] - 45, BOUNDS["minZ"] - 45, BOUNDS["maxX"] + 45, BOUNDS["maxZ"] + 45)
     fill = []
@@ -83,11 +96,22 @@ def main():
         h = osm_height(tags)
         minh = parse_len(tags.get("min_height")) or ((parse_len(tags.get("building:min_level")) or 0) * 3.6)
         fill.append(dict(oid=oid, tags=tags, geom=g, h=h, minh=minh or 0.0, cov=cov))
-    print("osm fill", len(fill), "with height", sum(1 for f in fill if f["h"]))
+    # a part that starts above the ground with nothing under it (its lower parts were not filled) would float:
+    # it is extended down to the ground
+    ftree = STRtree([f["geom"] for f in fill]) if fill else None
+    grounded = 0
+    for f in fill:
+        if f["minh"] < 2.0: continue
+        g = f["geom"]
+        under = [out[i]["full"] for i in tree.query(g) if out[i]["h"] >= 0.8 * f["minh"]]
+        under += [fill[j]["geom"] for j in ftree.query(g) if fill[j] is not f and fill[j]["minh"] < f["minh"] and (fill[j]["h"] or 0) >= f["minh"] - 1.0]
+        if not under or unary_union(under).intersection(g).area < 0.5 * g.area:
+            f["minh"] = 0.0; grounded += 1
+    print("osm fill", len(fill), "with height", sum(1 for f in fill if f["h"]), "floating parts grounded", grounded)
     for f in sorted(fill, key=lambda f: -(f["h"] or 0))[:40]:
         c = f["geom"].centroid
         print("  fill", f["oid"], f["tags"].get("name"), f["tags"].get("building") or f["tags"].get("building:part"), f["h"], round(f["geom"].area), round(c.x), round(c.y), round(f["cov"], 2))
-    pickle.dump(dict(plateau=out, osmfill=fill), open(os.path.join(CACHE, "buildings.pkl"), "wb"), protocol=4)
+    pickle.dump(dict(plateau=out, osmfill=fill), open(os.path.join(WORK, "buildings.pkl"), "wb"), protocol=4)
     # report: tallest PLATEAU buildings with names
     for b in sorted(out, key=lambda b: -b["h"])[:45]:
         c = b["full"].centroid

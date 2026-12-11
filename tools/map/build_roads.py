@@ -70,9 +70,15 @@ def way_attrs(t):
                 name=t.get("name") or "", klass=KLASS.get(hw, 3), tagged=tagged)
 
 def main():
-    osm = OSM()
-    b = pickle.load(open(os.path.join(CACHE, "buildings.pkl"), "rb"))
-    ground_polys = [p for bl in b["plateau"] for p in polys(bl["ground"])]
+    # whole-network step of a chunked build: only what the road graph needs, from every download piece
+    osm = OSM(bbox=None, keep=lambda t: bool(t.get("highway") or t.get("railway") or t.get("crossing") or t.get("natural") == "water"
+                                              or t.get("waterway") or t.get("water")))
+    # building footprints: buildings.pkl, or every region's (UMEDA_BLDG_PKLS="a:b:..", chunked build)
+    ground_polys = []
+    for bp in (os.environ.get("UMEDA_BLDG_PKLS") or os.path.join(CACHE, "buildings.pkl")).split(":"):
+        b = pickle.load(open(bp, "rb"))
+        ground_polys += [p for bl in b["plateau"] for p in polys(bl["ground"])]
+        del b
     gtree = STRtree(ground_polys)
 
     # Low bridges: an ordinary (layer <= 1, not motorway) bridge that does not pass over a road or a railway is a
@@ -179,11 +185,11 @@ def main():
         lay = parse_len(t.get("layer")) or 0
         if hw in ("motorway", "motorway_link") or (hw in DRIVABLE and w["id"] not in force and elevated(t) and not river_bridge(t, c, w["id"])):
             lanes = int(parse_len(t.get("lanes")) or (2 if hw == "motorway" else 1))
-            elev.append(dict(id=w["id"], nodes=w["nodes"], pts=c, layer=lay, lanes=lanes, hw=hw, name=t.get("name"),
+            elev.append(dict(id=w["id"], nodes=[n for n in w["nodes"] if n in osm.nodes], pts=c, layer=lay, lanes=lanes, hw=hw, name=t.get("name"),
                              bridge=t.get("bridge") not in (None, "no"), width=lanes * 3.4 + 2.0, kind="road"))
             continue
         if hw in ("footway", "path", "pedestrian", "steps", "corridor") and t.get("bridge") not in (None, "no") and lay >= 1 and t.get("area") != "yes":
-            elev.append(dict(id=w["id"], nodes=w["nodes"], pts=c, layer=lay, lanes=0, hw=hw, name=t.get("name"), bridge=True,
+            elev.append(dict(id=w["id"], nodes=[n for n in w["nodes"] if n in osm.nodes], pts=c, layer=lay, lanes=0, hw=hw, name=t.get("name"), bridge=True,
                              width=parse_len(t.get("width")) or 3.5, kind="foot"))
             continue
         if hw not in DRIVABLE: continue
@@ -192,7 +198,7 @@ def main():
         if t.get("service") in ("parking_aisle", "driveway", "drive-through"): continue
         if t.get("indoor") == "yes" or t.get("location") == "underground": continue
         a = way_attrs(t)
-        ids = list(w["nodes"]); pts = list(c)
+        ids = [n for n in w["nodes"] if n in osm.nodes]; pts = list(c)     # (coords() skips nodes without a position)
         if a["rev"]: ids.reverse(); pts.reverse()
         a["passage"] = t.get("tunnel") == "building_passage" or t.get("covered") not in (None, "no")
         cur_i, cur_p = [], []

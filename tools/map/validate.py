@@ -3,7 +3,7 @@
 import gzip, os, sys, json, struct, math, glob, collections
 import numpy as np
 from PIL import Image, ImageDraw
-from common import OUT, ROOT, BOUNDS
+from common import OUT, ROOT, BOUNDS, dequantize
 
 ERR = []; WARN = []
 def err(m): ERR.append(m); print("  ERROR:", m)
@@ -14,6 +14,7 @@ KINDS = {"opaque", "glass", "window", "emissive", "skin", "hair", "cutout", "pai
 def load_umsh(name, path=None):
     path = path or os.path.join(OUT, name + ".umsh")
     d = gzip.open(path).read() if path.endswith(".gz") else open(path, "rb").read()
+    if d[:4] == b"UMSQ": d = dequantize(d)
     magic, ver, flags, nv, ni, ns = struct.unpack("<6I", d[:24])
     if magic != 0x48534D55: err(f"{name}: bad magic")
     if ver != 1: err(f"{name}: version {ver}")
@@ -48,7 +49,9 @@ def check_umsh(name, path=None, quiet=False):
     T = I.reshape(-1, 3); P = V["p"][T].astype(np.float64)
     g = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]); ar = np.linalg.norm(g, axis=1)
     agree = (g * V["n"][T[:, 0]]).sum(1) > 0
-    bad = (~agree & (ar > 1e-4)).sum()
+    # slivers (thinner than 5 cm: 2 * area / longest edge) can flip in the UMSQ position quantisation; invisible either way
+    le = np.max([np.linalg.norm(P[:, k] - P[:, (k + 1) % 3], axis=1) for k in range(3)], axis=0)
+    bad = (~agree & (ar > 1e-4) & (ar / np.maximum(le, 1e-9) > 0.05)).sum()
     if bad > 0.002 * len(T): err(f"{name}: {bad} triangles wound against their normals")
     elif bad: warn(f"{name}: {bad} triangles wound against their normals")
     if (ar < 1e-9).sum(): warn(f"{name}: {(ar < 1e-9).sum()} zero-area triangles")
@@ -108,21 +111,34 @@ def check_roads():
     return N, E, P, scc
 
 def check_colliders():
-    d = open(os.path.join(OUT, "colliders.bin"), "rb").read()
+    p = os.path.join(OUT, "colliders.bin")
+    if os.path.exists(p):
+        return check_colliders_blob(open(p, "rb").read(), "colliders.bin", 1)
+    Cs, Ps, base = [], [], 0
+    for f in sorted(os.listdir(os.path.join(OUT, "tiles"))):
+        if f.startswith("col_") and f.endswith(".bin.gz"):
+            C, P = check_colliders_blob(gzip.open(os.path.join(OUT, "tiles", f)).read(), f, 2, quiet=True)
+            C = C.copy(); C["ps"] += base; base += len(P); Cs.append(C); Ps.append(P)
+    if not Cs: err("no colliders"); return None, None
+    C = np.concatenate(Cs); P = np.concatenate(Ps)
+    print(f"collider tiles: {len(Cs)}, {len(C)} polygons, {len(P)} points, heights {C['h'].min():.1f}..{C['h'].max():.1f} m, max pts {C['pc'].max()}")
+    return C, P
+
+def check_colliders_blob(d, label, version, quiet=False):
     magic, ver, npoly, npnt = struct.unpack("<4I", d[:16])
-    if magic != 0x4C4F4355 or ver != 1: err("colliders.bin: bad magic/version")
-    if len(d) != 16 + 28 * npoly + 8 * npnt: err("colliders.bin: size mismatch")
+    if magic != 0x4C4F4355 or ver != version: err(f"{label}: bad magic/version")
+    if len(d) != 16 + 28 * npoly + 8 * npnt: err(f"{label}: size mismatch")
     C = np.frombuffer(d, [("ps", "<u4"), ("pc", "<u4"), ("h", "<f4"), ("bb", "<f4", 4)], npoly, 16)
     P = np.frombuffer(d, "<f4", npnt * 2, 16 + 28 * npoly).reshape(-1, 2)
-    if not np.isfinite(P).all(): err("colliders.bin: NaN")
-    if (C["ps"] + C["pc"]).max() > npnt: err("colliders.bin: range")
-    if C["pc"].max() > 24 or C["pc"].min() < 3: err(f"colliders.bin: point counts {C['pc'].min()}..{C['pc'].max()}")
+    if not np.isfinite(P).all(): err(f"{label}: NaN")
+    if (C["ps"] + C["pc"]).max() > npnt: err(f"{label}: range")
+    if C["pc"].max() > 24 or C["pc"].min() < 3: err(f"{label}: point counts {C['pc'].min()}..{C['pc'].max()}")
     bad = 0
     for c in C:
         p = P[c["ps"]:c["ps"] + c["pc"]]
         if abs(p[:, 0].min() - c["bb"][0]) > 1e-3 or abs(p[:, 1].min() - c["bb"][1]) > 1e-3 or abs(p[:, 0].max() - c["bb"][2]) > 1e-3 or abs(p[:, 1].max() - c["bb"][3]) > 1e-3: bad += 1
-    if bad: err(f"colliders.bin: {bad} wrong AABBs")
-    print(f"colliders.bin: {npoly} polygons, {npnt} points, heights {C['h'].min():.1f}..{C['h'].max():.1f} m, max pts {C['pc'].max()}")
+    if bad: err(f"{label}: {bad} wrong AABBs")
+    if not quiet: print(f"{label}: {npoly} polygons, {npnt} points, heights {C['h'].min():.1f}..{C['h'].max():.1f} m, max pts {C['pc'].max()}")
     return C, P
 
 def seg_dist(P, q):
@@ -144,12 +160,16 @@ def main():
         idx = json.load(open(os.path.join(OUT, meta["tiles"]["index"])))
         if idx["size"] != meta["tiles"]["size"]: err("tile size mismatch")
         biggest = 0
+        # the debug render draws every tile triangle: only for a small map (or UMEDA_DEBUG_FULL=1)
+        keep_tiles = len(idx["tiles"]) <= 120 or bool(os.environ.get("UMEDA_DEBUG_FULL"))
         for key, ms in sorted(idx["tiles"].items()):
             for name, nbytes in ms.items():
-                path = os.path.join(OUT, "tiles", f"{name}_{key.replace(',', '_')}.umsh.gz")
+                if name == "col": continue        # collider tiles: check_colliders
+                path = os.path.join(OUT, "tiles", f"{name}_{key.replace(',', '_')}.{idx.get('format', 'umsh')}.gz")
                 if not os.path.exists(path): err(f"missing tile {path}"); continue
                 r = check_umsh(name, path, quiet=True); tris += len(r[1]) // 3; tex |= r[5]
-                tiled.setdefault(name, []).append(r); biggest = max(biggest, os.path.getsize(path))
+                if keep_tiles: tiled.setdefault(name, []).append(r)
+                biggest = max(biggest, os.path.getsize(path))
         print(f"tiles: {len(idx['tiles'])} cells, {sum(len(v) for v in tiled.values())} meshes, largest {biggest/1e6:.2f} MB gzip")
         if biggest > 6e6: err(f"a tile is {biggest/1e6:.1f} MB (gzip) > 6 MB")
     print(f"total triangles {tris}; map textures referenced ({len(tex)}): {sorted(tex)}")
@@ -178,7 +198,7 @@ def main():
             if not p["name"].get(l): err(f"POI {p['id']} missing name {l}")
         if p["id"] in ids: err("duplicate POI id")
         ids.add(p["id"])
-    print(f"pois.json: {len(pois)} POIs, max distance to a road edge {max(road_dist((p['x'], p['z'])) for p in pois):.1f} m")
+    print(f"pois.json: {len(pois)} POIs, max distance to a road edge {max([road_dist((p['x'], p['z'])) for p in pois] or [0]):.1f} m")
     for p in pois + [dict(id="spawn", edge=meta["spawn"]["edge"])]:
         e = E[p["edge"]]
         if int(e["a"]) not in scc or int(e["b"]) not in scc: err(f"{p['id']} is on an edge outside the strongly-connected core (cannot be reached/left)")
@@ -201,7 +221,7 @@ def main():
             s = os.path.getsize(os.path.join(OUT, f))
         total += s; print(f"   {f:18s} {s/1e6:8.3f} MB")
     print(f"   TOTAL {total/1e6:.2f} MB")
-    budget = 200e6 if meta.get("tiles") else 26e6     # streamed: only the tiles around the car are downloaded
+    budget = 800e6 if meta.get("tiles") else 26e6     # streamed: only the tiles around the car are downloaded
     if total > budget: err(f"map assets total {total/1e6:.1f} MB > {budget/1e6:.0f} MB budget")
 
     # ---------- debug render from the final files

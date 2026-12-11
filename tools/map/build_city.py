@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """city.umsh (+ colliders.bin): buildings from PLATEAU LOD2/LOD1 meshes, OSM extrusions where PLATEAU has none,
 portals where drivable roads pass through buildings."""
-import os, pickle, math, struct, zlib, collections
+import os, pickle, math, struct, zlib, collections, json
 import numpy as np, shapely
 from shapely.geometry import Polygon, box
 from shapely.geometry.polygon import orient
 from shapely.strtree import STRtree
 from shapely.ops import unary_union
-from common import CACHE, OUT, BOUNDS, MeshBuilder
+from common import CACHE, WORK, load_roads, in_core, in_core_xz, CORE, index_lock, OUT, BOUNDS, MeshBuilder, TILE as STILE
 from osmlib import polys, fix
 from build_ground import triangulate
 import landmarks
@@ -171,8 +171,8 @@ class City:
             self.colliders.append((c, float(h)))
 
 def main():
-    B = pickle.load(open(os.path.join(CACHE, "buildings.pkl"), "rb"))
-    R = pickle.load(open(os.path.join(CACHE, "roads.pkl"), "rb"))
+    B = pickle.load(open(os.path.join(WORK, "buildings.pkl"), "rb"))
+    R = load_roads()
     surf = R["surface"]; surf_b = surf.buffer(0.4, quad_segs=2); surf_core = surf.buffer(-1.0)
     shapely.prepare(surf_b); shapely.prepare(surf_core)
     city = City()
@@ -252,16 +252,45 @@ def main():
     extra = landmarks.build(city, B, R)
     print(dict(stats)); print("facades", dict(fstats))
     city.mb.write("city", tiled=True)
-    # colliders.bin
-    with open(os.path.join(OUT, "colliders.bin"), "wb") as fo:
-        npts = sum(len(c) for c, _ in city.colliders)
-        fo.write(struct.pack("<4I", 0x4C4F4355, 1, len(city.colliders), npts))
-        s = 0
-        for c, h in city.colliders:
+    # colliders: per streaming tile (by centroid), version 2 = already cleared of the polygons that a drivable lane
+    # runs through (arcades, station passages -- the sim used to work that out on load), gzip, in tiles/index.json
+    import gzip
+    from shapely.geometry import LineString as _LS
+    lanes = [_LS(e["pts"]).buffer(max(e["width"] * 0.5 - 0.3, 0.5), quad_segs=2) for k, e in enumerate(R["edges"]) if len(e["pts"]) > 1 and R["near"][k]]
+    ltree = STRtree(lanes)
+    tiles_c = collections.defaultdict(list); dropped = 0
+    for c, h in city.colliders:
+        poly = Polygon(c)
+        if not poly.is_valid: poly = poly.buffer(0)
+        if any(lanes[i].intersects(poly) for i in ltree.query(poly)): dropped += 1; continue
+        cx, cz = float(c[:, 0].mean()), float(c[:, 1].mean())
+        tiles_c[(math.floor(cx / STILE), math.floor(cz / STILE))].append((c, h))
+    tdir = os.path.join(OUT, "tiles"); os.makedirs(tdir, exist_ok=True)
+    tiles_c = {t: v for t, v in tiles_c.items() if in_core(*t)}
+    for f in os.listdir(tdir):
+        if f.startswith("col_") and f.endswith(".bin.gz"):
+            p = f[4:-7].split("_")
+            if in_core(int(p[0]), int(p[1])): os.remove(os.path.join(tdir, f))
+    npts = 0; sizes = {}
+    for (tx, tz), cols in sorted(tiles_c.items()):
+        buf = [struct.pack("<4I", 0x4C4F4355, 2, len(cols), sum(len(c) for c, _ in cols))]
+        s_ = 0
+        for c, h in cols:
             c32 = c.astype(np.float32)
-            fo.write(struct.pack("<IIfffff", s, len(c), h, float(c32[:, 0].min()), float(c32[:, 1].min()), float(c32[:, 0].max()), float(c32[:, 1].max()))); s += len(c)
-        for c, h in city.colliders: fo.write(c.astype("<f4").tobytes())
-    print("colliders", len(city.colliders), "points", npts)
-    pickle.dump(dict(footprints=footprints, extra=extra), open(os.path.join(CACHE, "city.pkl"), "wb"), protocol=4)
+            buf.append(struct.pack("<IIfffff", s_, len(c), h, float(c32[:, 0].min()), float(c32[:, 1].min()), float(c32[:, 0].max()), float(c32[:, 1].max()))); s_ += len(c)
+        for c, h in cols: buf.append(c.astype("<f4").tobytes())
+        npts += s_
+        path = os.path.join(tdir, f"col_{tx}_{tz}.bin.gz")
+        with gzip.open(path + ".tmp", "wb", compresslevel=9) as fo: fo.write(b"".join(buf))
+        os.replace(path + ".tmp", path)
+        sizes[f"{tx},{tz}"] = os.path.getsize(path)
+    with index_lock() as index:
+        for key, t in index["tiles"].items():
+            if in_core(*map(int, key.split(","))): t.pop("col", None)
+        for key, sz in sizes.items(): index["tiles"].setdefault(key, {})["col"] = sz
+    if os.path.exists(os.path.join(OUT, "colliders.bin")): os.remove(os.path.join(OUT, "colliders.bin"))
+    print("collider polygons dropped (lanes through them)", dropped)
+    print("colliders", len(city.colliders) - dropped, "points", npts, "tiles", len(tiles_c))
+    pickle.dump(dict(footprints=footprints, extra=extra), open(os.path.join(WORK, "city.pkl"), "wb"), protocol=4)
 if __name__ == "__main__":
     main()

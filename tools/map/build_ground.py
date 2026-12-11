@@ -6,7 +6,7 @@ import mapbox_earcut as earcut
 from shapely.geometry import LineString, Polygon, box, MultiPolygon
 from shapely.geometry.polygon import orient
 from shapely.ops import unary_union
-from common import CACHE, BOUNDS, MeshBuilder
+from common import CACHE, WORK, load_roads, in_core, in_core_xz, CORE, BOUNDS, MeshBuilder
 from osmlib import OSM, polys, parse_len, fix
 
 CH = 200.0
@@ -142,6 +142,7 @@ def markings(mb, mw, my, R):
     stats = collections.Counter()
     stops = []
     for k, e in enumerate(edges):
+        if not R["near"][k]: continue
         pl = Poly(e["pts"]); L = pl.L; w = e["width"]
         if L < 1.0: continue
         def trim(nd):
@@ -225,7 +226,7 @@ def markings(mb, mw, my, R):
     return stops
 
 def main():
-    R = pickle.load(open(os.path.join(CACHE, "roads.pkl"), "rb"))
+    R = load_roads()
     osm = OSM()
     bbox = box(*BB)
     surf = R["surface"]
@@ -249,6 +250,11 @@ def main():
                     or t.get("leisure") == "swimming_pool" and False)
     green = collect(lambda t: t.get("leisure") in ("park", "garden", "playground", "pitch") or t.get("landuse") in ("grass", "forest", "village_green", "recreation_ground", "cemetery", "meadow")
                     or t.get("natural") in ("wood", "scrub", "grassland", "shrubbery"))
+    ap = os.path.join(CACHE, "areas.pkl")       # whole-city relations + the sea (build_areas.py, chunked build)
+    if os.path.exists(ap):
+        A = pickle.load(open(ap, "rb"))
+        water = unary_union([water, shapely.clip_by_rect(A["water"], *bbox.bounds)])
+        green = unary_union([green, shapely.clip_by_rect(A["green"], *bbox.bounds)])
     # parks contain paved plazas: only keep park interiors as grass where not covered by pedestrian areas / footways
     ped_area = collect(lambda t: t.get("highway") in ("pedestrian", "footway") and t.get("area") == "yes")
     foot = []
@@ -295,6 +301,6 @@ def main():
     stops = markings(mb, m_white, m_yellow, R)
     mb.write("ground", tiled=True)
     pickle.dump(dict(water=water, green=green, railbed=railbed, sidewalk=sidewalk, foot=foot, ped=ped_area, stops=stops),
-                open(os.path.join(CACHE, "ground.pkl"), "wb"), protocol=4)
+                open(os.path.join(WORK, "ground.pkl"), "wb"), protocol=4)
 if __name__ == "__main__":
     main()

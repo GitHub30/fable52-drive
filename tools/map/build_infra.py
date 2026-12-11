@@ -6,7 +6,7 @@ import numpy as np, shapely
 from shapely.geometry import LineString, Point, box
 from shapely.geometry.polygon import orient
 from shapely.ops import unary_union
-from common import CACHE, BOUNDS, MeshBuilder
+from common import CACHE, WORK, load_roads, in_core, in_core_xz, CORE, BOUNDS, MeshBuilder
 from osmlib import OSM, parse_len, polys, fix
 from build_ground import Poly, triangulate
 from landmarks import box_between, add_plain
@@ -78,7 +78,7 @@ def pl_project(pl, q):
     return pl.cum[k] + t[k] * pl.sl[k]
 
 def main():
-    R = pickle.load(open(os.path.join(CACHE, "roads.pkl"), "rb"))
+    R = load_roads()
     osm = OSM()
     surf = R["surface"]; surf_b = surf.buffer(1.6); shapely.prepare(surf_b)
     mb = MeshBuilder(200.0)
@@ -219,6 +219,6 @@ def main():
     print(dict(stats))
     mb.write("infra", tiled=True)
     pickle.dump(dict(rail=footprint, decks=[dict(pts=[osm.nodes[n] for n in e["nodes"] if n in osm.nodes], hs=[h[n] for n in e["nodes"] if n in osm.nodes], width=e["width"], kind=e["kind"], hw=e["hw"]) for e in elev]),
-                open(os.path.join(CACHE, "infra.pkl"), "wb"), protocol=4)
+                open(os.path.join(WORK, "infra.pkl"), "wb"), protocol=4)
 if __name__ == "__main__":
     main()

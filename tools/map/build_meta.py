@@ -5,7 +5,8 @@ import numpy as np, shapely
 from shapely.geometry import Point, LineString, box
 from shapely.strtree import STRtree
 from PIL import Image, ImageDraw
-from common import CACHE, OUT, BOUNDS, LAT0, LON0, ll2xz, TILE
+import sys
+from common import CACHE, WORK, in_core_xz, CORE, OUT, BOUNDS, LAT0, LON0, ll2xz, TILE
 from osmlib import OSM, polys
 from build_ground import Poly
 from names import localise, learn as learn_names
@@ -63,14 +64,17 @@ for _id, _k, (_la, _lo), _n in _LL:
     if BOUNDS["minX"] + 30 < _x < BOUNDS["maxX"] - 30 and BOUNDS["minZ"] + 30 < _z < BOUNDS["maxZ"] - 30:
         POIS.append((_id, _k, (round(_x, 1), round(_z, 1)), _n))
 
-def main():
-    R = pickle.load(open(os.path.join(CACHE, "roads.pkl"), "rb")); B = pickle.load(open(os.path.join(CACHE, "buildings.pkl"), "rb"))
-    C = pickle.load(open(os.path.join(CACHE, "city.pkl"), "rb")); G = pickle.load(open(os.path.join(CACHE, "ground.pkl"), "rb"))
-    I = pickle.load(open(os.path.join(CACHE, "infra.pkl"), "rb"))
+def region():
+    """trees, lamps, signals and minimap tiles of the region's own tiles -> WORK/meta_region.json"""
+    R = pickle.load(open(os.path.join(CACHE, "roads.pkl"), "rb")); B = pickle.load(open(os.path.join(WORK, "buildings.pkl"), "rb"))
+    C = pickle.load(open(os.path.join(WORK, "city.pkl"), "rb")); G = pickle.load(open(os.path.join(WORK, "ground.pkl"), "rb"))
+    I = pickle.load(open(os.path.join(WORK, "infra.pkl"), "rb"))
     osm = OSM()
-    learn_names(osm.ways.values())
-    nodes, edges, surf = R["nodes"], R["edges"], R["surface"]
+    nodes, edges = R["nodes"], R["edges"]
+    surf = shapely.clip_by_rect(R["surface"], BB[0] - 50, BB[1] - 50, BB[2] + 50, BB[3] + 50)
     surf_p = surf.buffer(0.3); shapely.prepare(surf_p)
+    near = box(BB[0] - 30, BB[1] - 30, BB[2] + 30, BB[3] + 30); shapely.prepare(near)
+    here = [near.intersects(LineString(e["pts"])) if len(e["pts"]) > 1 else False for e in edges]
     gpolys = [p for b in B["plateau"] for p in polys(b["ground"])]
     gtree = STRtree(gpolys)
     def in_building(x, z):
@@ -80,25 +84,6 @@ def main():
         return BB[0] + 1 < x < BB[2] - 1 and BB[1] + 1 < z < BB[3] - 1 and not surf_p.contains(Point(x, z)) and not in_building(x, z)
     inc = collections.defaultdict(list)
     for k, e in enumerate(edges): inc[e["a"]].append(k); inc[e["b"]].append(k)
-
-    # strongly connected core (respecting one-ways): POIs / spawn must be reachable and leavable
-    adj = collections.defaultdict(list); radj = collections.defaultdict(list)
-    for e in edges:
-        adj[e["a"]].append(e["b"]); radj[e["b"]].append(e["a"])
-        if not e["oneway"]: adj[e["b"]].append(e["a"]); radj[e["a"]].append(e["b"])
-    def reach(g, s):
-        seen = {s}; st = [s]
-        while st:
-            x = st.pop()
-            for y in g[x]:
-                if y not in seen: seen.add(y); st.append(y)
-        return seen
-    hub = max(range(len(nodes)), key=lambda i: len(inc[i])); scc = reach(adj, hub) & reach(radj, hub)
-    in_core = [e["a"] in scc and e["b"] in scc for e in edges]
-    out_len = sum(e["len"] for e, c in zip(edges, in_core) if not c)
-    edge_d = lambda e: min(min(abs(x - BB[0]), abs(x - BB[2]), abs(z - BB[1]), abs(z - BB[3])) for x, z in (e["pts"][0], e["pts"][-1]))
-    print("strongly-connected core: %d/%d nodes; %.0f m of edges outside it (%.0f m of that not touching the bbox border within 150 m)" % (
-        len(scc), len(nodes), out_len, sum(e["len"] for e, c in zip(edges, in_core) if not c and edge_d(e) > 150)))
 
     # ---------------- signals
     # clusters of flagged nodes joined by short edges (dual-carriageway junctions)
@@ -113,6 +98,7 @@ def main():
         if n["flags"]: cl[find(i)].append(i)
     signals = []
     for root, members in cl.items():
+        if not in_core_xz(nodes[min(members)]["x"], nodes[min(members)]["z"]): continue
         mp = np.array([[nodes[i]["x"], nodes[i]["z"]] for i in members])
         for i in members:
             p = np.array([nodes[i]["x"], nodes[i]["z"]])
@@ -144,7 +130,7 @@ def main():
     trees = []; seen = set()
     def add_tree(x, z, h, kind=None):
         key = (round(x / 3), round(z / 3))
-        if key in seen or not free(x, z): return
+        if key in seen or not in_core_xz(x, z) or not free(x, z): return
         seen.add(key); t = dict(x=r2(x), z=r2(z), h=round(h, 1))
         if kind: t["kind"] = kind
         trees.append(t)
@@ -161,6 +147,7 @@ def main():
                 q = ls.interpolate(s); add_tree(q.x, q.y, 6.0 + 3.0 * h01(w["id"], round(s))); s += 8.0
     n_osm_trees = len(trees)
     for k, e in enumerate(edges):        # ginkgo rows along Midosuji; regular street trees along other boulevards
+        if not here[k]: continue
         mid = "御堂筋" in e["name"]
         if not (mid or (e["klass"] == 0 and e["width"] >= 9)): continue
         pl = Poly(e["pts"]); step = 11.0 if mid else 16.0
@@ -174,65 +161,16 @@ def main():
     # ---------------- lamps
     lamps = []
     for k, e in enumerate(edges):
-        if e["klass"] > 2 or e["len"] < 30: continue
+        if e["klass"] > 2 or e["len"] < 30 or not here[k]: continue
         pl = Poly(e["pts"]); s = 14.0 + 10.0 * h01(k); side = 1
         while s < pl.L - 12.0:
             p, n, t = pl.at(s)
             sides = (1,) if e["oneway"] and e["width"] < 9 else (side,)
             for sgn in sides:
                 c = p + n * sgn * (e["width"] / 2 + 0.7)
-                if free(c[0], c[1]):
+                if in_core_xz(c[0], c[1]) and free(c[0], c[1]):
                     lamps.append(dict(x=r2(c[0]), z=r2(c[1]), headingDeg=r2(heading(-n[0] * sgn, -n[1] * sgn))))
             side = -side; s += 35.0 if (e["oneway"] and e["width"] < 9) else 17.5
-    props = dict(signals=signals, trees=trees, lamps=lamps,
-                 notes="signals: headingDeg = compass direction the lamp face points (towards the approaching driver), node = roads.bin node index, "
-                       "edge = approach edge index. lamps: headingDeg = direction of the arm (towards the carriageway). trees: h = height in metres.")
-    json.dump(props, open(os.path.join(OUT, "props.json"), "w"), ensure_ascii=False, separators=(",", ":"))
-    print("props: signals", len(signals), "trees", len(trees), "(OSM", n_osm_trees, ") lamps", len(lamps))
-
-    # ---------------- POIs (snapped beside the nearest drivable edge)
-    lines = [LineString(e["pts"]) for e in edges]
-    ltree = STRtree(lines)
-    def find_bldg(sub):
-        for b in B["plateau"]:
-            nm = (b["osm"].get("name") or "") + "|" + (b["name"] or "")
-            if sub in nm: return (b["full"].centroid.x, b["full"].centroid.y)
-        return None
-    pois = []
-    for pid, kind, target, name in POIS:
-        if target is None:
-            target = find_bldg({"sonezaki_police": "曽根崎警察署", "hilton_osaka": "ヒルトン"}[pid]) or {"sonezaki_police": (560, 150), "hilton_osaka": (-40, 290)}[pid]
-        tp = Point(target)
-        # prefer real streets (not tiny alleys) within reach
-        for rad in (260, 600, 1200):
-            cands = sorted(((lines[i].distance(tp) + (25 if edges[i]["width"] < 4.5 else 0) + (15 if edges[i].get("passage") else 0), i) for i in ltree.query(tp.buffer(rad)) if in_core[i]))
-            if cands: break
-        if not cands: print("  poi", pid, "no road nearby: skipped"); continue
-        d, i = cands[0]; ls = lines[i]; e = edges[i]
-        s = ls.project(tp); q = ls.interpolate(s)
-        v = np.array([tp.x - q.x, tp.y - q.y]); dist = np.hypot(*v)
-        off = min(max(e["width"] / 2 - 1.6, 0.0), dist)
-        c = np.array([q.x, q.y]) + (v / dist * off if dist > 1e-6 else 0)
-        pois.append(dict(id=pid, kind=kind, x=r2(c[0]), z=r2(c[1]), name=name, target=dict(x=r2(target[0]), z=r2(target[1])), edge=int(i)))
-        print("  poi %-22s road-dist %5.1f m  edge klass %d  %s" % (pid, dist, e["klass"], e["name"]))
-    json.dump(pois, open(os.path.join(OUT, "pois.json"), "w"), ensure_ascii=False, indent=1)
-
-    # ---------------- spawn
-    best = None
-    for k, e in enumerate(edges):
-        if e["klass"] > 2 or e["lanes"] < 2 or e["len"] < 90 or e.get("passage") or not in_core[k]: continue
-        pl = Poly(e["pts"]); p, n, t = pl.at(pl.L * 0.3)
-        d = math.hypot(p[0] + 20, p[1] - 150)
-        if nodes[e["a"]]["flags"] and pl.L * 0.3 < 25: continue
-        sc = d - e["width"] * 4
-        if best is None or sc < best[0]: best = (sc, k, p, n, t)
-    _, k, p, n, t = best; e = edges[k]
-    lane_w = (e["width"] - 1.0) / e["lanes"]
-    off = (e["width"] / 2 - 0.5 - lane_w / 2) if e["oneway"] else (e["width"] / 2 - 0.5 - lane_w / 2)
-    sp = p + n * off
-    spawn = dict(x=r2(sp[0]), z=r2(sp[1]), headingDeg=r2(heading(t[0], t[1])), edge=int(k))
-    print("spawn", spawn, e["name"], "lanes", e["lanes"], "width", round(e["width"], 1), "oneway", e["oneway"])
-
     # ---------------- minimap
     # Draw ops are collected once (with world bounds), then rendered into one overview image and, for the HUD,
     # one ~1 m/px image per streaming tile (only the ops that touch it).
@@ -247,8 +185,8 @@ def main():
     addfill(G["green"], (44, 74, 56)); addfill(G["water"], (46, 84, 122))
     addfill(G["sidewalk"], (50, 54, 61))
     for major in (False, True):
-        for e in edges:
-            if (e["klass"] <= 2) != major: continue
+        for k, e in enumerate(edges):
+            if (e["klass"] <= 2) != major or not here[k]: continue
             col = (128, 134, 146) if e["klass"] == 0 else ((112, 118, 130) if major else (88, 93, 104))
             op(e["pts"], "road", (e["pts"], e["width"], 3 if major else 2, col))
     for geom, h, kind in sorted(C["footprints"] + C["extra"].get("footprints", []), key=lambda f: f[1]):
@@ -296,24 +234,124 @@ def main():
                     for (x, z) in T([pts[0], pts[-1]]): d.ellipse([x - r, z - r, x + r, z + r], fill=col)
         return im.resize((W, H), Image.LANCZOS)
 
-    S = 2048
-    ow = BB[2] - BB[0]; oh = BB[3] - BB[1]
-    OW, OH = (S, int(round(S * oh / ow))) if ow >= oh else (int(round(S * ow / oh)), S)
-    im = render(BB[0], BB[1], BB[2], BB[3], OW, OH, SS=1)
-    im.save(os.path.join(OUT, "minimap.webp"), "WEBP", quality=86, method=6)
-    print("minimap", im.size, os.path.getsize(os.path.join(OUT, "minimap.webp")), "bytes")
+    in_core = lambda tx, tz: in_core_xz(tx * TILE + 1, tz * TILE + 1)
     MMPX = 640           # pixels per tile edge (800 m tiles -> 1.25 m/px)
     os.makedirs(os.path.join(OUT, "tiles"), exist_ok=True)
     mm_tiles, tot = [], 0
     for tx in range(math.floor(BB[0] / TILE), math.floor(BB[2] / TILE) + 1):
         for tz in range(math.floor(BB[1] / TILE), math.floor(BB[3] / TILE) + 1):
             x0, z0 = tx * TILE, tz * TILE
-            if not any(o[2] >= x0 and o[0] <= x0 + TILE and o[3] >= z0 and o[1] <= z0 + TILE for o in ops if o[4] == "road"): continue
+            if not in_core(tx, tz) or not any(o[2] >= x0 and o[0] <= x0 + TILE and o[3] >= z0 and o[1] <= z0 + TILE for o in ops if o[4] == "road"): continue
             tim = render(x0, z0, x0 + TILE, z0 + TILE, MMPX, MMPX)
             fn = os.path.join(OUT, "tiles", f"mm_{tx}_{tz}.webp")
             tim.save(fn, "WEBP", quality=80, method=6); tot += os.path.getsize(fn)
             mm_tiles.append(f"{tx},{tz}")
     print("minimap tiles", len(mm_tiles), tot, "bytes")
+
+    def find_bldg(sub):
+        for b in B["plateau"]:
+            nm = (b["osm"].get("name") or "") + "|" + (b["name"] or "")
+            if sub in nm and in_core_xz(b["full"].centroid.x, b["full"].centroid.y): return (b["full"].centroid.x, b["full"].centroid.y)
+        return None
+    found = {pid: find_bldg(sub) for pid, sub in (("sonezaki_police", "曽根崎警察署"), ("hilton_osaka", "ヒルトン"))}
+    json.dump(dict(signals=signals, trees=trees, lamps=lamps, mm=mm_tiles, found={k: v for k, v in found.items() if v}),
+              open(os.path.join(WORK, "meta_region.json"), "w"), separators=(",", ":"))
+    print("region props: signals", len(signals), "trees", len(trees), "(OSM", n_osm_trees, ") lamps", len(lamps), "minimap tiles", len(mm_tiles))
+
+def global_():
+    """merge the regions (UMEDA_REGIONS="dir:dir:..", default WORK): props.json, pois.json, minimap.webp, map.json"""
+    R = pickle.load(open(os.path.join(CACHE, "roads.pkl"), "rb"))
+    osm = OSM(bbox=None, keep=lambda t: bool(t.get("highway")))
+    learn_names(osm.ways.values()); del osm
+    nodes, edges = R["nodes"], R["edges"]
+    inc = collections.defaultdict(list)
+    for k, e in enumerate(edges): inc[e["a"]].append(k); inc[e["b"]].append(k)
+    signals, trees, lamps, mm_tiles, found = [], [], [], [], {}
+    for wd in (os.environ.get("UMEDA_REGIONS") or WORK).split(":"):
+        m = json.load(open(os.path.join(wd, "meta_region.json")))
+        signals += m["signals"]; trees += m["trees"]; lamps += m["lamps"]; mm_tiles += m["mm"]; found.update(m["found"])
+    props = dict(signals=signals, trees=trees, lamps=lamps,
+                 notes="signals: headingDeg = compass direction the lamp face points (towards the approaching driver), node = roads.bin node index, "
+                       "edge = approach edge index. lamps: headingDeg = direction of the arm (towards the carriageway). trees: h = height in metres.")
+    json.dump(props, open(os.path.join(OUT, "props.json"), "w"), ensure_ascii=False, separators=(",", ":"))
+    print("props: signals", len(signals), "trees", len(trees), "lamps", len(lamps))
+
+    # strongly connected core (respecting one-ways): POIs / spawn must be reachable and leavable
+    adj = collections.defaultdict(list); radj = collections.defaultdict(list)
+    for e in edges:
+        adj[e["a"]].append(e["b"]); radj[e["b"]].append(e["a"])
+        if not e["oneway"]: adj[e["b"]].append(e["a"]); radj[e["a"]].append(e["b"])
+    def reach(g, s):
+        seen = {s}; st = [s]
+        while st:
+            x = st.pop()
+            for y in g[x]:
+                if y not in seen: seen.add(y); st.append(y)
+        return seen
+    hub = max(range(len(nodes)), key=lambda i: len(inc[i])); scc = reach(adj, hub) & reach(radj, hub)
+    in_core = [e["a"] in scc and e["b"] in scc for e in edges]
+    out_len = sum(e["len"] for e, c in zip(edges, in_core) if not c)
+    edge_d = lambda e: min(min(abs(x - BB[0]), abs(x - BB[2]), abs(z - BB[1]), abs(z - BB[3])) for x, z in (e["pts"][0], e["pts"][-1]))
+    print("strongly-connected core: %d/%d nodes; %.0f m of edges outside it (%.0f m of that not touching the bbox border within 150 m)" % (
+        len(scc), len(nodes), out_len, sum(e["len"] for e, c in zip(edges, in_core) if not c and edge_d(e) > 150)))
+
+    # ---------------- POIs (snapped beside the nearest drivable edge)
+    lines = [LineString(e["pts"]) for e in edges]
+    ltree = STRtree(lines)
+    pois = []
+    for pid, kind, target, name in POIS:
+        if target is None:
+            target = found.get(pid) or {"sonezaki_police": (560, 150), "hilton_osaka": (-40, 290)}[pid]
+        tp = Point(target)
+        # prefer real streets (not tiny alleys) within reach
+        for rad in (260, 600, 1200):
+            cands = sorted(((lines[i].distance(tp) + (25 if edges[i]["width"] < 4.5 else 0) + (15 if edges[i].get("passage") else 0), i) for i in ltree.query(tp.buffer(rad)) if in_core[i]))
+            if cands: break
+        if not cands: print("  poi", pid, "no road nearby: skipped"); continue
+        d, i = cands[0]; ls = lines[i]; e = edges[i]
+        s = ls.project(tp); q = ls.interpolate(s)
+        v = np.array([tp.x - q.x, tp.y - q.y]); dist = np.hypot(*v)
+        off = min(max(e["width"] / 2 - 1.6, 0.0), dist)
+        c = np.array([q.x, q.y]) + (v / dist * off if dist > 1e-6 else 0)
+        pois.append(dict(id=pid, kind=kind, x=r2(c[0]), z=r2(c[1]), name=name, target=dict(x=r2(target[0]), z=r2(target[1])), edge=int(i)))
+        print("  poi %-22s road-dist %5.1f m  edge klass %d  %s" % (pid, dist, e["klass"], e["name"]))
+    json.dump(pois, open(os.path.join(OUT, "pois.json"), "w"), ensure_ascii=False, indent=1)
+
+    # ---------------- spawn
+    best = None
+    for k, e in enumerate(edges):
+        if e["klass"] > 2 or e["lanes"] < 2 or e["len"] < 90 or e.get("passage") or not in_core[k]: continue
+        pl = Poly(e["pts"]); p, n, t = pl.at(pl.L * 0.3)
+        d = math.hypot(p[0] + 20, p[1] - 150)
+        if nodes[e["a"]]["flags"] and pl.L * 0.3 < 25: continue
+        sc = d - e["width"] * 4
+        if best is None or sc < best[0]: best = (sc, k, p, n, t)
+    _, k, p, n, t = best; e = edges[k]
+    lane_w = (e["width"] - 1.0) / e["lanes"]
+    off = (e["width"] / 2 - 0.5 - lane_w / 2) if e["oneway"] else (e["width"] / 2 - 0.5 - lane_w / 2)
+    sp = p + n * off
+    spawn = dict(x=r2(sp[0]), z=r2(sp[1]), headingDeg=r2(heading(t[0], t[1])), edge=int(k))
+    print("spawn", spawn, e["name"], "lanes", e["lanes"], "width", round(e["width"], 1), "oneway", e["oneway"])
+
+    # ---------------- overview minimap, stitched from the per-tile images
+    f = landmarks.FERRIS
+    S = 2048
+    ow = BB[2] - BB[0]; oh = BB[3] - BB[1]
+    OW, OH = (S, int(round(S * oh / ow))) if ow >= oh else (int(round(S * ow / oh)), S)
+    BG = (38, 41, 47)
+    im = Image.new("RGB", (OW, OH), BG); kx = OW / ow; kz = OH / oh
+    for key in mm_tiles:
+        tx, tz = map(int, key.split(","))
+        x0, z0 = int(round((tx * TILE - BB[0]) * kx)), int(round((tz * TILE - BB[1]) * kz))
+        x1, z1 = int(round(((tx + 1) * TILE - BB[0]) * kx)), int(round(((tz + 1) * TILE - BB[1]) * kz))
+        t = Image.open(os.path.join(OUT, "tiles", f"mm_{tx}_{tz}.webp")).convert("RGB").resize((x1 - x0, z1 - z0), Image.LANCZOS)
+        im.paste(t, (x0, z0))
+    im.save(os.path.join(OUT, "minimap.webp"), "WEBP", quality=86, method=6)
+    print("minimap", im.size, os.path.getsize(os.path.join(OUT, "minimap.webp")), "bytes")
+    mm_tiles.sort(key=lambda k: tuple(map(int, k.split(","))))
+    tdir = os.path.join(OUT, "tiles")
+    for fn in os.listdir(tdir):       # stale tiles (an earlier, larger build)
+        if fn.startswith("mm_") and fn.endswith(".webp") and fn[3:-5].replace("_", ",") not in mm_tiles: os.remove(os.path.join(tdir, fn))
 
     # ---------------- map.json
     meta = dict(
@@ -332,5 +370,8 @@ def main():
     json.dump(meta, open(os.path.join(OUT, "map.json"), "w"), ensure_ascii=False, indent=1)
     missing = [n for n in R["names"] if n and localise(n)["en"] == n]
     print("street names", len(R["names"]) - 1, "untranslated:", missing)
+def main():
+    if "--global" not in sys.argv: region()
+    if CORE is None or "--global" in sys.argv: global_()
 if __name__ == "__main__":
     main()

@@ -2,11 +2,11 @@
 """Quick top-down debug render of cached intermediate data (roads + footprints)."""
 import os, pickle, sys
 from PIL import Image, ImageDraw
-from common import CACHE, BOUNDS
+from common import CACHE, WORK, in_core, in_core_xz, CORE, BOUNDS
 from osmlib import polys
 S = 2400
 def main(out="/tmp/umeda/debug_cache.png", crop=None):
-    b = pickle.load(open(os.path.join(CACHE, "buildings.pkl"), "rb")); r = pickle.load(open(os.path.join(CACHE, "roads.pkl"), "rb"))
+    b = pickle.load(open(os.path.join(WORK, "buildings.pkl"), "rb")); r = pickle.load(open(os.path.join(CACHE, "roads.pkl"), "rb"))
     x0, z0, x1, z1 = crop or (BOUNDS["minX"], BOUNDS["minZ"], BOUNDS["maxX"], BOUNDS["maxZ"])
     k = S / max(x1 - x0, z1 - z0)
     T = lambda p: ((p[0] - x0) * k, (p[1] - z0) * k)

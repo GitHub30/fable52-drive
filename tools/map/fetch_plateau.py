@@ -9,15 +9,8 @@ import json, math, os, sys, urllib.request
 from common import CACHE, BBOX_FETCH
 
 CATALOG = "https://api.plateauview.mlit.go.jp/datacatalog/plateau-datasets"
-# Osaka-shi wards in the bbox: LOD2 (untextured, with LOD1 fallback inside) where PLATEAU has it, else LOD1
-DATASETS = ["27127_bldg_lod2_no_texture",   # Kita-ku (Umeda)
-            "27128_bldg_lod2_no_texture",   # Chuo-ku (Honmachi, Namba, Osaka Castle)
-            "27123_bldg_lod2_no_texture",   # Yodogawa-ku (Shin-Osaka west)
-            "27114_bldg_lod2_no_texture",   # Higashiyodogawa-ku (Shin-Osaka east)
-            "27102_bldg_lod2_no_texture",   # Miyakojima-ku
-            "27115_bldg_lod2_no_texture",   # Higashinari-ku
-            "27118_bldg_lod2_no_texture",   # Joto-ku
-            "27103_bldg_lod1", "27106_bldg_lod1", "27111_bldg_lod1", "27109_bldg_lod1", "27119_bldg_lod1"]  # Fukushima, Nishi, Naniwa, Tennoji, Abeno
+# the 24 wards of Osaka-shi (27102 .. 27128): untextured LOD2 (with LOD1 fallback inside) where PLATEAU has it, else LOD1
+WARDS = [102, 103, 104, 106, 107, 108, 109, 111, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128]
 UA = {"User-Agent": "umeda-map-pipeline/1.0"}
 
 def get(url, path, timeout=300):
@@ -36,7 +29,8 @@ def main():
     ds = ds["datasets"] if isinstance(ds, dict) else ds
     byid = {d["id"]: d for d in ds}
     S, W, N, E = [math.radians(v) for v in BBOX_FETCH]
-    for did in DATASETS:
+    datasets = [f"27{w}_bldg_lod2_no_texture" if f"27{w}_bldg_lod2_no_texture" in byid else f"27{w}_bldg_lod1" for w in WARDS]
+    for did in datasets:
         d = byid[did]; base = d["url"].rsplit("/", 1)[0]
         ddir = os.path.join(pdir, did); os.makedirs(ddir, exist_ok=True)
         get(d["url"], os.path.join(ddir, "tileset.json"))

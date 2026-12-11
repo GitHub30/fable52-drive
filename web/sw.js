@@ -11,7 +11,7 @@ const SHELL = `kd-shell-${VERSION}`;
 const RUNTIME = `kd-runtime-${VERSION}`;
 const PRECACHE = [
   './', ...LANG_PAGES, 'manifest.webmanifest', 'css/game.css',
-  'js/boot.js', 'js/config.js', 'js/i18n.js', 'js/app.js', 'js/hud.js', 'js/akari.js', 'js/akari-offline.js', 'js/persona.js',
+  'js/boot.js', 'js/config.js', 'js/i18n.js', 'js/app.js', 'js/hud.js', 'js/mapview.js', 'js/akari.js', 'js/akari-offline.js', 'js/persona.js',
   'js/live.js', 'js/mic-worklet.js', 'js/auth.js', 'js/missions.js', 'js/scores.js', 'js/nick.js', 'css/missions.css',
   'js/locales/ja.js', 'js/locales/en.js', 'js/locales/zh.js', 'js/locales/ko.js', 'js/locales/vi.js',
   'icons/favicon.svg', 'icons/icon-192.png', 'assets/ui/akari-portrait.webp', 'assets/ui/title-bg-800.webp',

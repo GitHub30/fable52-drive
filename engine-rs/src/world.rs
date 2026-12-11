@@ -747,6 +747,8 @@ impl World {
         if d.len() < 16 || rd_u32(d, 0) != 0x4C4F_4355 {
             return false;
         }
+        // version 2: the pipeline has already removed the polygons that a drivable lane runs through
+        let cleared = rd_u32(d, 4) >= 2;
         let (nc, pc) = (rd_u32(d, 8) as usize, rd_u32(d, 12) as usize);
         if d.len() < 16 + nc * 28 + pc * 8 {
             return false;
@@ -796,7 +798,7 @@ impl World {
         }
         // Roads that pass through/under a footprint (arcades, station passages): disable those
         // colliders so the car never meets an invisible wall on a drivable lane.
-        for ei in 0..self.edges.len() {
+        for ei in 0..if cleared { 0 } else { self.edges.len() } {
             let len = self.edges[ei].len;
             let hw = self.edges[ei].width * 0.5 - 0.3;
             let steps = (len / 2.5) as usize + 1;

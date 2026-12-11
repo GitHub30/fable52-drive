@@ -7,7 +7,7 @@ the simulation keys signals by node. Needs numpy + shapely.
 """
 import os, struct, json, math, collections
 import numpy as np
-R=os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'web', 'assets', 'map') + os.sep
+R=(os.environ.get('UMEDA_OUT') or os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'web', 'assets', 'map')) + os.sep
 def load():
     b=open(R+'roads.bin','rb').read()
     mg,ver,nn,ne,npnt,_=struct.unpack_from('<6I',b,0); o=24
@@ -21,12 +21,15 @@ def load():
     for e in edges:
         e['pts']=pts[e['ps']:e['ps']+e['pc']]
         e['len']=float(np.sum(np.linalg.norm(np.diff(e['pts'],axis=0),axis=1)))
-    c=open(R+'colliders.bin','rb').read()
-    _,_,pc,ptc=struct.unpack_from('<4I',c,0); o=16; polys=[]
-    hdr=[]
-    for i in range(pc): hdr.append(struct.unpack_from('<IIf4f',c,o)); o+=28
-    cp=np.frombuffer(c,dtype='<f4',count=ptc*2,offset=o).reshape(-1,2)
-    for s,n,h,*bb in hdr: polys.append((cp[s:s+n],bb))
+    import glob, gzip
+    blobs=[open(R+'colliders.bin','rb').read()] if os.path.exists(R+'colliders.bin') else [gzip.open(f).read() for f in sorted(glob.glob(R+'tiles/col_*.bin.gz'))]
+    polys=[]
+    for c in blobs:
+        _,_,pc,ptc=struct.unpack_from('<4I',c,0); o=16
+        hdr=[]
+        for i in range(pc): hdr.append(struct.unpack_from('<IIf4f',c,o)); o+=28
+        cp=np.frombuffer(c,dtype='<f4',count=ptc*2,offset=o).reshape(-1,2)
+        for s,n,h,*bb in hdr: polys.append((cp[s:s+n],bb))
     props=json.load(open(R+'props.json'))
     return nodes,edges,polys,props
 
@@ -49,8 +52,9 @@ for e in edges:
 cl=collections.defaultdict(list)
 for i,n in enumerate(nodes):
     if n[2]&1: cl[find(i)].append(i)
-road=prep(unary_union([LineString(e['pts']).buffer(e['width']/2+0.4) for e in edges if len(e['pts'])>1]))
-ok=lambda c: not road.contains(Point(*c)) and not inb(c)
+rbuf=[LineString(e['pts']).buffer(e['width']/2+0.4) for e in edges if len(e['pts'])>1]; rtree=STRtree(rbuf)
+onroad=lambda c: any(rbuf[j].contains(Point(*c)) for j in rtree.query(Point(*c)))
+ok=lambda c: not onroad(c) and not inb(c)
 out=json.loads(json.dumps(props)); moved=0; kept=[]
 for si,s in enumerate(props['signals']):
     i,k=s['node'],s['edge']; e=edges[k]; P=e['pts'] if e['b']==i else e['pts'][::-1]

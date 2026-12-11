@@ -4,6 +4,7 @@ import { K, store, ROOT, MIC_LANGS, DRIVER_NAME_MAX, LIVE_VOICES, liveVoice, voi
 import { t, getLang, applyI18n, onLangChange, pickName, customDriverName } from './i18n.js';
 import { cleanName } from './persona.js';
 import { GAME_HTML, Hud } from './hud.js';
+import { MapView } from './mapview.js';
 import { Akari } from './akari.js';
 import { offlineLine } from './akari-offline.js';
 import * as auth from './auth.js';
@@ -302,12 +303,13 @@ function run(g, on) {
     if (k === 'Escape') {
       if (!$('msg').hidden || g.mission?.modalOpen) return;
       if (!$('dest-sheet').hidden) closeDest();
+      else if (!$('map-sheet').hidden) closeMap();
       else if (g.sheetOpen) closeSheet();
       else if (onControl) ae.blur();
       else openSheet();
       e.preventDefault(); return;
     }
-    const modal = g.sheetOpen || !$('msg').hidden || !$('dest-sheet').hidden || !$('loading').hidden || !!g.mission?.modalOpen || !!game.querySelector('[role=listbox]:not([hidden])');
+    const modal = g.sheetOpen || !$('msg').hidden || !$('dest-sheet').hidden || !$('map-sheet').hidden || !$('loading').hidden || !!g.mission?.modalOpen || !!game.querySelector('[role=listbox]:not([hidden])');
     if (onControl || modal) return;
     if (k === 'a' || k === 'd') { setSteer(k === 'a' ? -1 : 1); e.preventDefault(); return; }
     // Space is the handbrake while driving, unless a control has keyboard focus or a dialog is open (handled above).
@@ -398,7 +400,7 @@ function run(g, on) {
   /** Hint + cursor: shown while Pointer Lock is usable with a mouse, the game runs and the view is not locked. */
   g.syncLock = () => {
     const mouse = lk.ok && finePointer.matches;
-    const show = mouse && !lk.on && !g.paused && !g.sheetOpen && !g.mission?.modalOpen && $('dest-sheet').hidden && $('msg').hidden && $('loading').hidden;
+    const show = mouse && !lk.on && !g.paused && !g.sheetOpen && !g.mission?.modalOpen && $('dest-sheet').hidden && $('map-sheet').hidden && $('msg').hidden && $('loading').hidden;
     if (show === lk.hint) return;
     lk.hint = show; $('lock-hint').hidden = !show; game.classList.toggle('plock', mouse);
   };
@@ -430,7 +432,7 @@ function run(g, on) {
   $('sheet').addEventListener('pointerdown', (e) => { if (e.target === $('sheet')) closeSheet(); });
   $('quit').onclick = () => quit();
   $('s-fs').onclick = () => (fsElement() ? exitFullscreen() : enterFullscreen());
-  trapFocus($('sheet')); trapFocus($('dest-sheet')); trapFocus($('msg'));
+  trapFocus($('sheet')); trapFocus($('dest-sheet')); trapFocus($('map-sheet')); trapFocus($('msg'));
 
   function refreshSheet() {
     for (const r of game.querySelectorAll('input[name=theme]')) r.checked = r.value === g.boot.getTheme();
@@ -559,6 +561,34 @@ function run(g, on) {
     closeDest();
   });
 
+  // ── city map (tap the minimap) ──
+  let mapView = null;
+  function pickDest(id) {
+    eng.setDestination(id);
+    g.state = eng.getState(); hud.update(g.state, performance.now());
+    const p = id && eng.pois?.find((x) => x.id === id);
+    hud.toast(id ? t('dest_set', { name: pickName(p?.name) || id }) : t('hud_free'), 'good');
+    akari.narrate({ type: 'destination', poiId: id });
+  }
+  function openMap() {
+    if (g.boot.mission) return;  // missions set their own destinations
+    g.mapFocus = d.activeElement; releaseLock();
+    $('map-sheet').hidden = false; $('hud').inert = true; $('sheet').inert = true;
+    mapView ||= new MapView({ canvas: $('map-cv'), eng, assetsBase: ASSETS, getState: () => g.state || eng.getState(),
+      onPick: (id) => { pickDest(id); closeMap(); } });
+    mapView.show();
+    $('map-close').focus();
+  }
+  function closeMap() {
+    if ($('map-sheet').hidden) return;
+    mapView?.hide();
+    $('map-sheet').hidden = true; $('sheet').inert = false; $('hud').inert = g.sheetOpen;
+    (g.mapFocus?.isConnected ? g.mapFocus : $('mm-wrap')).focus?.();
+  }
+  $('mm-wrap').onclick = openMap; $('map-close').onclick = closeMap;
+  $('map-in').onclick = () => mapView?.zoomBy(1.6); $('map-out').onclick = () => mapView?.zoomBy(1 / 1.6); $('map-me').onclick = () => mapView?.recenter();
+  $('map-sheet').addEventListener('pointerdown', (e) => { if (e.target === $('map-sheet')) closeMap(); });
+
   // ── lifecycle ──
   on(d, 'visibilitychange', () => {
     if (d.hidden) { setPaused(true); releaseLock(); } else { if (!g.sheetOpen) setPaused(false); g.screen.acquireWake(); }
@@ -630,7 +660,7 @@ function gpuLost(g) {
   cancelAnimationFrame(g.raf); g.paused = true;
   try { g.akari?.dispose(); } catch { /* noop */ }
   try { g.eng?.dispose(); } catch { /* noop */ }
-  for (const id of ['sheet', 'dest-sheet', 'fs-prompt']) { const el = $(id); if (el) { el.hidden = true; el.inert = false; } }
+  for (const id of ['sheet', 'dest-sheet', 'map-sheet', 'fs-prompt']) { const el = $(id); if (el) { el.hidden = true; el.inert = false; } }
   g.sheetOpen = false;
   const boot = g.boot;
   showMessage('err_title', `<p>${esc(t('err_gpu_lost'))}</p>`, {

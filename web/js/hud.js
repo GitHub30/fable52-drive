@@ -30,6 +30,9 @@ export const ICON = {
   send: P('<path d="M4 12 20 4l-5 16-3.500-6.500z"/>'),
   pad: P('<rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.500"/>'),
   x: P('<path d="M6 6l12 12M18 6 6 18"/>'),
+  plus: P('<path d="M12 5v14M5 12h14"/>'),
+  minus: P('<path d="M5 12h14"/>'),
+  locate: P('<circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.600" fill="currentColor"/><path d="M12 2.500V6m0 12v3.500M2.500 12H6m12 0h3.500"/>'),
 };
 
 /** Microphone language choices, named in their own language (Settings). */
@@ -42,7 +45,7 @@ export const GAME_HTML = `
 <canvas class="cv" id="cv" tabindex="-1"></canvas>
 <div class="hud" id="hud">
   <div class="tl">
-    <div class="mm" id="mm-wrap"><canvas id="mm" width="132" height="132" role="img" data-i18n-aria="hud_minimap"></canvas></div>
+    <button type="button" class="mm" id="mm-wrap" data-i18n-aria="map_open"><canvas id="mm" width="132" height="132" role="img" data-i18n-aria="hud_minimap"></canvas></button>
     <div class="tl-col">
       <div class="glass street" id="street" aria-live="off"></div>
       <button type="button" class="glass dest" id="dest-btn" data-i18n-aria="hud_dest_pick">${ICON.pin}<span id="dest-name"></span><b id="dest-dist"></b></button>
@@ -181,6 +184,15 @@ export const GAME_HTML = `
     </div>
     <div class="row end"><button type="button" class="btn" id="s-mretry" data-i18n="m_retry" hidden></button><button type="button" class="btn" id="s-fs">${ICON.fs}<span data-i18n="fs_enter"></span></button><button type="button" class="btn danger" id="quit" data-i18n="quit"></button></div>
     <p class="attr" id="attr"></p>
+  </div>
+</div>
+
+<div class="overlay sheet mapsheet" id="map-sheet" role="dialog" aria-modal="true" aria-labelledby="map-title" hidden>
+  <div class="glass card map-card">
+    <div class="sheet-head"><h2 id="map-title" data-i18n="map_title"></h2>
+      <div class="map-btns"><button type="button" class="hbtn glass" id="map-out" data-i18n-aria="map_zoom_out">${ICON.minus}</button><button type="button" class="hbtn glass" id="map-in" data-i18n-aria="map_zoom_in">${ICON.plus}</button><button type="button" class="hbtn glass" id="map-me" data-i18n-aria="map_center">${ICON.locate}</button><button type="button" class="hbtn glass" id="map-close" data-i18n-aria="close">${ICON.x}</button></div></div>
+    <canvas id="map-cv" class="map-cv" role="img" data-i18n-aria="map_title"></canvas>
+    <p class="map-hint" data-i18n="map_hint"></p>
   </div>
 </div>
 

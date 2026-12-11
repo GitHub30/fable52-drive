@@ -27,6 +27,7 @@ const TREE_SPECIES = ['broad', 'cherry'];
 const TREE_CHERRY = 0.12;     // share of the untyped street trees drawn as cherry
 const TREE_FAR = 700;         // trees beyond this are not drawn at all (the pool holds the nearest TREE_POOL per species)
 const TREE_POOL = 5000;
+const TREE_CELL = 250;         // grid cell (m) the trees are bucketed in
 const TREE_NEAR = 60;         // trees closer than this to the camera use the leaf-card mesh, the rest the impostor
 const NPC_NEAR2 = 55 * 55;   // NPCs closer than this to the player car use the detailed mesh
 const LENS_X = [3.0, 3.7, 4.4], LENS_Y = 5.55, LENS_Z = 0.165; // signal lamp centres in the signal mesh's space
@@ -90,7 +91,7 @@ async function build(canvas, opts, gpu) {
   progress(0.06, 'map');
   const [mapInfo0, pois0, props0, roads, colliders] = await Promise.all([
     fetchJson(`${base}map/map.json`, true), fetchJson(`${base}map/pois.json`, true), fetchJson(`${base}map/props.json`, true),
-    fetchBuf(`${base}map/roads.bin`), fetchBuf(`${base}map/colliders.bin`, true),
+    fetchBuf(`${base}map/roads.bin`), fetchBuf(`${base}map/colliders.bin`, true).catch(() => null),
   ]);
   const mapInfo = mapInfo0 || { meshes: ['ground', 'city'], streetNames: [''], spawn: { x: 0, z: 60, headingDeg: 90 } };
   const pois = pois0 || [];
@@ -225,20 +226,21 @@ async function build(canvas, opts, gpu) {
     // per species: all instances in one slot range; draw() reorders it near-first / far-last as the camera moves
     const bySp = TREE_SPECIES.map(() => []);
     for (const t of treeList) {
-      const r = hash(t.x, t.z);
       const sp = treeSp[1] && t.kind !== 'ginkgo' && hash(t.z + 3.1, t.x) < TREE_CHERRY ? 1 : 0;
-      const h = sp === 1 ? Math.min(t.h || 7, 8.5) : (t.h || 7);
-      const k = h / treeSp[sp].height, w = k * (0.85 + r * 0.3);
-      const m = m4.mul(m4.trans(t.x, 0, t.z), m4.mul(m4.rotY(r * 6.28), m4.scale(w, k, w)));
-      const g = hash(t.z, t.x);
-      bySp[sp].push({ x: t.x, z: t.z, m, tint: [0.86 + r * 0.22, 0.88 + g * 0.2, 0.84 + r * 0.16, 1] });
+      bySp[sp].push({ x: t.x, z: t.z, h: t.h, m: null, tint: null });
     }
     bySp.forEach((list, sp) => {
       if (!list.length) return;
-      // a fixed pool per species, filled with the trees within TREE_FAR of the camera by partitionTrees()
+      // a fixed pool per species, filled with the trees within TREE_FAR of the camera by partitionTrees(); the trees
+      // sit in a coarse grid (a city has hundreds of thousands) and get their matrices when first drawn
       const cap = Math.min(list.length, TREE_POOL);
       const g = range(Array(cap).fill(0), (i) => setInst(i, m4.ident()));
-      treeGroups.push({ ...g, cap, list, sp });
+      const cells = new Map();
+      for (const t of list) {
+        const key = `${Math.floor(t.x / TREE_CELL)},${Math.floor(t.z / TREE_CELL)}`;
+        let c = cells.get(key); if (!c) cells.set(key, (c = [])); c.push(t);
+      }
+      treeGroups.push({ ...g, cap, cells, sp });
     });
   } else {
     trees = range(treeList, (i, t) => {
@@ -316,13 +318,52 @@ async function build(canvas, opts, gpu) {
     if (!res.ok) throw new Error(`${res.status} ${url}`);
     return new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   };
+  /** UMSQ (quantized streaming tile, see tools/map/common.py quantize) -> UMSH layout for R.addMesh */
+  function decodeUMSQ(buf) {
+    const dv = new DataView(buf), u8 = new Uint8Array(buf);
+    if (dv.getUint32(0, true) !== 0x51534d55) return buf;          // already UMSH
+    const flags = dv.getUint32(8, true), nv = dv.getUint32(12, true), ni = dv.getUint32(16, true), ns = dv.getUint32(20, true);
+    const h = []; for (let k = 0; k < 10; k++) h.push(dv.getFloat64(24 + 8 * k, true));
+    let o = 104;
+    const out = new ArrayBuffer(24 + 36 * ns + 36 * nv + 4 * ni), ov = new DataView(out);
+    new Uint32Array(out, 0, 6).set([0x48534d55, 1, flags, nv, ni, ns]);
+    new Uint8Array(out, 24, 36 * ns).set(u8.subarray(o, o + 36 * ns)); o += 36 * ns;
+    const vf = new Float32Array(out, 24 + 36 * ns, nv * 9), vb = new Uint8Array(out, 24 + 36 * ns, nv * 36);
+    // x y z u v: byte-planed u16 -> origin + q * step, into floats 0, 1, 2, 6, 7 of each 9-float vertex
+    const slot = [0, 1, 2, 6, 7];
+    for (let k = 0; k < 5; k++) {
+      const O = h[2 * k], st = h[2 * k + 1], sl = slot[k], lo = o, hi = o + nv;
+      for (let i = 0; i < nv; i++) vf[i * 9 + sl] = O + (u8[lo + i] | (u8[hi + i] << 8)) * st;
+      o += 2 * nv;
+    }
+    const sn = new Int8Array(buf, o, 2 * nv); o += 2 * nv;
+    for (let i = 0; i < nv; i++) {
+      let x = sn[2 * i] / 127, y = sn[2 * i + 1] / 127; const z = 1 - Math.abs(x) - Math.abs(y), t = Math.max(-z, 0);
+      x -= x >= 0 ? t : -t; y -= y >= 0 ? t : -t;
+      const l = Math.hypot(x, y, z) || 1;
+      vf[i * 9 + 3] = x / l; vf[i * 9 + 4] = y / l; vf[i * 9 + 5] = z / l;
+    }
+    for (let i = 0; i < nv; i++) { const s0 = o + 4 * i, d0 = i * 36 + 32; vb[d0] = u8[s0]; vb[d0 + 1] = u8[s0 + 1]; vb[d0 + 2] = u8[s0 + 2]; vb[d0 + 3] = u8[s0 + 3]; }
+    o += 4 * nv;
+    const ix = new Uint32Array(out, 24 + 36 * ns + 36 * nv, ni);
+    let acc = 0;
+    for (let i = 0; i < ni; i++) {
+      const zz = (u8[o + i] | (u8[o + ni + i] << 8) | (u8[o + 2 * ni + i] << 16) | (u8[o + 3 * ni + i] << 24)) >>> 0;
+      acc += (zz >>> 1) ^ -(zz & 1);
+      ix[i] = acc;
+    }
+    return out;
+  }
   async function loadTile(key) {
     const t = { state: 'loading', obs: [], meshes: [] };
     tiles.set(key, t);
     const [tx, tz] = key.split(','), ent = tileIndex.tiles[key];
     try {
-      const bufs = await Promise.all(tileCfg.meshes.map((n) => (ent[n] && tileMats[n] ? fetchGz(`${base}map/tiles/${n}_${tx}_${tz}.umsh.gz`).then((b) => [n, b]) : null)));
+      const colP = ent.col ? fetchGz(`${base}map/tiles/col_${tx}_${tz}.bin.gz`).catch((err) => { console.warn('[engine] colliders', key, err); return null; }) : null;
+      const bufs = await Promise.all(tileCfg.meshes.map((n) => (ent[n] && tileMats[n] ? fetchGz(`${base}map/tiles/${n}_${tx}_${tz}.${tileIndex.format === 'umsq' ? 'umsq' : 'umsh'}.gz`).then((b) => [n, decodeUMSQ(b)]) : null)));
+      const col = await colP;
       if (tiles.get(key) !== t) return; // dropped while loading
+      if (col) { t.col = col; collidersDirty = true; }
       for (const e of bufs) {
         if (!e) continue;
         const m = R.addMesh(`${e[0]}@${key}`, e[1], tileMats[e[0]].json, tileMats[e[0]].base);
@@ -335,10 +376,34 @@ async function build(canvas, opts, gpu) {
       t.state = 'failed';
     }
   }
+  /** Building colliders of the loaded tiles, merged into one COLU blob for the sim (after a tile came or went). */
+  let collidersDirty = false;
+  function refreshColliders() {
+    if (!collidersDirty) return;
+    collidersDirty = false;
+    const parts = [...tiles.values()].map((t) => t.col).filter(Boolean).map((b) => new DataView(b));
+    let nc = 0, np = 0;
+    for (const v of parts) { nc += v.getUint32(8, true); np += v.getUint32(12, true); }
+    const out = new ArrayBuffer(16 + nc * 28 + np * 8), ov = new DataView(out), u8 = new Uint8Array(out);
+    ov.setUint32(0, 0x4c4f4355, true); ov.setUint32(4, 2, true); ov.setUint32(8, nc, true); ov.setUint32(12, np, true);
+    let ci = 0, pi = 0;
+    for (const v of parts) {
+      const c = v.getUint32(8, true), n = v.getUint32(12, true), src = new Uint8Array(v.buffer);
+      for (let k = 0; k < c; k++) {
+        const so = 16 + k * 28, d0 = 16 + (ci + k) * 28;
+        u8.set(src.subarray(so, so + 28), d0);
+        ov.setUint32(d0, v.getUint32(so, true) + pi, true);
+      }
+      u8.set(src.subarray(16 + c * 28, 16 + c * 28 + n * 8), 16 + nc * 28 + pi * 8);
+      ci += c; pi += n;
+    }
+    load(wasm.load_colliders, out);
+  }
   function unloadTile(key) {
     const t = tiles.get(key);
     tiles.delete(key);
     if (!t) return;
+    if (t.col) collidersDirty = true;
     for (const ob of t.obs) { const i = objects.indexOf(ob); if (i >= 0) objects.splice(i, 1); }
     for (const m of t.meshes) R.removeMesh(m);
   }
@@ -374,11 +439,25 @@ async function build(canvas, opts, gpu) {
     if (treeAt && (treeAt[0] - cx) ** 2 + (treeAt[1] - cz) ** 2 < 64) return;
     treeAt = [cx, cz];
     const a = inst(), n2 = TREE_NEAR * TREE_NEAR, f2 = TREE_FAR * TREE_FAR;
+    const c0x = Math.floor((cx - TREE_FAR) / TREE_CELL), c1x = Math.floor((cx + TREE_FAR) / TREE_CELL);
+    const c0z = Math.floor((cz - TREE_FAR) / TREE_CELL), c1z = Math.floor((cz + TREE_FAR) / TREE_CELL);
     for (const g of treeGroups) {
       const near = [], far = [];
-      for (const t of g.list) {
-        const d = (t.x - cx) ** 2 + (t.z - cz) ** 2;
-        if (d < n2) near.push(t); else if (d < f2) far.push([d, t]);
+      const sp = treeSp[g.sp];
+      for (let gx = c0x; gx <= c1x; gx++) for (let gz = c0z; gz <= c1z; gz++) {
+        const cell = g.cells.get(`${gx},${gz}`);
+        if (!cell) continue;
+        for (const t of cell) {
+          const d = (t.x - cx) ** 2 + (t.z - cz) ** 2;
+          if (d >= f2) continue;
+          if (!t.m) {
+            const r = hash(t.x, t.z), h = g.sp === 1 ? Math.min(t.h || 7, 8.5) : (t.h || 7);
+            const k = h / sp.height, w = k * (0.85 + r * 0.3), q = hash(t.z, t.x);
+            t.m = m4.mul(m4.trans(t.x, 0, t.z), m4.mul(m4.rotY(r * 6.28), m4.scale(w, k, w)));
+            t.tint = [0.86 + r * 0.22, 0.88 + q * 0.2, 0.84 + r * 0.16, 1];
+          }
+          if (d < n2) near.push(t); else far.push([d, t]);
+        }
       }
       if (near.length + far.length > g.cap) far.sort((p, q) => p[0] - q[0]);
       let i = g.first;
@@ -615,7 +694,7 @@ async function build(canvas, opts, gpu) {
       if (u) R.uploadInstances(under.first, u);
     }
     if (wasm.ped_count && obPed[0]) posePeds(a);
-    if (tileIndex && (t - tileCheckAt > 0.5 || t < tileCheckAt)) { tileCheckAt = t; updateTiles(...(camMode === 'free' && freeCam ? [freeCam.pos[0], freeCam.pos[2]] : [s[0], s[1]])); }
+    if (tileIndex && (t - tileCheckAt > 0.5 || t < tileCheckAt)) { tileCheckAt = t; updateTiles(...(camMode === 'free' && freeCam ? [freeCam.pos[0], freeCam.pos[2]] : [s[0], s[1]])); refreshColliders(); }
     // lights
     const lightsOn = s[23] > 0.5 || env.night > 0.6;
     const blink = (t * 1.5) % 1 < 0.5;
@@ -1089,6 +1168,7 @@ async function build(canvas, opts, gpu) {
       if (!p.length) break;
       await Promise.all(p);
     }
+    refreshColliders();
   }
   progress(1, 'ready');
   last = performance.now();
@@ -1154,7 +1234,7 @@ async function build(canvas, opts, gpu) {
     setVoiceLevel(v) { voice = clamp(Number(v) || 0, 0, 1); },
     getState,
     /** Debug / testing hooks (not part of the public contract). */
-    _debug: { R, wasm, step: (n = 1) => { for (let i = 0; i < n; i++) wasm.step(1 / 60); pumpEvents(); }, freeCam: (pos, target, fov) => { freeCam = { pos, target, fov }; camMode = 'free'; }, freeze: (v = true) => { frozen = v; }, tilesAt: async (x, z) => { for (let k = 0; k < 60; k++) { const p = updateTiles(x, z, tileR, 6); if (!p.length) break; await Promise.all(p); } return tiles.size; }, snapshot: async () => { draw(0.016, performance.now() / 1000); return (await R.capture(lastScene)).toDataURL('image/jpeg', 0.92); } },
+    _debug: { R, wasm, step: (n = 1) => { for (let i = 0; i < n; i++) wasm.step(1 / 60); pumpEvents(); }, freeCam: (pos, target, fov) => { freeCam = { pos, target, fov }; camMode = 'free'; }, freeze: (v = true) => { frozen = v; }, tilesAt: async (x, z) => { for (let k = 0; k < 60; k++) { const p = updateTiles(x, z, tileR, 6); if (!p.length) break; await Promise.all(p); } refreshColliders(); return tiles.size; }, snapshot: async () => { draw(0.016, performance.now() / 1000); return (await R.capture(lastScene)).toDataURL('image/jpeg', 0.92); } },
   };
   return api;
 }

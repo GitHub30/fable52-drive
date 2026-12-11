@@ -1,10 +1,39 @@
 use umeda_sim::*;
 use std::fs;
 
+/// The building colliders of the whole map: the old single colliders.bin, or every streaming tile's
+/// tiles/col_*.bin.gz merged into one COLU blob (gzip -dc), as the engine does for the tiles it has loaded.
+fn colliders() -> Vec<u8> {
+    if let Ok(d) = fs::read("../web/assets/map/colliders.bin") { return d; }
+    let Ok(dir) = fs::read_dir("../web/assets/map/tiles") else { return vec![] };
+    let (mut recs, mut pts, mut nc, mut np) = (vec![], vec![], 0u32, 0u32);
+    for e in dir.flatten() {
+        let name = e.file_name().to_string_lossy().to_string();
+        if !(name.starts_with("col_") && name.ends_with(".bin.gz")) { continue; }
+        let out = std::process::Command::new("gzip").arg("-dc").arg(e.path()).output().expect("gzip");
+        let d = out.stdout;
+        let rd = |o: usize| u32::from_le_bytes([d[o], d[o + 1], d[o + 2], d[o + 3]]);
+        let (c, n) = (rd(8), rd(12));
+        for k in 0..c as usize {
+            let o = 16 + k * 28;
+            recs.extend_from_slice(&(rd(o) + np).to_le_bytes());
+            recs.extend_from_slice(&d[o + 4..o + 28]);
+        }
+        let po = 16 + c as usize * 28;
+        pts.extend_from_slice(&d[po..po + n as usize * 8]);
+        nc += c; np += n;
+    }
+    if nc == 0 { return vec![]; }
+    let mut v = vec![];
+    for x in [0x4C4F_4355u32, 2, nc, np] { v.extend_from_slice(&x.to_le_bytes()); }
+    v.extend(recs); v.extend(pts);
+    v
+}
+
 #[test]
 fn soak_real_map() {
     let roads = match fs::read("../web/assets/map/roads.bin") { Ok(d) => d, Err(_) => return };
-    let col = fs::read("../web/assets/map/colliders.bin").unwrap_or_default();
+    let col = colliders();
     for seed in 1..=6u32 {
         let mut w = World::new();
         assert!(w.load_roads(&roads));
@@ -51,7 +80,7 @@ fn soak_real_map() {
 #[test]
 fn traffic_is_solid() {
     let roads = match fs::read("../web/assets/map/roads.bin") { Ok(d) => d, Err(_) => return };
-    let col = fs::read("../web/assets/map/colliders.bin").unwrap_or_default();
+    let col = colliders();
     fn seg(ax: f32, az: f32, tx: f32, tz: f32, h: f32, bx: f32, bz: f32, ux: f32, uz: f32, g: f32) -> f32 {
         // brute-force closest distance between two segments (fine sampling is plenty for a test)
         let mut best = f32::MAX;

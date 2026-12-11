@@ -1,17 +1,36 @@
 # Umeda map pipeline (`tools/map`)
 
-Builds everything in `web/assets/map/` for the playable bbox (lat 34.6420..34.7380, lon 135.4800..135.5360,
-≈5.1 km × 10.7 km: Shin-Osaka – Umeda – Honmachi – Osaka Castle – Namba – Tennoji) from open data only. Formats follow
-`docs/CONTRACT.md`. `UMEDA_SMALL=1` builds the old 1.65 km Umeda-only bbox.
+Builds everything in `web/assets/map/` for the playable bbox (lat 34.5780..34.7580, lon 135.3950..135.5920,
+≈18 km × 20 km: the whole of Osaka-shi, from the bay islands to Tsurumi, Higashiyodogawa to Hirano / Sumiyoshi) from
+open data only. Formats follow `docs/CONTRACT.md`. `UMEDA_SMALL=1` builds the old 1.65 km Umeda-only bbox.
 
-The ground / city / infra meshes are cut into 800 m streaming tiles: `tiles/{ground,city,infra}_{tx}_{tz}.umsh.gz`
-(gzip; tile (tx, tz) covers x ∈ [tx·800, tx·800+800), z likewise) listed in `tiles/index.json`, with their materials in
-the usual `{name}.json` sidecar. The engine loads the tiles within 1.0 / 1.3 / 1.7 km of the car (quality low / medium /
+The ground / city / infra meshes are cut into 800 m streaming tiles: `tiles/{ground,city,infra}_{tx}_{tz}.umsq.gz`
+(gzip of the quantised UMSQ form of UMSH, which the engine expands back to UMSH; tile (tx, tz) covers
+x ∈ [tx·800, tx·800+800), z likewise) listed in `tiles/index.json` (`format: "umsq"`), with their materials in the
+usual `{name}.json` sidecar. Building colliders are per tile too (`tiles/col_{tx}_{tz}.bin.gz`, COLU version 2: the
+polygons a drivable lane runs through are already removed). The engine loads the tiles within 1.0 / 1.3 / 1.7 km of the car (quality low / medium /
 high) and drops them again past +450 m. The HUD minimap uses `tiles/mm_{tx}_{tz}.webp` (1.25 m/px) over the overview
 `minimap.webp`. Signals, lamps and trees are drawn from pools of the nearest ones. Street names take their readings and
 translations from OSM (`name:ja-Hira`, `name:en`, ...) where `names.py` has none.
 
-## Re-running
+## Re-running: the whole city (chunked)
+
+```sh
+pip install numpy shapely Pillow mapbox_earcut DracoPy osmium
+cd tools/map
+python3 fetch_osm.py --parts      # Overpass, 49 pieces (osm_part_j_i.json); slow mirrors: also run a second copy with --reverse
+python3 pbf_parts.py kansai-latest.osm.pbf   # or cut the missing pieces out of an extract (download.openstreetmap.fr / Geofabrik)
+python3 fetch_plateau.py && python3 fetch_dem.py
+python3 run_city.py --jobs 2      # ≈ 1.5 h on 4 cores, < 6 GB RAM
+```
+The city does not fit in memory at once, so `run_city.py` cuts it into 20 regions of 6 × 6 tiles. A region is built
+with `UMEDA_BBOX` = its tiles + 400 m of context, `UMEDA_CORE` = its own tiles (the only ones written) and `UMEDA_WORK` =
+its own pickle dir: parse_plateau + prep_buildings per region; build_roads (the whole network) and build_areas
+(multipolygon relations and the sea, which a region only sees in part) once; then build_ground / build_city /
+build_infra / build_meta per region; finally `build_meta.py --global` (props, POIs, spawn, the overview minimap stitched
+from the tile images, map.json), fix_signals and validate. `--from B|C|D` resumes, `--only r_i_j,...` rebuilds regions.
+
+## Re-running: a small box
 
 ```sh
 pip install numpy shapely Pillow mapbox_earcut DracoPy

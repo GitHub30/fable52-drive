@@ -17,7 +17,14 @@
 /* top-left: minimap, street, destination */
 .tl{top:calc(10px + var(--gt));left:calc(10px + var(--gl));display:flex;gap:8px;align-items:flex-start}
 .mm{width:132px;height:132px;border-radius:24px;overflow:hidden;border:2px solid var(--hud-glass);box-shadow:0 6px 22px rgba(0,0,0,.28);background:var(--hud-glass)}
-.mm canvas{width:100%;height:100%;display:block}
+.mm canvas{width:100%;height:100%;display:block;pointer-events:none}
+button.mm{padding:0;cursor:pointer;color:inherit;font:inherit}
+button.mm:focus-visible{outline:3px solid var(--accent,#1463ff);outline-offset:2px}
+.mapsheet .map-card{width:min(1100px,100%);height:100%;max-height:none;display:flex;flex-direction:column}
+.map-btns{display:flex;gap:8px}
+.map-cv{flex:1;min-height:0;width:100%;border-radius:16px;touch-action:none;cursor:grab;display:block}
+.map-cv:active{cursor:grabbing}
+.map-hint{margin:8px 2px 0;font-size:13px;color:var(--hud-ink2)}
 .tl-col{display:flex;flex-direction:column;gap:8px;align-items:flex-start;max-width:min(240px,26cqw)}
 .street{padding:7px 12px;border-radius:12px;font-weight:800;font-size:15px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-left:4px solid #1463ff!important}
 .dest{display:flex;align-items:center;gap:6px;min-height:48px;padding:0 14px 0 10px;border-radius:24px;font-weight:700;max-width:100%}

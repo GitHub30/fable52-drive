@@ -136,7 +136,9 @@ def build(city, B, R):
             add_plain(city.mb, city.m_white, box_between((fx + xs, HEP_ROOF - 1, fz + zs * 1.6), (fx, fy, fz + zs * 0.8), 1.3), key=(1, -1))
         add_plain(city.mb, city.m_white, box_between((fx - 8, HEP_ROOF + 7, fz + zs * 1.2), (fx + 8, HEP_ROOF + 7, fz + zs * 1.2), 0.7), key=(1, -1))
     add_plain(city.mb, city.m_white, box_between((fx, fy, fz - 4.6), (fx, fy, fz + 4.6), 1.6), key=(1, -1))
-    ferris = build_ferris(); ferris.write("ferris", anchors={"hub": [0, 0, 0]}, extra={"axis": FERRIS["axis"]})
+    from common import in_core_xz
+    if in_core_xz(fx, fz):     # chunked build: only the region that owns HEP FIVE writes the wheel
+        ferris = build_ferris(); ferris.write("ferris", anchors={"hub": [0, 0, 0]}, extra={"axis": FERRIS["axis"]})
     # ---- Osaka Station great roof (sloping down from the North Gate Building towards the south)
     if STATION_RECT is not None:
         c = np.asarray(STATION_RECT.exterior.coords)[:4]
