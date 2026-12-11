@@ -1,17 +1,18 @@
 // Service worker: versioned precache of the app shell and offline fallback to it.
-//  - code (HTML, js/, css/, engine/*.js, engine/*.wasm, manifest): NETWORK-FIRST with a short timeout, cache as the
-//    fallback — after a deploy the new index.html never runs against stale modules (no version skew);
-//  - assets/ and other binaries (large, immutable in practice): stale-while-revalidate.
+//  - code (HTML, js/, css/, engine/*.js, engine/*.wasm, manifest) and the map data the simulation loads with it
+//    (assets/map/*.json, *.bin — their format follows sim.wasm): NETWORK-FIRST. The cache answers only when the network
+//    FAILS (offline, DNS, connection reset), never because it is slow: a timeout fallback could pair a fresh module
+//    with a stale one (or new map data with an old sim.wasm) right after a deploy;
+//  - the rest of assets/ and other binaries (large, immutable in practice): stale-while-revalidate.
 // Cross-origin traffic (Gemini Live WebSocket, Google Identity Services, avatars) is never touched.
 const VERSION = 'v2'; // replaced with the commit SHA by .github/workflows/pages.yml on deploy
-const NET_TIMEOUT = 3500; // ms before a cached copy answers instead of a slow network
 const LANG_PAGES = ['en/', 'zh/', 'ko/', 'vi/'];
 const SHELL = `kd-shell-${VERSION}`;
 const RUNTIME = `kd-runtime-${VERSION}`;
 const PRECACHE = [
   './', ...LANG_PAGES, 'manifest.webmanifest', 'css/game.css',
   'js/boot.js', 'js/config.js', 'js/i18n.js', 'js/app.js', 'js/hud.js', 'js/akari.js', 'js/akari-offline.js', 'js/persona.js',
-  'js/live.js', 'js/mic-worklet.js', 'js/auth.js', 'js/missions.js', 'js/scores.js', 'css/missions.css',
+  'js/live.js', 'js/mic-worklet.js', 'js/auth.js', 'js/missions.js', 'js/scores.js', 'js/nick.js', 'css/missions.css',
   'js/locales/ja.js', 'js/locales/en.js', 'js/locales/zh.js', 'js/locales/ko.js', 'js/locales/vi.js',
   'icons/favicon.svg', 'icons/icon-192.png', 'assets/ui/akari-portrait.webp', 'assets/ui/title-bg-800.webp',
 ];
@@ -42,25 +43,19 @@ async function staleWhileRevalidate(req, cacheName, event) {
   return refresh;
 }
 
-/** Network first; a cached copy answers when the network fails or takes longer than NET_TIMEOUT. */
+/** Network first; a cached copy answers only when the network request fails (not when it is merely slow). */
 async function networkFirst(req, cacheName, event, key = req) {
   const cache = await caches.open(cacheName);
   // Sub-resources are revalidated with the server (cheap 304s) so the 10-minute HTTP cache cannot serve old code either.
   const net = (req.mode === 'navigate' ? fetch(req) : fetch(req, { cache: 'no-cache' }))
-    .then((res) => { if (okToCache(res)) cache.put(key, res.clone()).catch(() => {}); return res; });
-  event.waitUntil(net.catch(() => {}));
-  const cached = () => cache.match(key).then((hit) => hit || caches.match(key, { ignoreSearch: req.mode === 'navigate' }));
-  let timer;
-  const slow = new Promise((resolve) => { timer = setTimeout(async () => resolve((await cached()) || null), NET_TIMEOUT); });
+    .then((res) => { if (okToCache(res)) event.waitUntil(cache.put(key, res.clone()).catch(() => {})); return res; });
   try {
-    const res = await Promise.race([net, slow]);
-    if (res) return res;
-    return await net; // timed out with nothing cached: keep waiting for the network
+    return await net;
   } catch {
-    const hit = await cached();
+    const hit = await cache.match(key) || await caches.match(key, { ignoreSearch: req.mode === 'navigate' });
     if (hit) return hit;
     throw new Error('offline');
-  } finally { clearTimeout(timer); }
+  }
 }
 
 self.addEventListener('fetch', (e) => {
@@ -85,8 +80,9 @@ self.addEventListener('fetch', (e) => {
   }
   const engine = path.startsWith('engine/');
   const code = !path.startsWith('assets/') && /\.(?:m?js|css|wasm|html|webmanifest)$/.test(path);
-  if (code) { // shell + engine code: always the deployed version when online
-    e.respondWith(networkFirst(req, engine ? RUNTIME : SHELL, e).catch(() => Response.error()));
+  const mapData = /^assets\/map\/[^/]+\.(?:json|bin)$/.test(path); // read by sim.wasm: must match the deployed engine
+  if (code || mapData) { // shell + engine code + map data: always the deployed version when online
+    e.respondWith(networkFirst(req, engine || mapData ? RUNTIME : SHELL, e).catch(() => Response.error()));
     return;
   }
   const heavy = engine || path.startsWith('assets/');

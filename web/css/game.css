@@ -40,7 +40,8 @@
 .hbtn:hover,.dest:hover{filter:brightness(1.08)}
 
 /* toasts */
-.toasts{top:calc(66px + var(--gt));left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;width:min(70%,420px)}
+/* z-index: above the fullscreen pill (.fsp, z 5) — a toast is short-lived and must stay readable; taps go through it */
+.toasts{z-index:6;top:calc(66px + var(--gt));left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;width:min(70%,420px)}
 .toast-list{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
 .toast.hint{animation:none;border-left-width:4px!important}
 .toast{padding:8px 16px;border-radius:14px;font-weight:800;font-size:15px;text-align:center;animation:toast-in .25s ease-out;transition:opacity .3s,transform .3s}
@@ -81,7 +82,9 @@
 .micb[data-state=connecting]{background:#4b5563;animation:pulse .6s ease-in-out infinite alternate}
 .mic-ring{position:absolute;inset:-4px;border-radius:50%;border:3px solid #6ea0ff;opacity:0;transition:transform .09s linear,opacity .09s linear;pointer-events:none}
 .micb:not([data-state=listening]) .mic-ring{display:none}
-.mic-state{padding:3px 10px;border-radius:10px;font-size:12px;font-weight:700;white-space:nowrap}
+/* fixed-width column: a long label ("テキストで会話中", "Trò chuyện bằng chữ") is cut, never pushed into the captions / text box */
+.mic{width:88px}
+.mic-state{max-width:88px;padding:3px 8px;border-radius:10px;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* bottom-centre: captions + text input */
 .bc{left:50%;bottom:calc(12px + var(--gb));transform:translateX(-50%);width:min(46%,560px);display:flex;flex-direction:column;align-items:center;gap:8px}
@@ -92,6 +95,8 @@
 .cap.akari b{background:#ff5d7d;color:#1a0a0e}
 .cap.you{font-size:clamp(13px,1.7cqw,15px);opacity:.92}
 .cap.you b{background:#8fb4ff;color:#081226}
+/* touch: tapping a caption opens the text box (there is no keyboard shortcut there) */
+@media (pointer:coarse){.hud .cap{pointer-events:auto;cursor:text}}
 .sayf{display:flex;align-items:center;gap:4px;width:100%;height:52px;padding:0 4px 0 16px;border-radius:26px}
 .sayf input{flex:1;min-width:0;height:48px;border:0;background:none;color:inherit;font:inherit;font-size:16px;outline:0;user-select:text;-webkit-user-select:text}
 .sayf input::placeholder{color:var(--hud-ink2);opacity:1}
@@ -99,7 +104,10 @@
 .sayf .hbtn{background:#1463ff;color:#fff;border:0;border-radius:50%;width:44px;height:44px}
 
 
-.fsp{position:absolute;left:50%;top:calc(118px + var(--gt));transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border-radius:24px;font-weight:800}
+/* "tap to return to fullscreen": a small pill under the score (top-right is free), hidden again after a few seconds */
+.fsp{position:absolute;right:calc(10px + var(--gr));top:calc(66px + var(--gt));z-index:5;display:flex;align-items:center;gap:6px;min-height:36px;max-width:min(240px,40cqw);padding:0 12px;border-radius:18px;font-size:13px;font-weight:800;white-space:nowrap}
+.fsp svg{flex:none;width:18px;height:18px}
+.fsp span{overflow:hidden;text-overflow:ellipsis}
 
 /* overlays & sheets */
 .overlay{position:absolute;inset:0;z-index:20;display:grid;place-items:center;padding:calc(12px + var(--gt)) calc(12px + var(--gr)) calc(12px + var(--gb)) calc(12px + var(--gl));background:rgba(8,9,14,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);user-select:text;-webkit-user-select:text;touch-action:auto}
@@ -175,14 +183,20 @@ input[type=range]{width:100%;height:48px;margin:0;accent-color:#c2183f;touch-act
   .micb{width:56px;height:56px}
   .street{font-size:13px;padding:5px 10px}
   .dest{font-size:13px}
-  .bc{width:min(40%,560px)}
   .grid{gap:10px 14px}
   .card{padding:14px 16px}
   .toasts{top:calc(60px + var(--gt))}
 }
 @container game (max-width:700px){
   .tl-col{max-width:34cqw}
-  .bc{width:min(92%,560px);bottom:calc(178px + var(--gb))}
   .grid{grid-template-columns:1fr}
   .score span{display:none}
+}
+/* Captions + text box beside the speedometer / mic instead of centred over them, wherever the centred column would
+   reach them (the bottom-left block is 10 + 148 + 10 + 88 px wide, 10 + 118 + 10 + 88 on short screens). */
+@container game (max-width:980px){
+  .bc{left:calc(266px + var(--gl));right:calc(10px + var(--gr));width:auto;max-width:560px;margin:0 auto;transform:none}
+}
+@container game (max-height:430px){
+  .bc{left:calc(236px + var(--gl));right:calc(10px + var(--gr));width:auto;max-width:560px;margin:0 auto;transform:none}
 }

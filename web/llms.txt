@@ -14,8 +14,8 @@
 - The map is built from open data: OpenStreetMap (ODbL), MLIT Project PLATEAU 3D city models, and GSI Japan. Landmarks include Osaka Station, HEP FIVE and the Umeda Sky Building.
 - Missions mode: 9 original challenges on the real Umeda map (stop at exactly 100 m, reach a landmark without running a red, clear 4 traffic lights, a called turn sequence, a timed run to HEP FIVE, a night drive to Kitashinchi, keep a late-and-hurrying Akari under the limit, pull over at Ohatsu Tenjin, a checkpoint tour of Umeda). 1–3 stars, unlocks, online leaderboards per mission and for free drive.
 - Score rises with safe driving (stopping at red lights, using turn signals, reaching the destination) and falls with collisions, red-light running and speeding.
-- Emergency controls: hold A / D to grab the steering wheel, Space for the handbrake.
-- Fully playable without voice: on-screen quick-command buttons, keyboard shortcuts and a text box give the same instructions; offline, Akari answers with canned lines.
+- Emergency controls (keyboard): hold A / D to grab the steering wheel, Space for the handbrake.
+- Fully playable without voice: type instructions into the text box (on touch screens it appears whenever the mic is off or muted), or use keyboard shortcuts on a computer; offline, Akari answers with canned lines. There are no on-screen command buttons.
 - Privacy: microphone audio goes directly from the browser to Google's Gemini Live API. Settings and progress stay in localStorage. Cleared mission results (name, score, time, stars) and the free-drive best are sent to the online leaderboard; the name is the Google given name when signed in, otherwise a nickname the player chooses.
 
 ## Docs

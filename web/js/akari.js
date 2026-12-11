@@ -1,6 +1,6 @@
 // Akari's "brain" bridge: routes instructions and engine events either to Gemini Live (voice) or to the
 // offline canned-line fallback, and keeps the mic/voice status shown in the HUD in sync.
-import { K, store, getApiKey, liveVoice } from './config.js';
+import { K, store, getApiKey, liveVoice, voiceVolume } from './config.js';
 import { t, getLang, BCP47, micLang, customDriverName } from './i18n.js';
 import { offlineLine, speak, stopSpeaking, offlineVoiceLevel, parseInstruction } from './akari-offline.js';
 import { functionDeclarations, systemInstruction, toCommand, stateSummary, stateLine, eventText } from './persona.js';
@@ -18,8 +18,9 @@ const HIDDEN_CLOSE_MS = 60000; // tab hidden this long → release the Live sock
 const EMOTE = { collision: 'scared', near_miss: 'scared', red_light_run: 'scared', arrived: 'proud', turn_done: 'happy', speeding: 'scared', wrong_way: 'scared' };
 
 export class Akari {
-  constructor({ eng, hud, onNeedText }) {
-    this.eng = eng; this.hud = hud; this.onNeedText = onNeedText || (() => {});
+  constructor({ eng, hud, onNeedText, onStatus }) {
+    this.eng = eng; this.hud = hud; this.onNeedText = onNeedText || (() => {}); this.onStatus = onStatus || null;
+    this.micState = 'off';
     this.live = null; this.liveState = 'idle'; this.muted = false; this.micOk = false;
     this.voiceEnabled = store.get(K.voice, '1') !== '0';
     this.lastSent = {}; this.lastEventAt = 0; this.pending = null; this.lastState = ''; this.lastStateAt = 0;
@@ -36,7 +37,7 @@ export class Akari {
   sessionOptions() {
     const lang = getLang();
     return {
-      apiKey: getApiKey(), lang: BCP47[lang], micLang: micLang(), voiceName: liveVoice(),
+      apiKey: getApiKey(), lang: BCP47[lang], micLang: micLang(), voiceName: liveVoice(), voiceVolume: voiceVolume(),
       systemInstruction: systemInstruction(lang, {
         pois: this.eng.pois || [], playerName: getProfile()?.given_name || '',
         driverName: customDriverName(), localName: t('akari'), micLang: micLang(), mission: this.missionContext,
@@ -140,7 +141,9 @@ export class Akari {
       : this.liveState === 'connecting' || this.liveState === 'reconnecting' || this.liveState === 'idle' ? 'connecting'
       : !this.micOk ? 'textonly' : this.muted ? 'muted' : 'listening';
     const label = this.liveState === 'reconnecting' ? t('voice_reconnecting') : t('mic_' + s);
+    this.micState = s;
     this.hud.setMic(s, label);
+    this.onStatus?.(s);
   }
 
   // ── instructions ────────────────────────────────────────────────────────────

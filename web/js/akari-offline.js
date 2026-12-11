@@ -253,12 +253,15 @@ const RULES = [
   ['go_straight', /直進|まっすぐ|真っ直ぐ|straight|直行|直走|一直|직진|쭉|thẳng/i],
   ['slower', /ゆっくり|遅く|落とし|減速|slow|慢|减速|천천히|느리게|감속|chậm/i],
   ['faster', /速く|早く|スピード上げ|加速|急いで|fast|speed up|hurry|快|加速|빨리|빠르게|가속|nhanh/i],
-  ['stop', /止ま|とま|停ま|ストップ|停車|stop|halt|停|멈춰|정지|서|dừng/i],
+  // Korean: 서 ("stop") only as a word that ends the instruction ("서!", "신호에서 서") — unanchored it matched 서울, 서서히…
+  ['stop', /止ま|とま|停ま|ストップ|停車|stop|halt|停|멈춰|멈추|정지|세워|(?:^|\s)서(?:요|라|줘)?\s*[!.?！。？]*\s*$|dừng/i],
   ['horn', /クラクション|鳴らし|horn|honk|喇叭|鸣笛|경적|빵빵|còi/i],
   ['signal:hazard', /ハザード|hazard|双闪|비상등|đèn khẩn/i],
-  ['lights:true', /ライト|light|车灯|大灯|라이트|전조등|đèn/i],
-  ['start', /発進|出発|進んで|進め|行って|行こ|走っ|スタート|go|start|drive|move|出发|走吧|开车|前进|출발|가자|가줘|chạy|đi/i],
+  ['lights', /ライト|light|车灯|大灯|开灯|关灯|라이트|전조등|đèn/i],
+  ['start', /発進|出発|進んで|進め|行って|行こ|走っ|スタート|go|start|drive|move|出发|走吧|开车|往前开|前进|출발|가자|가줘|chạy|đi/i],
 ];
+// "ライト消して" / "turn off the lights" / "라이트 꺼" / "tắt đèn" / "关灯": the lights rule turns them off instead of on.
+const OFF = /消|off|끄|꺼|끈|tắt|关/i;
 /** Returns `[command, arg]` or null. */
 export function parseInstruction(text) {
   const s = String(text || '').trim();
@@ -267,6 +270,7 @@ export function parseInstruction(text) {
   if (m) return ['set_speed', Math.min(80, Number(m[1]))];
   for (const [cmd, re] of RULES) {
     if (re.test(s)) {
+      if (cmd === 'lights') return ['lights', !OFF.test(s)];
       const [name, arg] = cmd.split(':');
       return [name, arg === 'true' ? true : arg];
     }

@@ -142,6 +142,9 @@ export const GAME_HTML = `
       <div class="field"><label class="lab" for="vol"><span data-i18n="set_volume"></span> <output id="vol-out" for="vol"></output></label>
         <input type="range" id="vol" min="0" max="100" step="5" value="60">
       </div>
+      <div class="field"><label class="lab" for="vvol"><span data-i18n="set_voice_volume"></span> <output id="vvol-out" for="vvol"></output></label>
+        <input type="range" id="vvol" min="0" max="150" step="5" value="100">
+      </div>
       <div class="field" id="sens-field" hidden><label class="lab" for="sens"><span data-i18n="set_mouse_sens"></span> <output id="sens-out" for="sens"></output></label>
         <input type="range" id="sens" min="0.2" max="3" step="0.1" value="1">
       </div>
@@ -311,7 +314,7 @@ export class Hud {
     const b = this.el['mic-btn'];
     b.dataset.state = state; b.setAttribute('aria-pressed', String(state === 'listening'));
     b.setAttribute('aria-label', `${t('mic_btn')}: ${label}`);
-    this.el['mic-state'].textContent = label;
+    this.el['mic-state'].textContent = label; this.el['mic-state'].title = label; // the label may be cut with an ellipsis
   }
   setMicLevel(v) { this.el['mic-ring'].style.transform = `scale(${1 + v * 0.7})`; this.el['mic-ring'].style.opacity = String(Math.min(1, 0.15 + v)); }
 }

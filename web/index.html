@@ -201,7 +201,7 @@ html.playing .title{display:none}
 <p data-i18n="about_p">「関西美女に運転を教える」は、プレイヤーが助手席に座り、免許を取ったばかりの22歳・大阪天王寺出身の「あかり」に声で運転を教えるブラウザゲームです。あなたは子どもの頃から近所でよく遊んでいた幼なじみの「お兄ちゃん」。舞台はオープンデータから再現した大阪駅・梅田エリア。自信満々でおっちょこちょいなあかりはGemini LiveによるAI音声で関西弁をしゃべり、あなたの指示を聞いて実際にハンドルを切ります。ミッションモードとオンラインランキングもあります。</p>
 <h3 data-i18n="steps_h">遊び方</h3>
 <ol>
-<li data-i18n="step1">「スタート」を押し、マイクの使用を許可します（許可しなくてもボタンとキーボードで遊べます）。</li>
+<li data-i18n="step1">「スタート」を押し、マイクの使用を許可します（許可しなくても、文字入力やキーボードで遊べます）。</li>
 <li data-i18n="step2">「発進して」「次の交差点を左」「止まって」など、ふつうに話しかけて指示します。</li>
 <li data-i18n="step3">赤信号や制限速度に気を付けて、HEP FIVEや梅田スカイビルなどの目的地まで案内します。</li>
 <li data-i18n="step4">危ないと思ったらA/Dキーでハンドルを掴む、スペースキーでサイドブレーキ。安全運転でスコアが伸びます。</li>
@@ -212,14 +212,14 @@ html.playing .title{display:none}
 <li data-i18n="feat2">実在の街：OpenStreetMap・PLATEAU・国土地理院のデータから作った大阪・梅田の3Dマップ。</li>
 <li data-i18n="feat3">WebGPUレンダリング：ブラウザだけで動く独自エンジン。昼夜の時間帯も変えられます。</li>
 <li data-i18n="feat4">5言語対応：日本語・English・中文・한국어・Tiếng Việt。</li>
-<li data-i18n="feat5">マイクなしでもOK：クイック指示ボタン、キーボード、テキスト入力で全部遊べます。</li>
+<li data-i18n="feat5">マイクなしでもOK：入力欄に文字で打ち込んだり、PCならキーボードで操作したりして、声と同じように指示できます。</li>
 <li data-i18n="feat6">PWA対応：ホーム画面に追加して全画面・横向きでプレイ。</li>
 </ul>
 <h3 data-i18n="faq_h">よくある質問</h3>
 <dl>
 <dt data-i18n="faq_q1">無料で遊べますか？</dt><dd data-i18n="faq_a1">はい、無料です。アカウント登録もインストールも不要で、ブラウザを開くだけで遊べます。</dd>
 <dt data-i18n="faq_q2">どのブラウザで動きますか？</dt><dd data-i18n="faq_a2">WebGPUに対応したブラウザが必要です。最新のChrome・Edge（PC／Android）、Safari 26以降（Mac／iPhone／iPad）、Firefox 141以降（Windows）などで動作します。</dd>
-<dt data-i18n="faq_q3">マイクは必須ですか？</dt><dd data-i18n="faq_a3">必須ではありません。画面のクイック指示ボタン、キーボードショートカット、テキスト入力でも同じように指示できます。</dd>
+<dt data-i18n="faq_q3">マイクは必須ですか？</dt><dd data-i18n="faq_a3">必須ではありません。画面下の入力欄に「次を右」のように打ち込めば、声と同じように指示できます。PCならキーボードショートカットも使えます。</dd>
 <dt data-i18n="faq_q4">あかりは本物のAIですか？</dt><dd data-i18n="faq_a4">はい。GoogleのGemini Live APIによるリアルタイム音声AIです。指示を理解して車を操作し、関西弁で返事をします。通信できないときは定型セリフのオフラインモードになります。</dd>
 <dt data-i18n="faq_q5">スマートフォンでも遊べますか？</dt><dd data-i18n="faq_a5">はい。スタートすると全画面・横向きに切り替わります。向きを固定できない端末（iPhoneなど）では画面を自動で横向きに回転して表示します。</dd>
 <dt data-i18n="faq_q6">音声データはどう扱われますか？</dt><dd data-i18n="faq_a6">マイクの音声は会話のためにGoogleのGemini Live APIへ送信されます。このサイトは音声を保存しません。設定や進捗は端末のブラウザ内に保存され、ミッションのクリア記録とフリードライブのベストスコア（名前・スコア・タイム・星）だけがオンラインランキングに送られます。</dd>
@@ -246,11 +246,11 @@ html.playing .title{display:none}
 {"@type":"Organization","@id":"https://github30.github.io/fable52-drive/#org","name":"GitHub30","url":"https://github.com/GitHub30","logo":"https://github30.github.io/fable52-drive/icons/icon-512.png"},
 {"@type":["VideoGame","WebApplication"],"@id":"https://github30.github.io/fable52-drive/#game","name":"関西美女に運転を教える","alternateName":"Teach a Kansai Beauty to Drive","url":"https://github30.github.io/fable52-drive/","image":"https://github30.github.io/fable52-drive/og.jpg","description":"助手席から声で教える無料ブラウザゲーム。免許取りたての関西弁ドライバー「あかり」に、オープンデータで再現した大阪・梅田の街で運転をコーチする。Gemini Liveのリアルタイム音声会話とWebGPUの3D描画に対応。","genre":["Driving","Simulation","Conversation"],"gamePlatform":["Web browser","PWA"],"applicationCategory":"GameApplication","operatingSystem":"Any (WebGPU-capable browser)","browserRequirements":"Requires WebGPU (Chrome/Edge 113+, Safari 26+, Firefox 141+) and JavaScript.","playMode":"SinglePlayer","numberOfPlayers":{"@type":"QuantitativeValue","value":1},"inLanguage":["ja","en","zh-Hans","ko","vi"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"JPY","availability":"https://schema.org/InStock"},"gameLocation":{"@type":"Place","name":"大阪駅・梅田（大阪市北区）","geo":{"@type":"GeoCoordinates","latitude":34.702485,"longitude":135.495951}},"character":{"@type":"Person","name":"あかり","alternateName":"Akari","description":"大阪出身・22歳・免許取りたての関西弁ドライバー（架空の人物）"},"author":{"@id":"https://github30.github.io/fable52-drive/#org"},"publisher":{"@id":"https://github30.github.io/fable52-drive/#org"},"creditText":"Map data © OpenStreetMap contributors (ODbL) / 国土交通省 PLATEAU / 国土地理院. Voice by Gemini Live."},
 {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"関西美女に運転を教える","item":"https://github30.github.io/fable52-drive/"}]},
-{"@type":"HowTo","name":"「関西美女に運転を教える」の遊び方","step":[{"@type":"HowToStep","position":1,"text":"「スタート」を押し、マイクの使用を許可します（許可しなくてもボタンとキーボードで遊べます）。"},{"@type":"HowToStep","position":2,"text":"「発進して」「次の交差点を左」「止まって」など、ふつうに話しかけて指示します。"},{"@type":"HowToStep","position":3,"text":"赤信号や制限速度に気を付けて、HEP FIVEや梅田スカイビルなどの目的地まで案内します。"},{"@type":"HowToStep","position":4,"text":"危ないと思ったらA/Dキーでハンドルを掴む、スペースキーでサイドブレーキ。安全運転でスコアが伸びます。"}]},
+{"@type":"HowTo","name":"「関西美女に運転を教える」の遊び方","step":[{"@type":"HowToStep","position":1,"text":"「スタート」を押し、マイクの使用を許可します（許可しなくても、文字入力やキーボードで遊べます）。"},{"@type":"HowToStep","position":2,"text":"「発進して」「次の交差点を左」「止まって」など、ふつうに話しかけて指示します。"},{"@type":"HowToStep","position":3,"text":"赤信号や制限速度に気を付けて、HEP FIVEや梅田スカイビルなどの目的地まで案内します。"},{"@type":"HowToStep","position":4,"text":"危ないと思ったらA/Dキーでハンドルを掴む、スペースキーでサイドブレーキ。安全運転でスコアが伸びます。"}]},
 {"@type":"FAQPage","mainEntity":[
 {"@type":"Question","name":"無料で遊べますか？","acceptedAnswer":{"@type":"Answer","text":"はい、無料です。アカウント登録もインストールも不要で、ブラウザを開くだけで遊べます。"}},
 {"@type":"Question","name":"どのブラウザで動きますか？","acceptedAnswer":{"@type":"Answer","text":"WebGPUに対応したブラウザが必要です。最新のChrome・Edge（PC／Android）、Safari 26以降（Mac／iPhone／iPad）、Firefox 141以降（Windows）などで動作します。"}},
-{"@type":"Question","name":"マイクは必須ですか？","acceptedAnswer":{"@type":"Answer","text":"必須ではありません。画面のクイック指示ボタン、キーボードショートカット、テキスト入力でも同じように指示できます。"}},
+{"@type":"Question","name":"マイクは必須ですか？","acceptedAnswer":{"@type":"Answer","text":"必須ではありません。画面下の入力欄に「次を右」のように打ち込めば、声と同じように指示できます。PCならキーボードショートカットも使えます。"}},
 {"@type":"Question","name":"あかりは本物のAIですか？","acceptedAnswer":{"@type":"Answer","text":"はい。GoogleのGemini Live APIによるリアルタイム音声AIです。指示を理解して車を操作し、関西弁で返事をします。通信できないときは定型セリフのオフラインモードになります。"}},
 {"@type":"Question","name":"スマートフォンでも遊べますか？","acceptedAnswer":{"@type":"Answer","text":"はい。スタートすると全画面・横向きに切り替わります。向きを固定できない端末（iPhoneなど）では画面を自動で横向きに回転して表示します。"}},
 {"@type":"Question","name":"音声データはどう扱われますか？","acceptedAnswer":{"@type":"Answer","text":"マイクの音声は会話のためにGoogleのGemini Live APIへ送信されます。このサイトは音声を保存しません。設定や進捗は端末のブラウザ内に保存され、ミッションのクリア記録とフリードライブのベストスコア（名前・スコア・タイム・星）だけがオンラインランキングに送られます。"}}

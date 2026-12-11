@@ -48,7 +48,7 @@ export const DRIVER_NAME_MAX = 12; // characters of a custom driver name (Settin
 // localStorage keys
 export const K = {
   theme: 'kd.theme', lang: 'kd.lang', quality: 'kd.quality', voice: 'kd.voice', apiKey: 'kd.geminiKey',
-  profile: 'kd.profile', scores: 'kd.scores', pad: 'kd.pad', time: 'kd.time2', volume: 'kd.volume',
+  profile: 'kd.profile', scores: 'kd.scores', pad: 'kd.pad', time: 'kd.time2', volume: 'kd.volume', voiceVolume: 'kd.voiceVol',
   micLang: 'kd.micLang', driverName: 'kd.driverName', mouseSens: 'kd.mouseSens',
   liveVoice: 'kd.liveVoice', missions: 'kd.missions', nick: 'kd.nick', freeSubmitted: 'kd.freeSubmitted',
 };
@@ -61,3 +61,6 @@ export const store = {
 };
 
 export const getApiKey = () => (store.get(K.apiKey, '') || '').trim(); // '' = use LIVE_PROXY
+
+/** Akari's Live voice volume (Settings), 0..1.5; 1 = default. */
+export const voiceVolume = () => { const v = parseFloat(store.get(K.voiceVolume, '')); return Number.isFinite(v) ? Math.max(0, Math.min(1.5, v)) : 1; };

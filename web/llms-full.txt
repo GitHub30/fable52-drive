@@ -60,7 +60,7 @@ Q: Is it free?
 A: Yes. No account and no installation are required.
 
 Q: Do I need a microphone?
-A: No. Buttons, keyboard shortcuts and text input give the same instructions.
+A: No. Voice, the text box and keyboard shortcuts give the same instructions.
 
 Q: Is Akari a real AI?
 A: Yes — a real-time voice model (Gemini Live). Without a connection she falls back to pre-written lines.

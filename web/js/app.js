@@ -1,6 +1,6 @@
 // Game shell: loaded only after the player presses Start. Imports the engine lazily, wires the HUD,
 // controls, voice (Akari), settings and screen handling (fullscreen / landscape / wake lock).
-import { K, store, ROOT, MIC_LANGS, DRIVER_NAME_MAX, LIVE_VOICES, liveVoice } from './config.js';
+import { K, store, ROOT, MIC_LANGS, DRIVER_NAME_MAX, LIVE_VOICES, liveVoice, voiceVolume } from './config.js';
 import { t, getLang, applyI18n, onLangChange, pickName, customDriverName } from './i18n.js';
 import { cleanName } from './persona.js';
 import { GAME_HTML, Hud } from './hud.js';
@@ -58,10 +58,12 @@ function makeScreen(game) {
     } catch { /* denied */ } finally { wakePending = false; }
   };
   const standalone = () => matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone;
+  // Small pill under the score; it hides by itself (touch too: it must not sit over captions and toasts).
+  // The pause sheet keeps a fullscreen button for later.
   const fsPrompt = (show) => {
     clearTimeout(fsTimer);
     $('fs-prompt').hidden = !show;
-    if (show && !coarse()) fsTimer = setTimeout(() => { $('fs-prompt').hidden = true; }, 7000);
+    if (show) fsTimer = setTimeout(() => { $('fs-prompt').hidden = true; }, coarse() ? 5000 : 7000);
   };
   const onFs = () => { if (G) fsPrompt(!fsElement() && fsSupported() && !standalone() && !G.sheetOpen); layout(); };
   addEventListener('resize', layout); addEventListener('orientationchange', layout);
@@ -183,7 +185,7 @@ export async function startGame(boot) {
 function run(g, on) {
   const { eng, game } = g;
   const hud = g.hud = new Hud(eng, ASSETS);
-  const akari = g.akari = new Akari({ eng, hud, onNeedText: () => toggleSay(true, false) });
+  const akari = g.akari = new Akari({ eng, hud, onNeedText: () => toggleSay(true, false), onStatus: () => g.syncSay?.() });
   akari.onCommand = (cmd, arg, source, res) => g.mission?.onCommand(cmd, arg, source, res);
   $('hud').hidden = false;
   // Effective graphics quality: the stored choice, or what the engine picked / dropped to while on "auto".
@@ -220,6 +222,9 @@ function run(g, on) {
   };
   g.raf = requestAnimationFrame(frame);
 
+  // Free drive: load the leaderboard client now, so that pagehide can post the best without waiting for an import.
+  if (!g.boot.mission) import('./scores.js').then((m) => { g.scoresMod = m; }).catch(() => {});
+
   // ── missions ──
   if (g.M && g.boot.mission) startMission(g, g.boot.mission, { brief: true });
   $('s-mretry').hidden = !g.mission;
@@ -245,17 +250,33 @@ function run(g, on) {
     held.brake = v; eng.setOverride({ brake: v ? 1 : 0 });
   };
   // ── text input ──
+  // Desktop: T / Enter opens it (and it stays open once voice is off or failed). Touch has no keyboard shortcut and no
+  // on-screen command buttons, so there the box shows by itself whenever she cannot hear the player (mic off, muted,
+  // denied, connecting, error), and a tap on a caption opens it too.
+  let sayPinned = false;
+  const sayIn = $('say-in');
+  /** `release`: on touch, let go of a box the player opened by hand once they are done with it and she can hear. */
+  function syncSay({ release = false } = {}) {
+    if (G !== g) return;
+    if (release && coarse() && akari.micState === 'listening' && d.activeElement !== sayIn && !sayIn.value) sayPinned = false;
+    const show = sayPinned || (coarse() && akari.micState !== 'listening') || d.activeElement === sayIn || !!sayIn.value;
+    $('say').hidden = !show;
+  }
+  g.syncSay = () => syncSay({ release: true });
   function toggleSay(open, focus = true) {
-    $('say').hidden = !open;
-    if (open && focus) { releaseLock(); $('say-in').focus(); }
+    sayPinned = open; syncSay();
+    if (open && focus) { releaseLock(); sayIn.focus(); }
   }
   g.toggleSay = toggleSay;
   $('say').addEventListener('submit', (e) => {
     e.preventDefault();
-    const v = $('say-in').value; $('say-in').value = '';
+    const v = sayIn.value; sayIn.value = '';
     akari.say(v);
   });
-  if (!akari.voiceEnabled) toggleSay(true, false);
+  // Touch: a box that was opened by a caption tap goes away again once the player is done with it and she can hear.
+  sayIn.addEventListener('blur', () => setTimeout(() => syncSay({ release: true }), 0));
+  $('caps').addEventListener('click', (e) => { if (e.target.closest('.cap')) toggleSay(true); });
+  if (!akari.voiceEnabled) toggleSay(true, false); else syncSay({ release: true });
 
   // ── keyboard ──
   const KEYS = {
@@ -411,6 +432,7 @@ function run(g, on) {
     for (const r of game.querySelectorAll('input[name=theme]')) r.checked = r.value === g.boot.getTheme();
     g.syncQuality();
     $('vol').value = Math.round(volNow * 100); volOut(volNow);
+    $('vvol').value = Math.round(voiceVolume() * 100); vvolOut(voiceVolume());
     $('sens-field').hidden = !(lk.ok && anyFine.matches); $('sens').value = lk.sens; sensOut(lk.sens);
     const tod = eng.getState().timeOfDay ?? 14;
     $('tod').value = tod; todOut(tod);
@@ -434,6 +456,12 @@ function run(g, on) {
   $('vol').addEventListener('input', (e) => {
     volNow = Math.max(0, Math.min(1, Number(e.target.value) / 100)); volOut(volNow); store.set(K.volume, String(volNow));
     try { eng.setVolume?.(volNow); } catch { /* optional */ }
+  });
+  // Akari's voice (Gemini Live audio), separate from the car sound above: 0–150 %.
+  const vvolOut = (v) => { $('vvol-out').textContent = `${Math.round(v * 100)}%`; };
+  $('vvol').addEventListener('input', (e) => {
+    const v = Math.max(0, Math.min(1.5, Number(e.target.value) / 100)); vvolOut(v); store.set(K.voiceVolume, String(v));
+    try { akari.live?.setVoiceVolume?.(v); } catch { /* optional */ }
   });
   const sensOut = (v) => { $('sens-out').textContent = `${v.toFixed(1)}×`; };
   $('sens').addEventListener('input', (e) => { lk.sens = clampSens(Number(e.target.value)); sensOut(lk.sens); store.set(K.mouseSens, String(lk.sens)); });
@@ -532,7 +560,9 @@ function run(g, on) {
     if (d.hidden) { setPaused(true); releaseLock(); } else { if (!g.sheetOpen) setPaused(false); g.screen.acquireWake(); }
     akari.setHidden(d.hidden); // a long stay in the background releases the Live socket; it resumes on return
   });
-  on(window, 'pagehide', () => saveScore(g));
+  on(window, 'pagehide', () => { saveScore(g); submitFree(g, { keepalive: true }); });
+  // Mobile browsers often kill a hidden tab without a pagehide: post the free-drive best while it is still alive.
+  on(d, 'visibilitychange', () => { if (d.visibilityState === 'hidden') submitFree(g, { keepalive: true }); });
   // Resume a suspended AudioContext on the next gesture (autoplay policies).
   on(window, 'pointerdown', () => akari.live?.ensureAudio(), { passive: true });
   g.cleanup.push(onLangChange(() => { hud.relabel(); camLabel(); g.syncQuality(); akari.renderStatus(); akari.refreshSession(); if (g.sheetOpen) refreshSheet(); }));
@@ -608,11 +638,14 @@ function saveScore(g) {
   try { const s = g.eng?.getState().score; if (s > 0) auth.recordScore(s); } catch { /* engine gone */ }
 }
 
-/** Free drive → the "free" online board (fire-and-forget; only a new device best, only with a name). */
-function submitFree(g) {
+/** Free drive → the "free" online board (fire-and-forget; only a new device best, only with a name).
+ *  `keepalive` (pagehide / tab hidden): the module is already loaded (see run()), so the request starts synchronously. */
+function submitFree(g, { keepalive = false } = {}) {
   if (g.boot.mission || g.lost) return;
   let s = 0; try { s = g.eng?.getState().score || 0; } catch { return; }
-  if (s > 0) import('./scores.js').then((m) => m.submitFreeBest(s)).catch(() => {});
+  if (s <= 0) return;
+  if (g.scoresMod) { g.scoresMod.submitFreeBest(s, { keepalive }).catch(() => {}); return; }
+  import('./scores.js').then((m) => m.submitFreeBest(s, { keepalive })).catch(() => {});
 }
 
 // ── missions ────────────────────────────────────────────────────────────────────

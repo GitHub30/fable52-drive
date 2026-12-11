@@ -99,6 +99,16 @@
 .mr-right h3{margin:0}
 .mres .rk-list{max-height:min(34vh,300px)}
 .mres .rk-nick .row{margin-top:0;flex-wrap:nowrap}
-@container game (max-height:430px){.mbox{top:calc(122px + var(--gt))}.mres h2{font-size:1.3rem}.mstars.big{font-size:2rem}.mb-say{margin:6px 0}}
+/* short landscape phones: the tracker must end above the speedometer (bottom 10 + 118 px): goal clamped to two lines
+   (one more step down: hidden, the briefing showed it), progress to two, and a hard height cap as the last resort */
+@container game (max-height:430px){
+  .mbox{top:calc(122px + var(--gt));max-height:calc(100cqh - 258px - var(--gt) - var(--gb));overflow:hidden;padding:6px 10px;gap:1px}
+  .mb-t{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mb-g{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+  .mb-p{font-size:13px;line-height:1.25;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+  .mb-time{font-size:13px}
+  .mres h2{font-size:1.3rem}.mstars.big{font-size:2rem}.mb-say{margin:6px 0}
+}
+@container game (max-height:390px){.mb-g{display:none}}
 @container game (max-width:700px){.mr-grid{grid-template-columns:1fr}.mbox{max-width:44cqw}}
 @media (prefers-reduced-motion:reduce){.mstars.big i.on{animation:none}}
