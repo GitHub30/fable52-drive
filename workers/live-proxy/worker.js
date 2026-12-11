@@ -171,24 +171,29 @@ export default {
     const release = liveAdmit(req.headers.get('CF-Connecting-IP') || '0');
     if (!release) {
       const [c, s] = Object.values(new WebSocketPair());
+      console.log(JSON.stringify({ ev: 'live_refused', reason: 'rate' }));
       s.accept(); s.close(1013, 'proxy rate limit exceeded, try again later');
       return new Response(null, { status: 101, webSocket: c });
     }
 
     let up;
     try { up = await fetch(`${UPSTREAM}?key=${encodeURIComponent(env.GEMINI_API_KEY)}`, { headers: { Upgrade: 'websocket' } }); }
-    catch { release(); return new Response('upstream refused', { status: 502 }); }
+    catch (e) { release(); console.log(JSON.stringify({ ev: 'live_refused', reason: 'upstream fetch', err: String(e).slice(0, 120) })); return new Response('upstream refused', { status: 502 }); }
     const server = up.webSocket;
-    if (!server) { release(); return new Response('upstream refused', { status: 502 }); }
+    if (!server) { release(); console.log(JSON.stringify({ ev: 'live_refused', reason: 'upstream status', status: up.status })); return new Response('upstream refused', { status: 502 }); }
     server.accept();
 
     const [client, mine] = Object.values(new WebSocketPair());
     mine.accept();
     let open = true, setupDone = false;
     const timers = [];
+    const t0 = Date.now();
+    let model = '', side = '';
     const closeBoth = (code, reason) => {
       if (!open) return;
       open = false; release();
+      // Diagnostics for Workers Logs: no IP, no content; only how and why the session ended.
+      console.log(JSON.stringify({ ev: 'live_close', side, code, reason: cut(reason), setupDone, model, ms: Date.now() - t0 }));
       for (const t of timers) clearTimeout(t);
       try { mine.close(okCode(code), cut(reason)); } catch { /* already closed */ }
       try { server.close(okCode(code), cut(reason)); } catch { /* already closed */ }
@@ -203,15 +208,15 @@ export default {
       if (!setupDone) {
         const r = checkSetup(data);
         if (r.error) return closeBoth(1008, r.error);
-        setupDone = true; data = r.json;
+        setupDone = true; data = r.json; model = String(JSON.parse(data).setup.model || '');
       } else if (isSetupFrame(data)) return closeBoth(1008, 'only one setup per session');
       try { server.send(data); } catch { closeBoth(1011, 'upstream send failed'); }
     });
     server.addEventListener('message', (ev) => { try { mine.send(ev.data); } catch { closeBoth(1011, 'client send failed'); } });
-    mine.addEventListener('close', (ev) => closeBoth(ev.code, ev.reason));
-    server.addEventListener('close', (ev) => closeBoth(ev.code, ev.reason));
-    mine.addEventListener('error', () => closeBoth(1011, 'client error'));
-    server.addEventListener('error', () => closeBoth(1011, 'upstream error'));
+    mine.addEventListener('close', (ev) => { side ||= 'client'; closeBoth(ev.code, ev.reason); });
+    server.addEventListener('close', (ev) => { side ||= 'upstream'; closeBoth(ev.code, ev.reason); });
+    mine.addEventListener('error', () => { side ||= 'client'; closeBoth(1011, 'client error'); });
+    server.addEventListener('error', () => { side ||= 'upstream'; closeBoth(1011, 'upstream error'); });
 
     return new Response(null, { status: 101, webSocket: client });
   },
